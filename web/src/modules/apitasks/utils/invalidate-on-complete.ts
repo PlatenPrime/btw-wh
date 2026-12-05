@@ -19,6 +19,15 @@ export function getInvalidateQueryKeys(
     case "slice-compensation.run":
       return [["sku-slices"], ["sku-stock-bands"]];
 
+    case "sku-slices.patch-by-date": {
+      const keys: QueryKey[] = [["sku-slices"], ["sku-sales-reports"]];
+      const skuId = params.skuId;
+      if (typeof skuId === "string" && skuId.length > 0) {
+        keys.push(["sku-sales-reports", "sales-range", skuId]);
+      }
+      return keys;
+    }
+
     case "skugrs.fill-skus": {
       const keys: QueryKey[] = [["skugrs"], ["skusBySkugr"]];
       const skugrId = params.skugrId;

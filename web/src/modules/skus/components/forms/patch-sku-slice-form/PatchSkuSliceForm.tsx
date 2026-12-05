@@ -1,6 +1,9 @@
-import { usePatchSkuSliceMutation } from "@/modules/skus/api/hooks/mutations/usePatchSkuSliceMutation";
+import { useStartApiTask } from "@/modules/apitasks";
 import { useSkuSliceByDateQuery } from "@/modules/skus/api/hooks/queries/useSkuSliceByDateQuery";
-import type { PatchSkuSliceBodyDto } from "@/modules/skus/api/types";
+import type {
+  PatchSkuSliceBodyDto,
+  PatchSkuSlicePeriodsBodyDto,
+} from "@/modules/skus/api/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { format } from "date-fns";
@@ -16,6 +19,26 @@ import {
   type PatchSkuSliceFormInitialValues,
   type PatchSkuSliceFormMode,
 } from "./schema";
+
+function isPeriodsBody(
+  body: PatchSkuSliceBodyDto,
+): body is PatchSkuSlicePeriodsBodyDto {
+  return "periods" in body;
+}
+
+function buildPatchTaskTitle(
+  skuTitle: string,
+  body: PatchSkuSliceBodyDto,
+): string {
+  const base = `Правка зрізу · ${skuTitle}`;
+  if ("date" in body) {
+    return `${base} · ${body.date}`;
+  }
+  if (isPeriodsBody(body)) {
+    return `${base} · ${body.periods.length} період(ів)`;
+  }
+  return `${base} · ${body.dateFrom}…${body.dateTo}`;
+}
 
 function todayDate(): string {
   return format(new Date(), DATE_API_FORMAT);
@@ -132,7 +155,7 @@ export function PatchSkuSliceForm({
     date,
     enabled: isActive && isDateValid,
   });
-  const patchMutation = usePatchSkuSliceMutation();
+  const { startTask, isStarting } = useStartApiTask();
 
   useEffect(() => {
     if (isActive && !wasActiveRef.current) {
@@ -193,7 +216,7 @@ export function PatchSkuSliceForm({
     !skipPreviewPrefill &&
     (previewQuery.isPending || (hasPreview && prefilledDate !== date));
 
-  const isSubmitting = patchMutation.isPending || form.formState.isSubmitting;
+  const isSubmitting = isStarting || form.formState.isSubmitting;
   const isSubmitDisabled =
     isSubmitting ||
     Boolean(previewErrorMessage) ||
@@ -201,7 +224,7 @@ export function PatchSkuSliceForm({
     !form.formState.isValid;
 
   const onSubmit = async (data: PatchSkuSliceFormData) => {
-    if (isSubmitDisabled || patchMutation.isPending) return;
+    if (isSubmitDisabled || isStarting) return;
 
     const body: PatchSkuSliceBodyDto =
       data.mode === "date"
@@ -227,10 +250,14 @@ export function PatchSkuSliceForm({
             };
 
     try {
-      await patchMutation.mutateAsync({ skuId, body });
-      onSuccess?.();
+      const task = await startTask({
+        kind: "sku-slices.patch-by-date",
+        title: buildPatchTaskTitle(skuTitle, body),
+        params: { skuId, ...body },
+      });
+      if (task) onSuccess?.();
     } catch {
-      // toast in mutation
+      // toast у provider
     }
   };
 
