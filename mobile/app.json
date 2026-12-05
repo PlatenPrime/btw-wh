@@ -2,42 +2,54 @@
   "expo": {
     "name": "BTW App",
     "slug": "btw-mobile",
-    "version": "2.2.8",
+    "version": "2.2.10",
     "orientation": "portrait",
-    "icon": "./assets/images/logo-btw.jpg",
+    "icon": "./assets/images/logo-btw.png",
     "scheme": "mobile",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/logo-btw.jpg",
-        "backgroundImage": "./assets/images/logo-btw.jpg",
-        "monochromeImage": "./assets/images/logo-btw.jpg"
+        "foregroundImage": "./assets/images/logo-btw.png",
+        "backgroundImage": "./assets/images/logo-btw.png",
+        "monochromeImage": "./assets/images/logo-btw.png"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.platenprime.btwmobile",
-      "versionCode": 228
+      "versionCode": 230
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/logo-btw.jpg"
+      "favicon": "./assets/images/logo-btw.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/logo-btw.jpg",
+          "image": "./assets/images/logo-btw.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff",
           "dark": {
             "backgroundColor": "#000000"
+          }
+        }
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-secure-store",
+      "expo-status-bar",
+      "expo-web-browser",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
           }
         }
       ]

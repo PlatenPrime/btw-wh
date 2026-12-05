@@ -130,7 +130,9 @@ export function UpdateArtLimitForm({
               : SemanticColors.primary,
             opacity: isSubmitting ? 0.5 : 1,
           }}
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => {
+            void handleSubmit(onSubmit)();
+          }}
           disabled={isSubmitting}
         >
           {isSubmitting ? (

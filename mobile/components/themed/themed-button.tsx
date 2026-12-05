@@ -44,7 +44,7 @@ const buttonVariants = tva({
   },
 });
 
-export interface ThemedButtonProps extends PressableProps {
+export interface ThemedButtonProps extends Omit<PressableProps, "onPress"> {
   variant?:
     | "default"
     | "destructive"
@@ -59,6 +59,8 @@ export interface ThemedButtonProps extends PressableProps {
   className?: string;
   lightColor?: string;
   darkColor?: string;
+  /** Widened for RHF handleSubmit + RN Pressable event type mismatch (RN 0.88 / TS 6). */
+  onPress?: (...args: any[]) => any;
 }
 
 export const ThemedButton = React.forwardRef<

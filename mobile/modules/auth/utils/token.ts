@@ -32,8 +32,8 @@ function base64Decode(str: string): string {
     // Для React Native используем простую реализацию base64 декодирования
     // Используем встроенную функцию из expo или полифилл
     // В большинстве случаев atob доступен через глобальный объект
-    if (typeof global !== 'undefined' && (global as any).atob) {
-      return (global as any).atob(paddedBase64);
+    if (typeof globalThis !== "undefined" && (globalThis as { atob?: typeof atob }).atob) {
+      return (globalThis as { atob: typeof atob }).atob(paddedBase64);
     }
     // Если ничего не доступно, используем полифилл
     return atobPolyfill(paddedBase64);

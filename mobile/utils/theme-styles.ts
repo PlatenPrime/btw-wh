@@ -44,14 +44,10 @@ export function createCardStyles(
   borderColor?: string,
   additionalStyles?: ViewStyle
 ): ViewStyle {
-  const baseStyles: ViewStyle = {
+  return {
     backgroundColor: bgColor,
+    ...(borderColor ? { borderColor } : {}),
+    ...additionalStyles,
   };
-
-  if (borderColor) {
-    baseStyles.borderColor = borderColor;
-  }
-
-  return combineThemeStyles(baseStyles, additionalStyles);
 }
 

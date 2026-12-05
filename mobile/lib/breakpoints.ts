@@ -75,9 +75,12 @@ export const useBreakpointValue = <T>(
   );
 
   useEffect(() => {
-    const subscription = Dimensions.addEventListener('change', ({ window }) => {
-      setScreenData(window);
-    });
+    const subscription = Dimensions.addEventListener(
+      "change",
+      ({ window }: { window: ScaledSize }) => {
+        setScreenData(window);
+      }
+    );
 
     return () => {
       subscription?.remove();
