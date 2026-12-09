@@ -1,2 +1,0 @@
-export { DialogActions } from "./DialogActions";
-

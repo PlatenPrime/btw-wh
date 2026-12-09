@@ -1,2 +1,0 @@
-export { PalletContainer } from "./PalletContainer";
-

@@ -1,2 +1,0 @@
-export { HomeLogo } from "./HomeLogo";
-

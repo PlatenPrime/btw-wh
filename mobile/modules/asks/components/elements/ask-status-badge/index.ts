@@ -1,2 +1,0 @@
-export { AskStatusBadge } from "./AskStatusBadge";
-

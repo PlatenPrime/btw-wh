@@ -1,2 +1,0 @@
-export { ArtImageLink } from "./ArtImageLink";
-
