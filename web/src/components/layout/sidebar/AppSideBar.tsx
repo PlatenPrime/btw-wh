@@ -124,12 +124,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           }
           className="group relative flex items-center transition-all duration-300 hover:scale-105 active:scale-100"
         >
-          <span className="relative z-10 font-serif text-2xl font-bold tracking-tight transition-all duration-300">
-            <span className="bg-gradient-to-r from-primary from-0%  to-primary to-100% bg-clip-text text-transparent [filter:contrast(1.25)_brightness(1.1)] group-hover:[filter:contrast(1.35)_brightness(1.15)]">
-              BTW
-            </span>
-          </span>
-          <span className="absolute inset-0 -z-0 rounded-lg bg-primary/0 blur-xl transition-all duration-300 group-hover:bg-primary/20" />
+          <img
+            src="/logo.webp"
+            alt="BTW"
+            className="h-16 w-auto object-contain"
+          />
         </Link>
         <div className="flex items-center gap-2">
           <div className="transition-transform duration-300 hover:scale-110 active:scale-95">
