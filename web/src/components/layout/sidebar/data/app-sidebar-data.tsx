@@ -28,6 +28,7 @@ import {
   WandSparkles,
   Warehouse,
   Ruler,
+  MonitorSmartphone,
 } from "lucide-react";
 
 import { RoleType } from "@/constants/roles";
@@ -62,6 +63,7 @@ const icons = {
   Upload,
   ListTodo,
   Ruler,
+  MonitorSmartphone,
 } as const;
 
 type SidebarIconName = keyof typeof icons;
@@ -104,6 +106,8 @@ const iconColorClasses: Record<SidebarIconName, string> = {
     "text-[oklch(0.58_0.14_150)] dark:text-[oklch(0.74_0.16_150)]",
   ListTodo: "text-[oklch(0.6_0.14_250)] dark:text-[oklch(0.74_0.16_250)]",
   Ruler: "text-[oklch(0.62_0.14_280)] dark:text-[oklch(0.76_0.16_280)]",
+  MonitorSmartphone:
+    "text-[oklch(0.58_0.14_195)] dark:text-[oklch(0.72_0.16_195)]",
 };
 
 export interface AppSidebarNavItem {
@@ -262,6 +266,12 @@ export const appSidebarData: { navMain: AppSidebarNavGroup[] } = {
           title: "Зрізи конкуренти",
           url: "/sku/sku-slices",
           iconName: "Projector",
+          allowedRoles: [RoleType.ADMIN],
+        },
+        {
+          title: "Клієнтський зріз",
+          url: "/sku/client-scrape",
+          iconName: "MonitorSmartphone",
           allowedRoles: [RoleType.ADMIN],
         },
         {

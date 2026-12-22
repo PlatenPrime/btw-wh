@@ -189,6 +189,11 @@ const SkuSlices = lazyWithRetry(() =>
     default: module.SkuSlices,
   })),
 );
+const ClientScrape = lazyWithRetry(() =>
+  import("./modules/sku-analytics/pages/client-scrape").then((module) => ({
+    default: module.ClientScrape,
+  })),
+);
 const SkuPackFlips = lazyWithRetry(() =>
   import("./modules/sku-analytics/pages/sku-pack-flips").then((module) => ({
     default: module.SkuPackFlips,
@@ -436,6 +441,15 @@ export const router = createHashRouter([
             element: (
               <ProtectedRoute>
                 <SkuSlices />
+              </ProtectedRoute>
+            ),
+            errorElement: <RouteErrorBoundary />,
+          },
+          {
+            path: "client-scrape",
+            element: (
+              <ProtectedRoute allowedRoles={[RoleType.ADMIN]}>
+                <ClientScrape />
               </ProtectedRoute>
             ),
             errorElement: <RouteErrorBoundary />,

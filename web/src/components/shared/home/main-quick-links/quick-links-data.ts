@@ -8,6 +8,7 @@ export const quickLinkDescriptionByUrl: Record<string, string> = {
   "/sku/skugrs": "Товарні групи конкурентів",
   "/sku/competitor-skus": "Товари конкурентів",
   "/sku/sku-slices": "Зрізи по товарах SKU",
+  "/sku/client-scrape": "Клієнтська компенсація Air, Balun і Dojdevik",
   "/sku/btrade-slices": "Зрізи каталогу Btrade",
   "/sku/pack-flips": "Скачки фасовки у зрізах",
   "/sku/band-spike": "Ручне коригування всплесків залишку",

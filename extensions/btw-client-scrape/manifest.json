@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "BTW Client Scrape",
+  "version": "1.1.1",
+  "description": "Клієнтський scrape Air, Balun і Dojdevik: компенсація зрізів і refill груп.",
+  "permissions": ["storage", "tabs", "webRequest", "scripting"],
+  "host_permissions": [
+    "https://airballoons.com.ua/*",
+    "https://balun.com.ua/*",
+    "https://dojdevik.com.ua/*",
+    "http://localhost:3232/*",
+    "http://127.0.0.1:3232/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "BTW Client Scrape",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://btw-wh.vercel.app/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["protocol.js", "content-bridge.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": ["https://airballoons.com.ua/*"],
+      "js": ["contentAir.entry.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://balun.com.ua/*", "https://dojdevik.com.ua/*"],
+      "js": ["contentProm.entry.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "contentAir.js",
+        "parseAirListing.js",
+        "detectClientRateLimit.js"
+      ],
+      "matches": ["https://airballoons.com.ua/*"]
+    },
+    {
+      "resources": [
+        "contentProm.js",
+        "detectClientRateLimit.js",
+        "parsePromUaPage.js",
+        "parsePromUaCart.js",
+        "promUaGraphql.js"
+      ],
+      "matches": ["https://balun.com.ua/*", "https://dojdevik.com.ua/*"]
+    }
+  ]
+}

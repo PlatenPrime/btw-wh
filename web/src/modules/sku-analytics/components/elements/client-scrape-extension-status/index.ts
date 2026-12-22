@@ -1,0 +1,1 @@
+export { ClientScrapeExtensionStatus } from "./ClientScrapeExtensionStatus";

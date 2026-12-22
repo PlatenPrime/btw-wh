@@ -218,6 +218,42 @@ export interface PutAirClientSkuSliceParams {
   signal?: AbortSignal;
 }
 
+export type ClientIngestKonkName = "air" | "balun" | "dojdevik";
+
+export interface ClientSlicePendingItemDto {
+  skuId: string;
+  productId: string;
+  title: string;
+  url: string;
+}
+
+export interface ClientSlicePendingPayload {
+  date: string;
+  items: ClientSlicePendingItemDto[];
+  rotation?: SkuSliceRotationMetaDto | null;
+}
+
+export interface ClientSlicePendingResponseDto {
+  message: string;
+  data: ClientSlicePendingPayload;
+}
+
+export interface ClientSkugrPendingItemDto {
+  skugrId: string;
+  title: string;
+  url: string;
+  prodName: string;
+}
+
+export interface ClientSkugrPendingPayload {
+  items: ClientSkugrPendingItemDto[];
+}
+
+export interface ClientSkugrPendingResponseDto {
+  message: string;
+  data: ClientSkugrPendingPayload;
+}
+
 export interface PackFlipPointDto {
   stock: number;
   price: number;

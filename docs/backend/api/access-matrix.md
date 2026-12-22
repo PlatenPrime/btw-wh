@@ -73,6 +73,21 @@
 
 ---
 
+## `/api/boxes`
+
+| Метод  | Путь                | Аутентификация | Доступ   |
+| ------ | ------------------- | -------------- | -------- |
+| GET    | `/`                 | JWT            | ≥ USER   |
+| GET    | `/all`              | JWT            | ≥ USER   |
+| GET    | `/id/:id`           | JWT            | ≥ USER   |
+| GET    | `/bar/:barcode`     | JWT            | ≥ USER   |
+| GET    | `/artikul/:artikul` | JWT            | ≥ USER   |
+| POST   | `/`                 | JWT            | ≥ EDITOR |
+| PATCH  | `/id/:id`           | JWT            | ≥ EDITOR |
+| DELETE | `/id/:id`           | JWT            | ≥ ADMIN  |
+
+---
+
 ## `/api/asks`
 
 | Метод  | Путь            | Аутентификация | Доступ                                                                                                                                                            |
@@ -355,40 +370,44 @@
 
 ## `/api/skugrs`
 
-| Метод  | Путь                           | Аутентификация | Доступ  |
-| ------ | ------------------------------ | -------------- | ------- |
-| GET    | `/`                            | JWT            | ≥ ADMIN |
-| GET    | `/id/:id`                      | JWT            | ≥ ADMIN |
-| GET    | `/client/air/pending`          | JWT            | ≥ ADMIN |
-| POST   | `/client/air/id/:id/fill-page` | JWT            | ≥ ADMIN |
-| POST   | `/`                            | JWT            | ≥ ADMIN |
-| POST   | `/id/:id/fill-skus`            | JWT            | ≥ ADMIN |
-| POST   | `/set-is-sliced`               | JWT            | ≥ ADMIN |
-| POST   | `/purge-promoted-from-newsku`  | JWT            | ≥ ADMIN |
-| PATCH  | `/id/:id`                      | JWT            | ≥ ADMIN |
-| POST   | `/id/:id/clear-skus`           | JWT            | ≥ ADMIN |
-| DELETE | `/id/:id/with-skus`            | JWT            | ≥ PRIME |
-| DELETE | `/id/:id`                      | JWT            | ≥ PRIME |
+| Метод  | Путь                                 | Аутентификация | Доступ  |
+| ------ | ------------------------------------ | -------------- | ------- |
+| GET    | `/`                                  | JWT            | ≥ ADMIN |
+| GET    | `/id/:id`                            | JWT            | ≥ ADMIN |
+| GET    | `/client/air/pending`                | JWT            | ≥ ADMIN |
+| POST   | `/client/air/id/:id/fill-page`       | JWT            | ≥ ADMIN |
+| GET    | `/client/:konkName/pending`          | JWT            | ≥ ADMIN |
+| POST   | `/client/:konkName/id/:id/fill-page` | JWT            | ≥ ADMIN |
+| POST   | `/`                                  | JWT            | ≥ ADMIN |
+| POST   | `/id/:id/fill-skus`                  | JWT            | ≥ ADMIN |
+| POST   | `/set-is-sliced`                     | JWT            | ≥ ADMIN |
+| POST   | `/purge-promoted-from-newsku`        | JWT            | ≥ ADMIN |
+| PATCH  | `/id/:id`                            | JWT            | ≥ ADMIN |
+| POST   | `/id/:id/clear-skus`                 | JWT            | ≥ ADMIN |
+| DELETE | `/id/:id/with-skus`                  | JWT            | ≥ PRIME |
+| DELETE | `/id/:id`                            | JWT            | ≥ PRIME |
 
 ---
 
 ## `/api/sku-slices`
 
-| Метод | Путь                                 | Аутентификация | Доступ  |
-| ----- | ------------------------------------ | -------------- | ------- |
-| GET   | `/`                                  | JWT            | ≥ ADMIN |
-| GET   | `/client/air/pending`                | JWT            | ≥ ADMIN |
-| PUT   | `/client/air/sku/:skuId`             | JWT            | ≥ ADMIN |
-| GET   | `/pack-flips`                        | JWT            | ≥ ADMIN |
-| POST  | `/band-spike/discover`               | JWT            | ≥ ADMIN |
-| POST  | `/stock-bands/:bandId/discover`      | JWT            | ≥ ADMIN |
-| POST  | `/stock-bands/:bandId/batch-correct` | JWT            | ≥ ADMIN |
-| GET   | `/sku/:skuId/range`                  | JWT            | ≥ ADMIN |
-| POST  | `/sku/:skuId/correct-band-spike`     | JWT            | ≥ ADMIN |
-| GET   | `/sku/:skuId`                        | JWT            | ≥ ADMIN |
+| Метод | Путь                                 | Аутентификация | Доступ                                                |
+| ----- | ------------------------------------ | -------------- | ----------------------------------------------------- |
+| GET   | `/`                                  | JWT            | ≥ ADMIN                                               |
+| GET   | `/client/air/pending`                | JWT            | ≥ ADMIN                                               |
+| PUT   | `/client/air/sku/:skuId`             | JWT            | ≥ ADMIN                                               |
+| GET   | `/client/:konkName/pending`          | JWT            | ≥ ADMIN                                               |
+| PUT   | `/client/:konkName/sku/:skuId`       | JWT            | ≥ ADMIN                                               |
+| GET   | `/pack-flips`                        | JWT            | ≥ ADMIN                                               |
+| POST  | `/band-spike/discover`               | JWT            | ≥ ADMIN                                               |
+| POST  | `/stock-bands/:bandId/discover`      | JWT            | ≥ ADMIN                                               |
+| POST  | `/stock-bands/:bandId/batch-correct` | JWT            | ≥ ADMIN                                               |
+| GET   | `/sku/:skuId/range`                  | JWT            | ≥ ADMIN                                               |
+| POST  | `/sku/:skuId/correct-band-spike`     | JWT            | ≥ ADMIN                                               |
+| GET   | `/sku/:skuId`                        | JWT            | ≥ ADMIN                                               |
 | PATCH | `/sku/:skuId`                        | JWT            | ≥ ADMIN, ответ 202 ApiTask `sku-slices.patch-by-date` |
-| POST  | `/skugr/:skugrId/run-today`          | JWT            | ≥ ADMIN |
-| POST  | `/post-corrections/run`              | JWT            | ≥ ADMIN |
+| POST  | `/skugr/:skugrId/run-today`          | JWT            | ≥ ADMIN                                               |
+| POST  | `/post-corrections/run`              | JWT            | ≥ ADMIN                                               |
 
 ---
 

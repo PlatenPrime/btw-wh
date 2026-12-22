@@ -12,7 +12,7 @@
 | ----------------- | ----------------------------------- | ------------------------------ | ---------------------------- |
 | **SkuSliceMonth** | invalid stock/price по правилам SKU | `getSkuStockDataUtil` по `_id` | если ответ не полный `-1/-1` |
 
-Пропускаются: конкуренты из `getCompensationExcludedCompetitorSet` (union [`excludedCompetitors`](slices.md) и `compensationExcludedCompetitors`), отсутствующие Sku, неподдерживаемый konk. **Air исключён из server compensation** (и cron 10:30, и ручной POST по `konkName=air` дают пустую очередь). Дозаполнение Air SKU — только client-ingestion в [sku-slices](sku-slices.md).
+Пропускаются: конкуренты из `getCompensationExcludedCompetitorSet` (union [`excludedCompetitors`](slices.md) и `compensationExcludedCompetitors`), отсутствующие Sku, неподдерживаемый konk. **Air, Balun и Dojdevik исключены из server compensation** (cron 12:00 и ручной POST по этим `konkName` дают пустую очередь). Дозаполнение — client-ingestion в [sku-slices](sku-slices.md). Prom HTTP 429 обрывает очередь только если idle выключен и compensation снова ходит на витрину.
 
 ## Связи
 
@@ -26,7 +26,7 @@ SKU: upsert дня в `SkuSliceMonth.days.YYYY-MM-DD` — без перезап�
 
 ## Параллелизм
 
-В cron-tick и ручном запуске обрабатывается только SKU-ветка. Внутри run позиции обрабатываются **последовательно** с jitter (как при первичном сборе SKU-срезов; диапазон зависит от `konkName` следующего item). По каждой позиции в лог пишется start/done цикла и результат refetch (`stock`, `price`, `updated`).
+В cron-tick и ручном запуске обрабатывается только SKU-ветка. Внутри run позиции обрабатываются **последовательно**. Пауза: для Prom company site — adaptive цикл как у первичного среза; для остальных — jitter следующего item (air дольше дефолта). Process-wide lock не даёт двум compensation run идти одновременно: если ручной `slice-compensation.run` ещё жив в 12:00, cron-тик skip. По каждой позиции в лог пишется start/done цикла и результат refetch (`stock`, `price`, `updated`).
 
 ## Ключевые файлы
 
@@ -36,8 +36,8 @@ SKU: upsert дня в `SkuSliceMonth.days.YYYY-MM-DD` — без перезап�
 
 ## Cron
 
-- **Задача:** refetch для `sliceDate` текущего дня; Telegram-отчёт через `cron/analytics-notifications`.
-- Schedule: `0 30 10 * * *` Europe/Kiev.
+- **Задача:** refetch для `sliceDate` текущего дня; Telegram-отчёт через `cron/analytics-notifications` с меткой прохода `12:00`.
+- Schedule: `0 0 12 * * *` Europe/Kiev. Очередь — invalid / `-1` точки текущего дня. Внеочередной добор — ручной `slice-compensation.run`.
 
 ## HTTP
 
