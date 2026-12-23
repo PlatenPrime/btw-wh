@@ -1,5 +1,4 @@
 export const PROMUA_CART_PROBE_QUANTITY = 10_000_000_000;
-export const PROMUA_CART_REMOVE_QUANTITY = 0;
 
 export const ADD_PRODUCT_TO_CART_QUERY = `
   mutation AddProductToCart($payload: CartAddProductInput!, $viewerSource: ViewerSource!) {
@@ -11,6 +10,7 @@ export const ADD_PRODUCT_TO_CART_QUERY = `
             carts(viewerSource: $viewerSource) {
               id
               items {
+                id
                 productId
                 price { unit { selling } }
               }

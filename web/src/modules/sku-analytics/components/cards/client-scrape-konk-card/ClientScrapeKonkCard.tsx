@@ -3,11 +3,16 @@ import { EntityLabel } from "@/components/shared/entities/entity-label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import type { ClientScrapeMode, ClientScrapeWorkerStatus } from "@/lib/client-scrape";
+import type { ClientScrapeMode } from "@/lib/client-scrape";
 import { iconSize, typography } from "@/lib/typography";
 import { cn } from "@/lib/utils";
-import { CLIENT_SCRAPE_NUMBER } from "@/modules/sku-analytics/utils/client-scrape-format";
-import { CloudDownload, PlayCircle, StopCircle } from "lucide-react";
+import { ClientScrapeErrorList } from "@/modules/sku-analytics/components/lists/client-scrape-error-list";
+import type { ClientScrapeRunState } from "@/modules/sku-analytics/hooks/useClientScrapeSession";
+import {
+  CLIENT_SCRAPE_NUMBER,
+  formatClientScrapeEta,
+} from "@/modules/sku-analytics/utils/client-scrape-format";
+import { CloudDownload, Loader2, PlayCircle, StopCircle } from "lucide-react";
 
 export interface ClientScrapeKonkCardProps {
   title: string;
@@ -19,13 +24,15 @@ export interface ClientScrapeKonkCardProps {
   dateLabel?: string | null;
   rotationLabel?: string | null;
   loadError: boolean;
-  worker: ClientScrapeWorkerStatus | undefined;
+  run: ClientScrapeRunState | undefined;
   pauseLabel: string | null;
   canStart: boolean;
   startDisabledReason: string | null;
   onStart: () => void;
   onStop: () => void;
   onRefresh: () => void;
+  onRetryItem: (id: string) => void;
+  onRetryErrors: () => void;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -47,24 +54,29 @@ export function ClientScrapeKonkCard({
   dateLabel,
   rotationLabel,
   loadError,
-  worker,
+  run,
   pauseLabel,
   canStart,
   startDisabledReason,
   onStart,
   onStop,
   onRefresh,
+  onRetryItem,
+  onRetryErrors,
 }: ClientScrapeKonkCardProps) {
-  const isThisModeRunning = Boolean(worker?.running && worker.mode === mode);
-  const processed = worker && worker.mode === mode ? worker.index : 0;
-  const total = worker && worker.mode === mode && worker.total > 0
-    ? worker.total
-    : pendingCount;
-  const saved = worker && worker.mode === mode ? worker.saved : 0;
-  const skipped = worker && worker.mode === mode ? worker.skipped : 0;
-  const errors = worker && worker.mode === mode ? worker.error : 0;
+  const isThisMode = Boolean(run && run.mode === mode);
+  const isBusy = Boolean(isThisMode && (run?.running || run?.starting));
+  const remaining =
+    isThisMode && run?.running ? run.remaining : pendingCount;
+  const total =
+    isThisMode && run && run.total > 0 ? run.total : pendingCount;
+  const done =
+    isThisMode && run ? run.saved + run.skipped + run.error : 0;
+  const saved = isThisMode && run ? run.saved : 0;
+  const skipped = isThisMode && run ? run.skipped : 0;
+  const errors = isThisMode && run ? run.errors.length : 0;
   const currentTitle =
-    isThisModeRunning && worker?.currentTitle ? worker.currentTitle : null;
+    isBusy && run?.currentTitle ? run.currentTitle : "\u00a0";
 
   return (
     <DetailPanelCard className="grid min-w-0 gap-3">
@@ -82,7 +94,7 @@ export function ClientScrapeKonkCard({
               (mode === "fill" ? "Fill груп" : "Компенсація зрізу")}
           </p>
         </div>
-        {isThisModeRunning ? (
+        {isBusy ? (
           <Badge variant="info">Йде</Badge>
         ) : pendingCount === 0 && !loadError ? (
           <Badge variant="success">Порожньо</Badge>
@@ -99,8 +111,8 @@ export function ClientScrapeKonkCard({
 
       <div className="grid grid-cols-2 gap-3">
         <Stat
-          label={pendingLabel}
-          value={CLIENT_SCRAPE_NUMBER.format(pendingCount)}
+          label="Залишилось"
+          value={`${CLIENT_SCRAPE_NUMBER.format(remaining)} / ${CLIENT_SCRAPE_NUMBER.format(total)}`}
         />
         <Stat
           label={mode === "fill" ? "Готово груп" : "Записано"}
@@ -109,59 +121,75 @@ export function ClientScrapeKonkCard({
         <Stat
           label={mode === "fill" ? "Сторінка" : "Пропущено"}
           value={CLIENT_SCRAPE_NUMBER.format(
-            mode === "fill" ? (worker?.mode === "fill" ? worker.pageIndex : 0) : skipped,
+            mode === "fill" ? (isThisMode && run ? run.pageIndex : 0) : skipped,
           )}
         />
         <Stat label="Помилки" value={CLIENT_SCRAPE_NUMBER.format(errors)} />
       </div>
 
       <div className="grid min-w-0 gap-1">
-        <span className={cn(typography.body, "tabular-nums")}>
-          {CLIENT_SCRAPE_NUMBER.format(processed)}/
-          {CLIENT_SCRAPE_NUMBER.format(total)}
-        </span>
-        {currentTitle ? (
-          <span
-            className={cn(typography.caption, "block min-w-0 truncate")}
-            title={currentTitle}
-          >
-            {currentTitle}
+        <div className="flex items-center justify-between gap-2">
+          <span className={cn(typography.body, "tabular-nums")}>
+            {CLIENT_SCRAPE_NUMBER.format(done)}/
+            {CLIENT_SCRAPE_NUMBER.format(total)}
           </span>
-        ) : null}
-        <Progress value={processed} max={Math.max(total, 1)} className="h-2" />
+          {mode === "compensate" ? (
+            <span className={cn(typography.caption, "tabular-nums")}>
+              ETA {formatClientScrapeEta(remaining)}
+            </span>
+          ) : null}
+        </div>
+        <span
+          className={cn(typography.caption, "block min-h-4 min-w-0 truncate")}
+          title={currentTitle.trim() ? currentTitle : undefined}
+        >
+          {currentTitle}
+        </span>
+        <Progress value={done} max={Math.max(total, 1)} className="h-2" />
       </div>
 
-      {isThisModeRunning && pauseLabel ? (
-        <p className={cn(typography.body, "text-warning-foreground")}>
-          Пауза 429: {pauseLabel}
-        </p>
-      ) : null}
-
-      {startDisabledReason && !isThisModeRunning ? (
-        <p className={typography.caption}>{startDisabledReason}</p>
-      ) : null}
+      <p className={cn(typography.caption, "min-h-4")}>
+        {isBusy && pauseLabel
+          ? `Пауза 429: ${pauseLabel}`
+          : startDisabledReason && !isBusy
+            ? startDisabledReason
+            : pendingLabel}
+      </p>
 
       <div className="flex flex-wrap gap-2">
-        {isThisModeRunning ? (
+        {isBusy && run?.running ? (
           <Button variant="destructive" onClick={onStop}>
             <StopCircle className={iconSize.ui} />
             Зупинити
           </Button>
         ) : (
-          <Button variant="default" disabled={!canStart} onClick={onStart}>
-            <PlayCircle className={iconSize.ui} />
+          <Button
+            variant="default"
+            disabled={!canStart || Boolean(run?.starting)}
+            onClick={onStart}
+          >
+            {run?.starting && run.mode === mode ? (
+              <Loader2 className={cn(iconSize.ui, "animate-spin")} />
+            ) : (
+              <PlayCircle className={iconSize.ui} />
+            )}
             {mode === "fill" ? "Запустити fill" : "Запустити"}
           </Button>
         )}
-        <Button
-          variant="outline"
-          disabled={isThisModeRunning}
-          onClick={onRefresh}
-        >
+        <Button variant="outline" disabled={isBusy} onClick={onRefresh}>
           <CloudDownload className={iconSize.ui} />
           Оновити чергу
         </Button>
       </div>
+
+      {isThisMode && run ? (
+        <ClientScrapeErrorList
+          errors={run.errors}
+          disabled={isBusy}
+          onRetryItem={onRetryItem}
+          onRetryAll={onRetryErrors}
+        />
+      ) : null}
     </DetailPanelCard>
   );
 }

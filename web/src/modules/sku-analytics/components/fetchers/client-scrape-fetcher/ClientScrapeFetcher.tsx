@@ -41,17 +41,6 @@ export function ClientScrapeFetcher() {
   const balunFill = useClientSkugrPendingQuery({ konkName: "balun" });
   const dojdevikFill = useClientSkugrPendingQuery({ konkName: "dojdevik" });
 
-  // const sliceQueries = {
-  //   air: airSlices,
-  //   balun: balunSlices,
-  //   dojdevik: dojdevikSlices,
-  // };
-  // const fillQueries = {
-  //   air: airFill,
-  //   balun: balunFill,
-  //   dojdevik: dojdevikFill,
-  // };
-
   const isInitialLoading =
     (airSlices.isLoading && !airSlices.data) ||
     (balunSlices.isLoading && !balunSlices.data) ||

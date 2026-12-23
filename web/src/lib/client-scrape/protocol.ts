@@ -8,14 +8,11 @@ export const BTW_CLIENT_SCRAPE_MESSAGE = {
   PONG: "BTW_CLIENT_SCRAPE_PONG",
   GET_STATUS: "BTW_CLIENT_SCRAPE_GET_STATUS",
   STATUS: "BTW_CLIENT_SCRAPE_STATUS",
-  START_COMPENSATION: "BTW_CLIENT_SCRAPE_START_COMPENSATION",
-  START_FILL: "BTW_CLIENT_SCRAPE_START_FILL",
-  START_RESULT: "BTW_CLIENT_SCRAPE_START_RESULT",
-  STOP: "BTW_CLIENT_SCRAPE_STOP",
-  STOP_RESULT: "BTW_CLIENT_SCRAPE_STOP_RESULT",
-  PROGRESS: "BTW_CLIENT_SCRAPE_PROGRESS",
-  LOG: "BTW_CLIENT_SCRAPE_LOG",
-  DONE: "BTW_CLIENT_SCRAPE_DONE",
+  CAPTURE_PRODUCT: "BTW_CLIENT_SCRAPE_CAPTURE_PRODUCT",
+  CAPTURE_LISTING: "BTW_CLIENT_SCRAPE_CAPTURE_LISTING",
+  CAPTURE_RESULT: "BTW_CLIENT_SCRAPE_CAPTURE_RESULT",
+  CLOSE_KONK: "BTW_CLIENT_SCRAPE_CLOSE_KONK",
+  CLOSE_KONK_RESULT: "BTW_CLIENT_SCRAPE_CLOSE_KONK_RESULT",
 } as const;
 
 export type BtwClientScrapeMessageType =
@@ -23,51 +20,42 @@ export type BtwClientScrapeMessageType =
 
 export type ClientScrapeKonkName = "air" | "balun" | "dojdevik";
 export type ClientScrapeMode = "compensate" | "fill";
-export type ClientScrapeLogLevel = "info" | "ok" | "warn" | "error";
 
-export interface ClientScrapeWorkerStatus {
+export interface ClientScrapeCartOutcome {
+  quantity: number;
+  graphqlPrice: number | null;
+}
+
+export interface ClientScrapeAirListingProduct {
+  productId: string;
+  title: string;
+  url: string;
+  imageUrl: string;
+}
+
+export interface ClientScrapeProductCapture {
+  html: string;
+  sourceUrl: string;
+  cart?: ClientScrapeCartOutcome;
+  oos?: boolean;
+}
+
+export interface ClientScrapeListingCapture {
+  pageUrl: string;
+  html?: string;
+  hasListingMarkup?: boolean;
+  products?: ClientScrapeAirListingProduct[];
+  nextPageUrl?: string | null;
+}
+
+export interface ClientScrapeTabStatus {
   konk: ClientScrapeKonkName;
-  mode: ClientScrapeMode;
-  running: boolean;
-  total: number;
-  index: number;
-  saved: number;
-  skipped: number;
-  error: number;
-  currentTitle: string;
-  currentId: string;
-  pauseUntil: number | null;
-  pageIndex: number;
+  tabOpen: boolean;
+  busy: boolean;
 }
 
 export interface ClientScrapeStatusPayload {
-  workers: ClientScrapeWorkerStatus[];
-  anyRunning: boolean;
-}
-
-export interface ClientScrapeLogPayload {
-  level: ClientScrapeLogLevel;
-  message: string;
-  konk: ClientScrapeKonkName | null;
-  mode: ClientScrapeMode | null;
-  code: string | null;
-}
-
-export interface ClientScrapeDonePayload {
-  konk: ClientScrapeKonkName;
-  mode: ClientScrapeMode;
-  stopped: boolean;
-  saved: number;
-  skipped: number;
-  error: number;
-}
-
-export interface ClientScrapeRequestMessage {
-  type: BtwClientScrapeMessageType;
-  requestId: string;
-  konkName?: ClientScrapeKonkName | "all";
-  apiBase?: string;
-  jwt?: string;
+  tabs: ClientScrapeTabStatus[];
 }
 
 export interface ClientScrapePongMessage {
@@ -84,47 +72,23 @@ export interface ClientScrapeStatusMessage {
   data?: ClientScrapeStatusPayload;
 }
 
-export interface ClientScrapeStartResultMessage {
-  type: typeof BTW_CLIENT_SCRAPE_MESSAGE.START_RESULT;
+export interface ClientScrapeCaptureResultMessage {
+  type: typeof BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_RESULT;
   requestId: string;
   ok: boolean;
-  code?: string;
-  message?: string;
-  started?: ClientScrapeKonkName[];
-  busy?: ClientScrapeKonkName[];
+  rateLimited?: boolean;
+  data?: ClientScrapeProductCapture | ClientScrapeListingCapture;
+  error?: { code: string; message: string };
 }
 
-export interface ClientScrapeStopResultMessage {
-  type: typeof BTW_CLIENT_SCRAPE_MESSAGE.STOP_RESULT;
+export interface ClientScrapeCloseKonkResultMessage {
+  type: typeof BTW_CLIENT_SCRAPE_MESSAGE.CLOSE_KONK_RESULT;
   requestId: string;
   ok: boolean;
-  stopped?: ClientScrapeKonkName[];
-}
-
-export interface ClientScrapeProgressMessage {
-  type: typeof BTW_CLIENT_SCRAPE_MESSAGE.PROGRESS;
-  payload: ClientScrapeWorkerStatus;
-}
-
-export interface ClientScrapeLogMessage {
-  type: typeof BTW_CLIENT_SCRAPE_MESSAGE.LOG;
-  payload: ClientScrapeLogPayload;
-}
-
-export interface ClientScrapeDoneMessage {
-  type: typeof BTW_CLIENT_SCRAPE_MESSAGE.DONE;
-  payload: ClientScrapeDonePayload;
 }
 
 export type ClientScrapeInboundMessage =
   | ClientScrapePongMessage
   | ClientScrapeStatusMessage
-  | ClientScrapeStartResultMessage
-  | ClientScrapeStopResultMessage
-  | ClientScrapeProgressMessage
-  | ClientScrapeLogMessage
-  | ClientScrapeDoneMessage
-  | {
-      type: typeof BTW_CLIENT_SCRAPE_MESSAGE.STATUS;
-      data?: ClientScrapeStatusPayload;
-    };
+  | ClientScrapeCaptureResultMessage
+  | ClientScrapeCloseKonkResultMessage;

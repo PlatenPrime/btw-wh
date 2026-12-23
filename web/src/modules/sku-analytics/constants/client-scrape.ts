@@ -12,4 +12,4 @@ export const CLIENT_SCRAPE_KONK_LABEL: Record<ClientIngestKonkName, string> = {
   dojdevik: "Dojdevik",
 };
 
-export const CLIENT_SCRAPE_LOG_LIMIT = 200;
+export const CLIENT_SCRAPE_ERROR_LIST_LIMIT = 50;

@@ -1,24 +1,20 @@
 # BTW Client Scrape (Chrome unpacked)
 
-Одно расширение для клиентского scrape Air, Balun и Dojdevik: компенсация сегодняшних `-1`/missing срезов и refill товарных групп.
+Розширення лише знімає first-party сторінки Air, Balun і Dojdevik. Чергу, паузи і `PUT`/`POST` на backend веде SPA `/sku/client-scrape`. JWT у розширенні не зберігається.
 
-Контракт API: `docs/current/client-scrape-compensation.md`.
+Контракт: `docs/current/client-scrape-compensation.md`.
 
 ## Установка
 
 1. Chrome → `chrome://extensions` → Developer mode → Load unpacked → `extensions/btw-client-scrape`.
-2. После каждого обновления расширения нажми Reload на карточке unpacked. Текущая версия `1.1.1`: content scripts витрин грузятся через classic entry + dynamic `import()`, иначе Chrome не регистрирует listener и scrape падает с `Receiving end does not exist`.
-3. Рабочий пульт — страница SPA `/sku/client-scrape` (роль ADMIN). JWT и API origin страница передаёт сама из сессии.
-4. Popup остаётся запасным: API origin, JWT, jitter, Compensate / Fill / Stop.
+2. Після кожного оновлення натисни Reload. Поточна версія `1.2.0`.
+3. Пульт — `/sku/client-scrape` (роль ADMIN). Вкладка SPA має лишатися відкритою на час прогону.
+4. Popup показує лише статус вкладок konk.
 
-JWT лежит в `chrome.storage.local`. В git токен не клади.
+## Поведінка
 
-## Поведение
-
-- Компенсация: `GET /api/sku-slices/client/:konk/pending`, first-party карточка, `PUT /api/sku-slices/client/:konk/sku/:skuId`.
-- Air PUT шлёт HTML. Prom OOS с presence шлёт HTML без cart. In-stock Prom делает GraphQL add/change/cleanup на origin витрины и шлёт cart outcome.
-- Fill: `GET /api/skugrs/client/:konk/pending`. Air — разобранные карточки, Prom — HTML листинга.
-- HTTP 429: пауза 15–30 мин и повтор того же SKU/страницы, очередь не abortится.
-- Lock на konk: компенсация и fill одного конкурента не идут вместе. Разные konk можно запускать параллельно, у каждого своя вкладка.
-- `all` в popup стартует три независимых worker, без последовательной очереди.
-- SPA общается с расширением через content-bridge на origin приложения (`localhost`, `127.0.0.1`, `https://btw-wh.vercel.app`).
+- `CAPTURE_PRODUCT`: відкриває/оновлює фонову вкладку konk, повертає HTML. Для in-stock Prom ще cart outcome.
+- `CAPTURE_LISTING`: Air — розібрані картки, Prom — HTML лістингу.
+- GraphQL cart: заголовок `x-web-device: desktop`, CSRF з cookie `csrf_token_company_site`, `productId` числом. Add → change qty `10_000_000_000` → `DELETE /remote/shopping_cart/remove_item`. Qty `0` Prom зараз відхиляє.
+- HTTP 429 / rate-limit HTML повертається в SPA; паузу 15–30 хв робить сторінка.
+- Одна вкладка на konk, різні konk можуть зніматися паралельно.

@@ -1,21 +1,19 @@
-import { SERVER_URL } from "@/constants/server";
-import { getItem } from "@/utils/localStorage";
 import {
   BTW_CLIENT_SCRAPE_MESSAGE,
-  type ClientScrapeDoneMessage,
+  type ClientScrapeCaptureResultMessage,
+  type ClientScrapeCloseKonkResultMessage,
   type ClientScrapeInboundMessage,
   type ClientScrapeKonkName,
-  type ClientScrapeLogMessage,
+  type ClientScrapeListingCapture,
   type ClientScrapePongMessage,
-  type ClientScrapeProgressMessage,
-  type ClientScrapeStartResultMessage,
+  type ClientScrapeProductCapture,
   type ClientScrapeStatusMessage,
   type ClientScrapeStatusPayload,
-  type ClientScrapeStopResultMessage,
 } from "@/lib/client-scrape/protocol";
 
 const PING_TIMEOUT_MS = 1_500;
-const REQUEST_TIMEOUT_MS = 8_000;
+const CAPTURE_TIMEOUT_MS = 90_000;
+const CLOSE_TIMEOUT_MS = 8_000;
 
 function createRequestId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -27,9 +25,7 @@ function createRequestId(): string {
 function isInboundMessage(value: unknown): value is ClientScrapeInboundMessage {
   if (!value || typeof value !== "object") return false;
   const type = (value as { type?: unknown }).type;
-  return (
-    typeof type === "string" && type.startsWith("BTW_CLIENT_SCRAPE_")
-  );
+  return typeof type === "string" && type.startsWith("BTW_CLIENT_SCRAPE_");
 }
 
 function postAndAwait<T extends ClientScrapeInboundMessage>(
@@ -68,14 +64,6 @@ function postAndAwait<T extends ClientScrapeInboundMessage>(
   });
 }
 
-export function getClientScrapeApiBase(): string {
-  return SERVER_URL.replace(/\/api\/?$/i, "").replace(/\/+$/, "");
-}
-
-export function getClientScrapeJwt(): string {
-  return getItem("auth_token") ?? "";
-}
-
 export async function isClientScrapeExtensionAvailable(
   timeoutMs: number = PING_TIMEOUT_MS,
 ): Promise<boolean> {
@@ -90,7 +78,7 @@ export async function isClientScrapeExtensionAvailable(
 }
 
 export async function getClientScrapeStatus(
-  timeoutMs: number = REQUEST_TIMEOUT_MS,
+  timeoutMs: number = CLOSE_TIMEOUT_MS,
 ): Promise<ClientScrapeStatusPayload | null> {
   const requestId = createRequestId();
   const status = await postAndAwait<ClientScrapeStatusMessage>(
@@ -105,90 +93,72 @@ export async function getClientScrapeStatus(
   return status.data;
 }
 
-export interface StartClientScrapeParams {
-  konkName: ClientScrapeKonkName;
-  apiBase?: string;
-  jwt?: string;
+export interface ClientScrapeCaptureResult<T> {
+  ok: boolean;
+  rateLimited?: boolean;
+  data?: T;
+  errorCode?: string;
+  errorMessage?: string;
 }
 
-export async function startClientScrapeCompensation(
-  params: StartClientScrapeParams,
-): Promise<ClientScrapeStartResultMessage | null> {
+async function capture<T>(
+  type:
+    | typeof BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_PRODUCT
+    | typeof BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_LISTING,
+  konk: ClientScrapeKonkName,
+  url: string,
+): Promise<ClientScrapeCaptureResult<T>> {
   const requestId = createRequestId();
-  return postAndAwait<ClientScrapeStartResultMessage>(
-    {
-      type: BTW_CLIENT_SCRAPE_MESSAGE.START_COMPENSATION,
-      requestId,
-      konkName: params.konkName,
-      apiBase: params.apiBase ?? getClientScrapeApiBase(),
-      jwt: params.jwt ?? getClientScrapeJwt(),
-    },
-    BTW_CLIENT_SCRAPE_MESSAGE.START_RESULT,
+  const result = await postAndAwait<ClientScrapeCaptureResultMessage>(
+    { type, requestId, konk, url },
+    BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_RESULT,
     requestId,
-    REQUEST_TIMEOUT_MS,
+    CAPTURE_TIMEOUT_MS,
   );
+
+  if (result === null) {
+    return {
+      ok: false,
+      errorCode: "TIMEOUT",
+      errorMessage: "Розширення не відповіло вчасно",
+    };
+  }
+  if (result.rateLimited) {
+    return { ok: true, rateLimited: true };
+  }
+  if (!result.ok || !result.data) {
+    return {
+      ok: false,
+      errorCode: result.error?.code || "CAPTURE_FAILED",
+      errorMessage: result.error?.message || "Не вдалося зняти сторінку",
+    };
+  }
+  return { ok: true, data: result.data as T };
 }
 
-export async function startClientScrapeFill(
-  params: StartClientScrapeParams,
-): Promise<ClientScrapeStartResultMessage | null> {
+export function captureClientScrapeProduct(
+  konk: ClientScrapeKonkName,
+  url: string,
+): Promise<ClientScrapeCaptureResult<ClientScrapeProductCapture>> {
+  return capture(BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_PRODUCT, konk, url);
+}
+
+export function captureClientScrapeListing(
+  konk: ClientScrapeKonkName,
+  url: string,
+): Promise<ClientScrapeCaptureResult<ClientScrapeListingCapture>> {
+  return capture(BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_LISTING, konk, url);
+}
+
+export async function closeClientScrapeKonk(
+  konk: ClientScrapeKonkName | "all",
+): Promise<boolean> {
   const requestId = createRequestId();
-  return postAndAwait<ClientScrapeStartResultMessage>(
-    {
-      type: BTW_CLIENT_SCRAPE_MESSAGE.START_FILL,
-      requestId,
-      konkName: params.konkName,
-      apiBase: params.apiBase ?? getClientScrapeApiBase(),
-      jwt: params.jwt ?? getClientScrapeJwt(),
-    },
-    BTW_CLIENT_SCRAPE_MESSAGE.START_RESULT,
+  const result = await postAndAwait<ClientScrapeCloseKonkResultMessage>(
+    { type: BTW_CLIENT_SCRAPE_MESSAGE.CLOSE_KONK, requestId, konk },
+    BTW_CLIENT_SCRAPE_MESSAGE.CLOSE_KONK_RESULT,
     requestId,
-    REQUEST_TIMEOUT_MS,
+    CLOSE_TIMEOUT_MS,
   );
-}
-
-export async function stopClientScrape(
-  konkName: ClientScrapeKonkName | "all",
-): Promise<ClientScrapeStopResultMessage | null> {
-  const requestId = createRequestId();
-  return postAndAwait<ClientScrapeStopResultMessage>(
-    {
-      type: BTW_CLIENT_SCRAPE_MESSAGE.STOP,
-      requestId,
-      konkName,
-    },
-    BTW_CLIENT_SCRAPE_MESSAGE.STOP_RESULT,
-    requestId,
-    REQUEST_TIMEOUT_MS,
-  );
-}
-
-export interface ClientScrapeEventHandlers {
-  onProgress?: (message: ClientScrapeProgressMessage) => void;
-  onLog?: (message: ClientScrapeLogMessage) => void;
-  onDone?: (message: ClientScrapeDoneMessage) => void;
-}
-
-export function subscribeClientScrapeEvents(
-  handlers: ClientScrapeEventHandlers,
-): () => void {
-  const onMessage = (event: MessageEvent) => {
-    if (event.source !== window) return;
-    if (!isInboundMessage(event.data)) return;
-    const data = event.data;
-    if (data.type === BTW_CLIENT_SCRAPE_MESSAGE.PROGRESS) {
-      handlers.onProgress?.(data as ClientScrapeProgressMessage);
-      return;
-    }
-    if (data.type === BTW_CLIENT_SCRAPE_MESSAGE.LOG) {
-      handlers.onLog?.(data as ClientScrapeLogMessage);
-      return;
-    }
-    if (data.type === BTW_CLIENT_SCRAPE_MESSAGE.DONE) {
-      handlers.onDone?.(data as ClientScrapeDoneMessage);
-    }
-  };
-
-  window.addEventListener("message", onMessage);
-  return () => window.removeEventListener("message", onMessage);
+  return Boolean(result?.ok);
 }

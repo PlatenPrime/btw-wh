@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "BTW Client Scrape",
-  "version": "1.1.1",
-  "description": "Клієнтський scrape Air, Balun і Dojdevik: компенсація зрізів і refill груп.",
-  "permissions": ["storage", "tabs", "webRequest", "scripting"],
+  "version": "1.2.0",
+  "description": "Capture HTML/cart для клієнтського зрізу Air, Balun і Dojdevik. Чергу веде SPA.",
+  "permissions": ["tabs", "webRequest", "scripting"],
   "host_permissions": [
     "https://airballoons.com.ua/*",
     "https://balun.com.ua/*",

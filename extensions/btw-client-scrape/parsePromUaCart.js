@@ -63,9 +63,14 @@ export function parsePromUaAddProductResponse(body, productId) {
       return { kind: "error" };
     }
     const item = pickItem(cart.items, productId);
+    const cartItemId =
+      item && item.id != null && String(item.id).trim() !== ""
+        ? String(item.id).trim()
+        : null;
     return {
       kind: "success",
       cartId,
+      cartItemId,
       unitSellingPrice: item ? readUnitSelling(item) : null,
     };
   }

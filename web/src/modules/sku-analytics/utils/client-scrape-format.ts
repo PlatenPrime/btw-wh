@@ -18,6 +18,18 @@ export function formatClientScrapeRotation(
   return `ротація ${rotation.dayIndex + 1}/${rotation.cycleDays}`;
 }
 
+export function formatClientScrapeEta(remaining: number): string {
+  if (remaining <= 0) return "0 хв";
+  const hours = remaining / 1000;
+  if (hours < 1) {
+    return `${Math.max(1, Math.round(hours * 60))} хв`;
+  }
+  return `${hours.toLocaleString("uk-UA", {
+    maximumFractionDigits: 1,
+    minimumFractionDigits: hours >= 10 ? 0 : 1,
+  })} год`;
+}
+
 export function formatPauseRemaining(pauseUntil: number | null, now: number): string | null {
   if (pauseUntil == null) return null;
   const ms = pauseUntil - now;

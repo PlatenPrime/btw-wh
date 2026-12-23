@@ -10,16 +10,9 @@
   const RELAYABLE = new Set([
     MESSAGE.PING,
     MESSAGE.GET_STATUS,
-    MESSAGE.START_COMPENSATION,
-    MESSAGE.START_FILL,
-    MESSAGE.STOP,
-  ]);
-
-  const PUSHABLE = new Set([
-    MESSAGE.PROGRESS,
-    MESSAGE.LOG,
-    MESSAGE.DONE,
-    MESSAGE.STATUS,
+    MESSAGE.CAPTURE_PRODUCT,
+    MESSAGE.CAPTURE_LISTING,
+    MESSAGE.CLOSE_KONK,
   ]);
 
   window.addEventListener("message", (event) => {
@@ -37,9 +30,9 @@
             ? MESSAGE.PONG
             : data.type === MESSAGE.GET_STATUS
               ? MESSAGE.STATUS
-              : data.type === MESSAGE.STOP
-                ? MESSAGE.STOP_RESULT
-                : MESSAGE.START_RESULT;
+              : data.type === MESSAGE.CLOSE_KONK
+                ? MESSAGE.CLOSE_KONK_RESULT
+                : MESSAGE.CAPTURE_RESULT;
         window.postMessage(
           {
             type: failType,
@@ -59,12 +52,5 @@
         window.postMessage(response, window.location.origin);
       }
     });
-  });
-
-  chrome.runtime.onMessage.addListener((message) => {
-    if (!message || typeof message.type !== "string" || !PUSHABLE.has(message.type)) {
-      return;
-    }
-    window.postMessage(message, window.location.origin);
   });
 })();

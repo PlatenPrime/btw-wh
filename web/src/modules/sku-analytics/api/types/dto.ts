@@ -254,6 +254,84 @@ export interface ClientSkugrPendingResponseDto {
   data: ClientSkugrPendingPayload;
 }
 
+export interface PutClientSkuSliceCartDto {
+  quantity: number;
+  graphqlPrice: number | null;
+}
+
+export interface PutClientSkuSliceBodyDto {
+  sourceUrl: string;
+  html: string;
+  cart?: PutClientSkuSliceCartDto;
+}
+
+export interface PutClientSkuSliceParams {
+  konkName: ClientIngestKonkName;
+  skuId: string;
+  body: PutClientSkuSliceBodyDto;
+  signal?: AbortSignal;
+}
+
+export type PutClientSkuSliceResponseDto = PutAirClientSkuSliceResponseDto;
+
+export interface FillClientSkugrPageAirBodyDto {
+  sourceUrl: string;
+  pageUrl: string;
+  products: Array<{
+    productId: string;
+    title: string;
+    url: string;
+    imageUrl: string;
+  }>;
+  nextPageUrl: string | null;
+  hasListingMarkup: boolean;
+}
+
+export interface FillClientSkugrPagePromBodyDto {
+  sourceUrl: string;
+  pageUrl: string;
+  html: string;
+}
+
+export type FillClientSkugrPageBodyDto =
+  | FillClientSkugrPageAirBodyDto
+  | FillClientSkugrPagePromBodyDto;
+
+export interface FillClientSkugrPageStatsDto {
+  fetched: number;
+  dedupedByUrl: number;
+  skippedAlreadyInGroup: number;
+  skippedNoProductId: number;
+  skippedProductIdConflict: number;
+  skippedNonNewskuManufacturer: number;
+  promotedFromNewsku: number;
+  linkedExisting: number;
+  created: number;
+  updatedUrl?: number;
+}
+
+export interface FillClientSkugrPageResponseDto {
+  message: string;
+  data: {
+    stats: FillClientSkugrPageStatsDto;
+    nextPageUrl: string | null;
+    productsOnPage: number;
+  };
+}
+
+export interface FillClientSkugrPageParams {
+  konkName: ClientIngestKonkName;
+  skugrId: string;
+  body: FillClientSkugrPageBodyDto;
+  signal?: AbortSignal;
+}
+
+export interface ClientIngestApiError {
+  message: string;
+  code?: string;
+  errors?: Array<{ path: string[]; message: string }>;
+}
+
 export interface PackFlipPointDto {
   stock: number;
   price: number;

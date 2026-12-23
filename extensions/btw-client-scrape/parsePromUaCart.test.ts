@@ -17,7 +17,13 @@ describe("parsePromUaCart", () => {
                   carts: [
                     {
                       id: "c1",
-                      items: [{ productId: "9", price: { unit: { selling: 1.5 } } }],
+                      items: [
+                        {
+                          id: "ci1",
+                          productId: "9",
+                          price: { unit: { selling: 1.5 } },
+                        },
+                      ],
                     },
                   ],
                 },
@@ -27,7 +33,12 @@ describe("parsePromUaCart", () => {
         },
         "9",
       ),
-    ).toEqual({ kind: "success", cartId: "c1", unitSellingPrice: 1.5 });
+    ).toEqual({
+      kind: "success",
+      cartId: "c1",
+      cartItemId: "ci1",
+      unitSellingPrice: 1.5,
+    });
   });
 
   it("returns error for malformed add payload", () => {
@@ -57,7 +68,12 @@ describe("parsePromUaCart", () => {
         }),
         "9",
       ),
-    ).toEqual({ kind: "success", cartId: "c1", unitSellingPrice: null });
+    ).toEqual({
+      kind: "success",
+      cartId: "c1",
+      cartItemId: null,
+      unitSellingPrice: null,
+    });
   });
 
   it("returns error for RequestedQuantitySet without clamp", () => {

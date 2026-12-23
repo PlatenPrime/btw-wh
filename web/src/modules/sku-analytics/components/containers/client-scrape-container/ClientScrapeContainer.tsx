@@ -14,7 +14,7 @@ import {
   formatClientScrapeRotation,
   formatPauseRemaining,
 } from "@/modules/sku-analytics/utils/client-scrape-format";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   ClientScrapeContainerView,
   type ClientScrapeQueueCardModel,
@@ -55,45 +55,52 @@ export function ClientScrapeContainer({
   queuesRefreshing,
   onRefreshQueues,
 }: ClientScrapeContainerProps) {
-  const session = useClientScrapeSession();
-  const [logOpen, setLogOpen] = useState(false);
-  const [logFilter, setLogFilter] = useState<ClientScrapeKonkName | "all">(
-    "all",
+  const sliceItems = useMemo(
+    () => ({
+      air: sliceQueues.air.data?.items ?? [],
+      balun: sliceQueues.balun.data?.items ?? [],
+      dojdevik: sliceQueues.dojdevik.data?.items ?? [],
+    }),
+    [sliceQueues],
+  );
+  const fillItems = useMemo(
+    () => ({
+      air: fillQueues.air.data?.items ?? [],
+      balun: fillQueues.balun.data?.items ?? [],
+      dojdevik: fillQueues.dojdevik.data?.items ?? [],
+    }),
+    [fillQueues],
   );
 
-  useEffect(() => {
-    const last = session.logs[session.logs.length - 1];
-    if (last?.level === "error") {
-      setLogOpen(true);
-    }
-  }, [session.logs]);
+  const session = useClientScrapeSession({ sliceItems, fillItems });
 
   const pauseLabels = useMemo(() => {
     const next: Partial<Record<ClientScrapeKonkName, string | null>> = {};
     for (const konk of CLIENT_SCRAPE_KONKS) {
-      const worker = session.workers[konk];
+      const run = session.runs[konk];
       next[konk] =
-        worker?.running && worker.pauseUntil
-          ? formatPauseRemaining(worker.pauseUntil, session.now)
+        run?.running && run.pauseUntil
+          ? formatPauseRemaining(run.pauseUntil, session.now)
           : null;
     }
     return next;
-  }, [session.now, session.workers]);
+  }, [session.now, session.runs]);
 
   const compensateCards = useMemo<ClientScrapeQueueCardModel[]>(() => {
     return CLIENT_SCRAPE_KONKS.map((konkName) => {
       const queue = sliceQueues[konkName];
       const pendingCount = queue.data?.items.length ?? 0;
-      const worker = session.workers[konkName];
+      const run = session.runs[konkName];
       const meta = konkMeta(konks, konkName);
       const otherModeRunning = Boolean(
-        worker?.running && worker.mode === "fill",
+        (run?.running || run?.starting) && run.mode === "fill",
+      );
+      const thisBusy = Boolean(
+        (run?.running || run?.starting) && run.mode === "compensate",
       );
       const empty = pendingCount === 0 && !queue.isError;
       let startDisabledReason: string | null = null;
-      if (session.extensionAvailable === null) {
-        startDisabledReason = "Перевірка розширення…";
-      } else if (session.extensionAvailable !== true) {
+      if (session.extensionAvailable === false) {
         startDisabledReason = "Спочатку підключіть розширення.";
       } else if (otherModeRunning) {
         startDisabledReason = "На цьому конкуренті вже йде fill.";
@@ -115,30 +122,31 @@ export function ClientScrapeContainer({
         rotationLabel: formatClientScrapeRotation(queue.data?.rotation),
         loadError: queue.isError,
         canStart:
-          session.extensionAvailable === true &&
+          session.extensionAvailable !== false &&
           !otherModeRunning &&
           !empty &&
           !queue.isError &&
-          !(worker?.running && worker.mode === "compensate"),
+          !thisBusy,
         startDisabledReason,
       };
     });
-  }, [konks, session.extensionAvailable, session.workers, sliceQueues]);
+  }, [konks, session.extensionAvailable, session.runs, sliceQueues]);
 
   const fillCards = useMemo<ClientScrapeQueueCardModel[]>(() => {
     return CLIENT_SCRAPE_KONKS.map((konkName) => {
       const queue = fillQueues[konkName];
       const pendingCount = queue.data?.items.length ?? 0;
-      const worker = session.workers[konkName];
+      const run = session.runs[konkName];
       const meta = konkMeta(konks, konkName);
       const otherModeRunning = Boolean(
-        worker?.running && worker.mode === "compensate",
+        (run?.running || run?.starting) && run.mode === "compensate",
+      );
+      const thisBusy = Boolean(
+        (run?.running || run?.starting) && run.mode === "fill",
       );
       const empty = pendingCount === 0 && !queue.isError;
       let startDisabledReason: string | null = null;
-      if (session.extensionAvailable === null) {
-        startDisabledReason = "Перевірка розширення…";
-      } else if (session.extensionAvailable !== true) {
+      if (session.extensionAvailable === false) {
         startDisabledReason = "Спочатку підключіть розширення.";
       } else if (otherModeRunning) {
         startDisabledReason = "На цьому конкуренті вже йде компенсація.";
@@ -160,38 +168,39 @@ export function ClientScrapeContainer({
         rotationLabel: null,
         loadError: queue.isError,
         canStart:
-          session.extensionAvailable === true &&
+          session.extensionAvailable !== false &&
           !otherModeRunning &&
           !empty &&
           !queue.isError &&
-          !(worker?.running && worker.mode === "fill"),
+          !thisBusy,
         startDisabledReason,
       };
     });
-  }, [fillQueues, konks, session.extensionAvailable, session.workers]);
+  }, [fillQueues, konks, session.extensionAvailable, session.runs]);
 
   return (
     <ClientScrapeContainerView
       extensionAvailable={session.extensionAvailable}
       compensateCards={compensateCards}
       fillCards={fillCards}
-      workers={session.workers}
+      runs={session.runs}
       pauseLabels={pauseLabels}
-      logs={session.logs}
-      logOpen={logOpen}
-      logFilter={logFilter}
       anyRunning={session.anyRunning}
       queuesRefreshing={queuesRefreshing}
       onRecheckExtension={() => void session.checkExtension()}
       onRefreshQueues={onRefreshQueues}
-      onStopAll={() => void session.stopAll()}
+      onStopAll={() => session.stopAll()}
       onStartCompensate={(konkName) => void session.startCompensate(konkName)}
       onStartFill={(konkName) => void session.startFill(konkName)}
-      onStopKonk={(konkName) => void session.stopKonk(konkName)}
+      onStopKonk={(konkName) => session.stopKonk(konkName)}
+      onRetryCompensateItem={(konkName, id) =>
+        void session.retryErrorItem(konkName, id)
+      }
+      onRetryFillItem={(konkName, id) => void session.retryErrorItem(konkName, id)}
+      onRetryCompensateErrors={(konkName) => void session.retryErrors(konkName)}
+      onRetryFillErrors={(konkName) => void session.retryErrors(konkName)}
       onRefreshCompensate={(konkName) => sliceQueues[konkName].refetch()}
       onRefreshFill={(konkName) => fillQueues[konkName].refetch()}
-      onLogOpenChange={setLogOpen}
-      onLogFilterChange={setLogFilter}
     />
   );
 }

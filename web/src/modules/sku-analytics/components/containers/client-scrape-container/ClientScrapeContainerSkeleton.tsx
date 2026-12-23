@@ -7,10 +7,7 @@ export function ClientScrapeContainerSkeleton() {
     <div className="grid gap-4">
       <SurfaceSection className="grid gap-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="grid gap-1">
-            <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-4 w-80" />
-          </div>
+          <Skeleton className="h-4 w-80" />
           <Skeleton className="h-6 w-40 rounded-full" />
         </div>
         <div className="flex gap-2">
@@ -47,8 +44,6 @@ export function ClientScrapeContainerSkeleton() {
           </div>
         </div>
       </section>
-
-      <Skeleton className="h-8 w-36" />
     </div>
   );
 }
