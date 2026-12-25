@@ -66,58 +66,46 @@ describe("parsePromUaCart", () => {
     ).toBe(true);
   });
 
-  it("reads cart list items", () => {
+  it("reads midas cart list products", () => {
     expect(
       parsePromUaCartList({
-        data: {
-          cartList: {
-            carts: [
-              {
-                id: "c1",
-                items: [
-                  { id: "i1", productId: "9" },
-                  { id: "i2", productId: 11 },
-                ],
-              },
+        status: "ok",
+        error: null,
+        carts: [
+          {
+            id: 1155006207,
+            products: [
+              { id: 1933531861, cartItemId: 2259921010, cartId: 1155006207 },
+              { id: "11", cartItemId: "i2" },
             ],
           },
-        },
+        ],
       }).items,
     ).toEqual([
-      { cartId: "c1", cartItemId: "i1", productId: "9" },
-      { cartId: "c1", cartItemId: "i2", productId: "11" },
-    ]);
-  });
-
-  it("reads cart list from context fallback", () => {
-    const body = {
-      data: {
-        context: {
-          cartList: {
-            carts: [{ id: "c2", items: [{ id: "i3", productId: "5" }] }],
-          },
-        },
+      {
+        cartId: "1155006207",
+        cartItemId: "2259921010",
+        productId: "1933531861",
       },
-    };
-    expect(hasPromUaCartListPayload(body)).toBe(true);
-    expect(parsePromUaCartList(body).items).toEqual([
-      { cartId: "c2", cartItemId: "i3", productId: "5" },
+      { cartId: "1155006207", cartItemId: "i2", productId: "11" },
     ]);
-    expect(hasPromUaCartListPayload({ data: {} })).toBe(false);
   });
 
-  it("treats empty carts and null cartList as a valid empty cart", () => {
-    expect(
-      hasPromUaCartListPayload({ data: { cartList: { carts: [] } } }),
-    ).toBe(true);
-    expect(parsePromUaCartList({ data: { cartList: { carts: [] } } }).items).toEqual(
-      [],
+  it("treats empty midas carts as a valid empty cart", () => {
+    const empty = { status: "ok", error: null, carts: [], products: [] };
+    expect(hasPromUaCartListPayload(empty)).toBe(true);
+    expect(parsePromUaCartList(empty).items).toEqual([]);
+    expect(hasPromUaCartListPayload({ data: { cartList: { carts: [] } } })).toBe(
+      false,
     );
-    expect(hasPromUaCartListPayload({ data: { cartList: null } })).toBe(true);
-    expect(parsePromUaCartList({ data: { cartList: null } }).items).toEqual([]);
+    expect(hasPromUaCartListPayload({ status: "error", carts: [] })).toBe(false);
     expect(
-      hasPromUaCartListPayload({ data: { context: { cartList: null } } }),
-    ).toBe(true);
+      hasPromUaCartListPayload({
+        status: "ok",
+        error: { message: "boom" },
+        carts: [],
+      }),
+    ).toBe(false);
   });
 
   it("parses JSON string body and missing selling price", () => {

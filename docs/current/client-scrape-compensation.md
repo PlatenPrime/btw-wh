@@ -47,7 +47,7 @@ PUT body:
 
 In-stock Prom без `cart` — 422 `CART_REQUIRED`. Сервер остаток не выдумывает.
 
-Prom cart в расширении: `x-web-device: desktop`, CSRF из cookie (нет токена — `csrf_missing`, list не уходит), перед add и после probe корзина читается и чистится до пустой (`DELETE remove_item` пачкой, leftover qty `0`, один list на проход). Пустой `carts: []` и `cartList: null` считаются пустой корзиной. `Failed to fetch` на GraphQL — один retry после готовности документа. `CartItemsLimitReachedError` → полный sweep и один retry. Dojdevik пачки нормализует сервер на PUT.
+Prom cart в расширении: `x-web-device: desktop`, CSRF из cookie (нет токена — `csrf_missing`, list не уходит). List корзины — `GET /midas/koshykUi/cartList/view?source=company_site` (`carts[].products[]`); GraphQL `Query.cartList` / `context` на витрине больше нет. Add и clamp остаются GraphQL. Перед add и после probe корзина читается и чистится до пустой (`DELETE remove_item` пачкой, leftover qty `0`, один list на проход). Пустой `carts: []` считается пустой корзиной. `Failed to fetch` — один retry после готовности документа. `CartItemsLimitReachedError` → полный sweep и один retry. Dojdevik пачки нормализует сервер на PUT.
 
 ## Fill групп
 

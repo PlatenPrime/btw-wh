@@ -83,62 +83,50 @@ export function parsePromUaAddProductResponse(body, productId) {
   return { kind: "error" };
 }
 
-function isEmptyCartList(cartList) {
-  return cartList == null;
+function unwrapJson(body) {
+  if (typeof body === "string") {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      return null;
+    }
+  }
+  return isRecord(body) ? body : null;
 }
 
-function readCarts(body) {
-  const data = unwrapData(body);
-  if (!data) return [];
-  const lists = [];
-  if (isRecord(data.cartList) && Array.isArray(data.cartList.carts)) {
-    lists.push(data.cartList.carts);
-  }
-  if (
-    isRecord(data.context) &&
-    isRecord(data.context.cartList) &&
-    Array.isArray(data.context.cartList.carts)
-  ) {
-    lists.push(data.context.cartList.carts);
-  }
-  return lists.flat().filter(isRecord);
+function readId(value) {
+  if (value == null) return "";
+  const text = String(value).trim();
+  return text;
+}
+
+function readMidasCarts(body) {
+  const data = unwrapJson(body);
+  if (!data || !Array.isArray(data.carts)) return [];
+  return data.carts.filter(isRecord);
 }
 
 export function hasPromUaCartListPayload(body) {
-  const data = unwrapData(body);
-  if (!data) return false;
-  if (isEmptyCartList(data.cartList)) {
-    return Object.prototype.hasOwnProperty.call(data, "cartList");
-  }
-  if (isRecord(data.cartList) && Array.isArray(data.cartList.carts)) {
-    return true;
-  }
-  if (isRecord(data.context) && isEmptyCartList(data.context.cartList)) {
-    return Object.prototype.hasOwnProperty.call(data.context, "cartList");
-  }
-  return Boolean(
-    isRecord(data.context) &&
-      isRecord(data.context.cartList) &&
-      Array.isArray(data.context.cartList.carts),
-  );
+  const data = unwrapJson(body);
+  if (!data || data.error) return false;
+  if (typeof data.status === "string" && data.status !== "ok") return false;
+  return Array.isArray(data.carts);
 }
 
 export function parsePromUaCartList(body) {
-  const carts = readCarts(body);
+  const carts = readMidasCarts(body);
   const items = [];
   for (const cart of carts) {
-    const cartId = cart.id != null && String(cart.id).trim() !== "" ? String(cart.id).trim() : "";
-    const cartItems = Array.isArray(cart.items) ? cart.items.filter(isRecord) : [];
-    for (const item of cartItems) {
-      const productId =
-        item.productId != null && String(item.productId).trim() !== ""
-          ? String(item.productId).trim()
-          : "";
+    const cartId = readId(cart.id);
+    const products = Array.isArray(cart.products) ? cart.products.filter(isRecord) : [];
+    for (const product of products) {
+      const productId = readId(product.id);
       if (!productId) continue;
+      const itemCartId = readId(product.cartId) || cartId;
+      const cartItemId = readId(product.cartItemId);
       items.push({
-        cartId: cartId || null,
-        cartItemId:
-          item.id != null && String(item.id).trim() !== "" ? String(item.id).trim() : null,
+        cartId: itemCartId || null,
+        cartItemId: cartItemId || null,
         productId,
       });
     }

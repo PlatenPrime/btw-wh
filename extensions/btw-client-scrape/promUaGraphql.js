@@ -51,35 +51,8 @@ export const CART_CHANGE_PRODUCT_QUANTITY_QUERY = `
   }
 `;
 
-export const CART_LIST_QUERY = `
-  query CompanySiteCartList($viewerSource: ViewerSource!) {
-    cartList {
-      carts(viewerSource: $viewerSource) {
-        id
-        items {
-          id
-          productId
-        }
-      }
-    }
-  }
-`;
-
-export const CART_LIST_CONTEXT_QUERY = `
-  query CompanySiteCartListContext($viewerSource: ViewerSource!) {
-    context {
-      cartList {
-        carts(viewerSource: $viewerSource) {
-          id
-          items {
-            id
-            productId
-          }
-        }
-      }
-    }
-  }
-`;
+export const PROMUA_CART_LIST_VIEW_PATH =
+  "/midas/koshykUi/cartList/view?source=company_site";
 
 export function buildPromUaGraphqlUrl(origin, operationName) {
   const params = new URLSearchParams({

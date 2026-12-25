@@ -16,8 +16,7 @@ import {
 import {
   ADD_PRODUCT_TO_CART_QUERY,
   CART_CHANGE_PRODUCT_QUANTITY_QUERY,
-  CART_LIST_QUERY,
-  CART_LIST_CONTEXT_QUERY,
+  PROMUA_CART_LIST_VIEW_PATH,
   PROMUA_CART_PROBE_QUANTITY,
   PROMUA_CART_REMOVE_QUANTITY,
   buildPromUaGraphqlUrl,
@@ -194,61 +193,72 @@ async function removeCartItemByZeroQty({ productId, cartId, csrfToken }) {
   return parsed.kind === "set" || (parsed.kind === "recalculated" && parsed.quantity === 0);
 }
 
-function isGraphqlFailed(resp) {
-  return (
-    resp.status >= 400 ||
-    (resp.body &&
-      typeof resp.body === "object" &&
-      Array.isArray(resp.body.errors) &&
-      resp.body.errors.length > 0)
-  );
-}
-
 function cartListFailureDetail(resp) {
   if (!resp) return "cart_list_failed";
-  const details = graphqlErrorText(resp.body);
-  if (details) {
-    return `cart_list_failed: ${resp.status} ${details}`;
+  const body = resp.body;
+  if (body && typeof body === "object") {
+    if (typeof body.error === "string" && body.error.trim()) {
+      return `cart_list_failed: ${resp.status} ${body.error.trim()}`;
+    }
+    if (body.error && typeof body.error === "object" && body.error.message) {
+      return `cart_list_failed: ${resp.status} ${String(body.error.message)}`;
+    }
+    const graphqlDetails = graphqlErrorText(body);
+    if (graphqlDetails) {
+      return `cart_list_failed: ${resp.status} ${graphqlDetails}`;
+    }
+    if (typeof body.status === "string" && body.status !== "ok") {
+      return `cart_list_failed: ${resp.status} ${body.status}`;
+    }
   }
-  if (typeof resp.body === "string" && resp.body.trim()) {
+  if (typeof body === "string" && body.trim()) {
     return `cart_list_failed: ${resp.status} non-json`;
   }
   return `cart_list_failed: ${resp.status}`;
 }
 
 async function listCartItems(csrfToken) {
-  const attempts = [
-    { name: "CompanySiteCartList", query: CART_LIST_QUERY },
-    { name: "CompanySiteCartListContext", query: CART_LIST_CONTEXT_QUERY },
-  ];
-
-  let lastFailure = null;
-  for (const attempt of attempts) {
-    const resp = await postGraphql(
-      attempt.name,
-      attempt.query,
-      { viewerSource: "COMPANY_SITE" },
-      csrfToken,
-    );
-    if (resp.status === 429) {
-      return { rateLimited: true, failed: false, items: [] };
-    }
-    if (isGraphqlFailed(resp) || !hasPromUaCartListPayload(resp.body)) {
-      lastFailure = resp;
-      continue;
-    }
-    return {
-      rateLimited: false,
-      failed: false,
-      items: parsePromUaCartList(resp.body).items,
-    };
+  const headers = {
+    Accept: "application/json, text/plain, */*",
+    "X-Language": "uk",
+    "x-language": "uk",
+    "X-Requested-With": "XMLHttpRequest",
+    "x-web-device": "desktop",
+  };
+  if (csrfToken) {
+    headers["x-csrftoken"] = csrfToken;
+    headers["X-CSRFToken"] = csrfToken;
   }
 
+  const res = await fetchWithRetry(PROMUA_CART_LIST_VIEW_PATH, {
+    method: "GET",
+    credentials: "include",
+    headers,
+  });
+  const text = await res.text();
+  let body = text;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    /* keep text */
+  }
+  const resp = { status: res.status, body };
+
+  if (resp.status === 429) {
+    return { rateLimited: true, failed: false, items: [] };
+  }
+  if (resp.status >= 400 || !hasPromUaCartListPayload(resp.body)) {
+    return {
+      rateLimited: false,
+      failed: true,
+      items: [],
+      error: cartListFailureDetail(resp),
+    };
+  }
   return {
     rateLimited: false,
-    failed: true,
-    items: [],
-    error: cartListFailureDetail(lastFailure),
+    failed: false,
+    items: parsePromUaCartList(resp.body).items,
   };
 }
 
