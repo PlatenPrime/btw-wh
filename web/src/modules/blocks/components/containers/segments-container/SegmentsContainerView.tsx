@@ -36,7 +36,7 @@ export function SegmentsContainerView({
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -64,7 +64,11 @@ export function SegmentsContainerView({
         >
           <div className="grid grid-cols-1 gap-2 p-2">
             {segments.map((segment) => (
-              <SortableSegmentItem key={segment._id} segment={segment} blockId={blockId} />
+              <SortableSegmentItem
+                key={segment._id}
+                segment={segment}
+                blockId={blockId}
+              />
             ))}
           </div>
         </SortableContext>
@@ -72,6 +76,7 @@ export function SegmentsContainerView({
     );
   }
 
-  return <SegmentsGrid segments={segments} blockId={blockId} onDelete={onDelete} />;
+  return (
+    <SegmentsGrid segments={segments} blockId={blockId} onDelete={onDelete} />
+  );
 }
-

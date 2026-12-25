@@ -5,6 +5,8 @@ interface ArtsByZoneContainerViewProps {
   data: ArtDto[];
 }
 
-export function ArtsByZoneContainerView({ data }: ArtsByZoneContainerViewProps) {
+export function ArtsByZoneContainerView({
+  data,
+}: ArtsByZoneContainerViewProps) {
   return <ArtsGrid arts={data} />;
 }

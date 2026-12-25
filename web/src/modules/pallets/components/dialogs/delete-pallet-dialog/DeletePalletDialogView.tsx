@@ -27,8 +27,8 @@ export function DeletePalletDialogView({
         <DialogTitle>Видалити палету "{pallet.title}"?</DialogTitle>
         <DialogDescription>
           Ви впевнені, що хочете видалити палету "{pallet.title}"? Цю дію
-          неможливо скасувати, вона також призведе до видалення всіх
-          пов'язаних позицій.
+          неможливо скасувати, вона також призведе до видалення всіх пов'язаних
+          позицій.
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>

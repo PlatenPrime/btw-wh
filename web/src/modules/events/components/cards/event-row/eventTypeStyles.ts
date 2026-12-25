@@ -63,9 +63,7 @@ const EVENT_TYPE_STYLES: Record<EventType, EventTypeStyle> = {
 
 const NEUTRAL_STYLE: EventTypeStyle = EVENT_TYPE_STYLES.other;
 
-export function getEventTypeStyle(
-  type: EventType | undefined,
-): EventTypeStyle {
+export function getEventTypeStyle(type: EventType | undefined): EventTypeStyle {
   if (!type) return NEUTRAL_STYLE;
   return EVENT_TYPE_STYLES[type] ?? NEUTRAL_STYLE;
 }

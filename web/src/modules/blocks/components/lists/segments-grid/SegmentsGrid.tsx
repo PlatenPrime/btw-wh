@@ -9,15 +9,23 @@ interface SegmentsGridProps {
   onDelete?: (segment: SegmentDto) => void;
 }
 
-export function SegmentsGrid({ segments, blockId, onDelete }: SegmentsGridProps) {
+export function SegmentsGrid({
+  segments,
+  blockId,
+  onDelete,
+}: SegmentsGridProps) {
   return (
     <SurfaceSection className="p-2">
       <ContentRevealStagger className="grid grid-cols-1 gap-2">
         {segments.map((segment) => (
-          <SegmentCard key={segment._id} segment={segment} blockId={blockId} onDelete={onDelete} />
+          <SegmentCard
+            key={segment._id}
+            segment={segment}
+            blockId={blockId}
+            onDelete={onDelete}
+          />
         ))}
       </ContentRevealStagger>
     </SurfaceSection>
   );
 }
-

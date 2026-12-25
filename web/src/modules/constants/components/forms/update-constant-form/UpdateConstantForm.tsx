@@ -42,7 +42,11 @@ export function UpdateConstantForm({
 
   const onSubmit = async (data: UpdateConstantFormValues) => {
     try {
-      const payload: { name?: string; title?: string; data?: Record<string, string> } = {};
+      const payload: {
+        name?: string;
+        title?: string;
+        data?: Record<string, string>;
+      } = {};
       if (data.name !== undefined) payload.name = data.name;
       if (data.title !== undefined) payload.title = data.title;
       if (data.dataEntries !== undefined)

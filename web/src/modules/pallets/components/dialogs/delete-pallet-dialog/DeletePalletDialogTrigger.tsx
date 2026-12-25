@@ -8,8 +8,5 @@ interface DeletePalletDialogTriggerProps {
 export function DeletePalletDialogTrigger({
   trigger,
 }: DeletePalletDialogTriggerProps) {
-  return (
-    <DialogTrigger asChild>{trigger || <DeleteTrigger />}</DialogTrigger>
-  );
+  return <DialogTrigger asChild>{trigger || <DeleteTrigger />}</DialogTrigger>;
 }
-

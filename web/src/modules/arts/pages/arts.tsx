@@ -5,7 +5,8 @@ import { ArtsFetcher } from "@/modules/arts/components/fetchers/arts-fetcher/Art
 import { useDashboardParams } from "@/modules/arts/hooks/useDashboardParams";
 
 export function Arts() {
-  const { page, limit, search, setPage, setLimit, setSearch } = useDashboardParams();
+  const { page, limit, search, setPage, setLimit, setSearch } =
+    useDashboardParams();
 
   return (
     <SidebarInsetLayout headerText="Артикули">

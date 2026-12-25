@@ -80,11 +80,7 @@ export function SkuPackFlipsFetcher({
     return (
       <ErrorDisplay
         error={getApiErrorMessage(packFlipsQuery.error)}
-        title={
-          isValidation
-            ? "Помилка валідації"
-            : "Помилка перевірки скачків"
-        }
+        title={isValidation ? "Помилка валідації" : "Помилка перевірки скачків"}
         description={
           isValidation
             ? "Перевірте конкурента та діапазон дат."

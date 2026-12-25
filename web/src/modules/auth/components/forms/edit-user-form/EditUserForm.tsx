@@ -18,11 +18,15 @@ interface EditUserFormProps {
 
 function toAdminUpdateData(data: EditUserFormValues): AdminUpdateUserData {
   const out: AdminUpdateUserData = {};
-  if (data.username && data.username.trim()) out.username = data.username.trim();
-  if (data.password && data.password.trim()) out.password = data.password.trim();
-  if (data.fullname && data.fullname.trim()) out.fullname = data.fullname.trim();
+  if (data.username && data.username.trim())
+    out.username = data.username.trim();
+  if (data.password && data.password.trim())
+    out.password = data.password.trim();
+  if (data.fullname && data.fullname.trim())
+    out.fullname = data.fullname.trim();
   if (data.role) out.role = data.role as AdminUpdateUserData["role"];
-  if (data.telegram !== undefined) out.telegram = data.telegram?.trim() || undefined;
+  if (data.telegram !== undefined)
+    out.telegram = data.telegram?.trim() || undefined;
   if (data.photo !== undefined) out.photo = data.photo?.trim() || undefined;
   return out;
 }
@@ -54,10 +58,9 @@ export function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
       await mutation.mutateAsync({ userId: user._id, data: payload });
       onSuccess?.();
     } catch (error) {
-      form.setError(
-        "root",
-        { message: error instanceof Error ? error.message : "Помилка оновлення" },
-      );
+      form.setError("root", {
+        message: error instanceof Error ? error.message : "Помилка оновлення",
+      });
     }
   };
 

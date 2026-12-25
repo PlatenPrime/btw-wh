@@ -11,7 +11,8 @@ import type { UpdateKonkFormValues } from "@/modules/konks/components/forms/sche
 import type { UseFormReturn } from "react-hook-form";
 import { typography } from "@/lib/typography";
 
-const PREVIEW_PLACEHOLDER = "https://placehold.co/200x200?text=Лого&font=roboto";
+const PREVIEW_PLACEHOLDER =
+  "https://placehold.co/200x200?text=Лого&font=roboto";
 
 interface UpdateKonkFormViewProps {
   form: UseFormReturn<UpdateKonkFormValues>;
@@ -37,11 +38,13 @@ export function UpdateKonkFormView({
   } = form;
   const recountDays = watch("recountDays") ?? [];
 
-  const selectedCalendarDays = recountDays.map((day) => new Date(`${day}T00:00:00`));
+  const selectedCalendarDays = recountDays.map(
+    (day) => new Date(`${day}T00:00:00`),
+  );
 
   const handleCalendarSelect = (days: Date[] | undefined) => {
     const normalizedDays = Array.from(
-      new Set((days ?? []).map((day) => format(day, "yyyy-MM-dd")))
+      new Set((days ?? []).map((day) => format(day, "yyyy-MM-dd"))),
     ).sort((left, right) => left.localeCompare(right));
 
     setValue("recountDays", normalizedDays, { shouldDirty: true });
@@ -51,7 +54,7 @@ export function UpdateKonkFormView({
     setValue(
       "recountDays",
       recountDays.filter((day) => day !== dayToRemove),
-      { shouldDirty: true }
+      { shouldDirty: true },
     );
   };
 
@@ -170,7 +173,7 @@ export function UpdateKonkFormView({
         </div>
         <div className="flex flex-col gap-2">
           <Label className={typography.formHint}>Превʼю</Label>
-          <div className="mx-auto aspect-square w-32 shrink-0 overflow-hidden rounded-lg border bg-muted">
+          <div className="bg-muted mx-auto aspect-square w-32 shrink-0 overflow-hidden rounded-lg border">
             {imagePreviewUrl ? (
               <Image
                 src={imagePreviewUrl}

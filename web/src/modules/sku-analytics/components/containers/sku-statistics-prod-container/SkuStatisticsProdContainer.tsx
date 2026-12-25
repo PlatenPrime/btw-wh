@@ -64,8 +64,7 @@ export function SkuStatisticsProdContainer({
       metric === "salesUah" ? row.salesUah > 0 : row.salesPcs > 0,
     );
     const total = nonzero.reduce(
-      (acc, row) =>
-        acc + (metric === "salesUah" ? row.salesUah : row.salesPcs),
+      (acc, row) => acc + (metric === "salesUah" ? row.salesUah : row.salesPcs),
       0,
     );
     if (total <= 0) return [];

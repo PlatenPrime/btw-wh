@@ -17,7 +17,9 @@ interface CreateSkugrFormProps {
 
 export function CreateSkugrForm({ onSuccess, onCancel }: CreateSkugrFormProps) {
   const form = useForm<CreateSkugrFormData>({
-    resolver: zodResolver(createSkugrFormSchema) as Resolver<CreateSkugrFormData>,
+    resolver: zodResolver(
+      createSkugrFormSchema,
+    ) as Resolver<CreateSkugrFormData>,
     defaultValues: createSkugrFormDefaultValues,
     mode: "onChange",
   });

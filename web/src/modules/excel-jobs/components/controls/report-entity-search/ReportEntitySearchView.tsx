@@ -120,7 +120,7 @@ export function ReportEntitySearchView({
                     disabled={disabled}
                     onClick={() => onSelect(option)}
                     className={cn(
-                      "rounded-md border border-border p-2 text-left",
+                      "border-border rounded-md border p-2 text-left",
                       isSelected ? "bg-accent" : "hover:bg-muted",
                     )}
                   >

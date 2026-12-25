@@ -7,7 +7,8 @@ import type { CreateKonkFormValues } from "@/modules/konks/components/forms/sche
 import type { UseFormReturn } from "react-hook-form";
 import { typography } from "@/lib/typography";
 
-const PREVIEW_PLACEHOLDER = "https://placehold.co/200x200?text=Лого&font=roboto";
+const PREVIEW_PLACEHOLDER =
+  "https://placehold.co/200x200?text=Лого&font=roboto";
 
 interface CreateKonkFormViewProps {
   form: UseFormReturn<CreateKonkFormValues>;
@@ -87,7 +88,7 @@ export function CreateKonkFormView({
         </div>
         <div className="flex flex-col gap-2">
           <Label className={typography.formHint}>Превʼю</Label>
-          <div className="mx-auto aspect-square w-32 shrink-0 overflow-hidden rounded-lg border bg-muted">
+          <div className="bg-muted mx-auto aspect-square w-32 shrink-0 overflow-hidden rounded-lg border">
             {imagePreviewUrl ? (
               <Image
                 src={imagePreviewUrl}

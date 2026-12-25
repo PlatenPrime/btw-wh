@@ -27,8 +27,9 @@ export function DeleteConstantDialogView({
       </DialogHeader>
       <div className="grid gap-4">
         <p className={typography.pageDescription}>
-          Ви впевнені, що хочете видалити константу <strong>{constant.title}</strong> (
-          {constant.name})? Цю дію неможливо скасувати.
+          Ви впевнені, що хочете видалити константу{" "}
+          <strong>{constant.title}</strong> ({constant.name})? Цю дію неможливо
+          скасувати.
         </p>
         <DialogActions
           onCancel={onCancel}

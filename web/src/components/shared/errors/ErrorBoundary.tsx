@@ -9,10 +9,7 @@ import {
 } from "@/components/ui/card";
 import { AlertTriangle, ArrowLeft, Home, RefreshCw } from "lucide-react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import {
-  isChunkLoadError,
-  reloadOnStaleChunk,
-} from "@/lib/chunk-load";
+import { isChunkLoadError, reloadOnStaleChunk } from "@/lib/chunk-load";
 
 interface Props {
   children: ReactNode;
@@ -108,7 +105,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   <summary className="text-muted-foreground cursor-pointer font-medium">
                     Техническая информация (только для разработчиков)
                   </summary>
-                  <pre className="text-muted-foreground mt-2 whitespace-pre-wrap text-xs">
+                  <pre className="text-muted-foreground mt-2 text-xs whitespace-pre-wrap">
                     {this.state.errorInfo.componentStack}
                   </pre>
                 </details>

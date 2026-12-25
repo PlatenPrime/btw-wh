@@ -16,4 +16,3 @@ export function CreatePosDialogTrigger({
 }: CreatePosDialogTriggerProps) {
   return <DialogTrigger asChild>{trigger || defaultTrigger}</DialogTrigger>;
 }
-

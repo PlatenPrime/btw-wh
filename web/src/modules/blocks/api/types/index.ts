@@ -20,4 +20,3 @@ export type {
   ZoneWithSegmentDto,
   ZonesBySegmentResponse,
 } from "./dto";
-

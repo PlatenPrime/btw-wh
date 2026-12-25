@@ -72,9 +72,7 @@ export function SkuLiveStockContainerView({
             className="text-muted-foreground shrink-0"
             disabled={isRefreshing}
             onClick={onRefresh}
-            aria-label={
-              isRefreshing ? "Оновлення залишку…" : "Оновити залишок"
-            }
+            aria-label={isRefreshing ? "Оновлення залишку…" : "Оновити залишок"}
           >
             {isRefreshing ? (
               <Loader2 className={cn(iconSize.ui, "animate-spin")} />

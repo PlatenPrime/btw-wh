@@ -28,11 +28,7 @@ export function useSkusByKonkParams() {
     );
 
   const setSearch = (newSearch: string) =>
-    updateSearchParams(
-      params,
-      { search: newSearch, skuPage: "1" },
-      setParams,
-    );
+    updateSearchParams(params, { search: newSearch, skuPage: "1" }, setParams);
 
   return {
     page,

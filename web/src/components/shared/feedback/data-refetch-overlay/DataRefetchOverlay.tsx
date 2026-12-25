@@ -28,11 +28,11 @@ export function DataRefetchOverlay({
       <ContentReveal lockMotion={showOverlay}>{children}</ContentReveal>
       {showOverlay ? (
         <div
-          className="pointer-events-none absolute inset-0 z-[5] flex items-start justify-center rounded-[inherit] bg-background/45 pt-6 backdrop-blur-[1px]"
+          className="bg-background/45 pointer-events-none absolute inset-0 z-[5] flex items-start justify-center rounded-[inherit] pt-6 backdrop-blur-[1px]"
           aria-busy
           aria-label={busyLabel}
         >
-          <span className="text-muted-foreground flex items-center gap-2 rounded-md border bg-background/95 px-3 py-1.5 text-xs font-medium shadow-sm">
+          <span className="text-muted-foreground bg-background/95 flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium shadow-sm">
             <Loader2 className="size-3.5 shrink-0 animate-spin" />
             {busyLabel}
           </span>

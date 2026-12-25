@@ -22,7 +22,11 @@ export function CreatePosDialogView({
       <DialogHeader>
         <DialogTitle className="text-center">Створити нову позицію</DialogTitle>
       </DialogHeader>
-      <CreatePosForm pallet={pallet} onSuccess={onSuccess} onCancel={onCancel} />
+      <CreatePosForm
+        pallet={pallet}
+        onSuccess={onSuccess}
+        onCancel={onCancel}
+      />
     </DialogContent>
   );
 }

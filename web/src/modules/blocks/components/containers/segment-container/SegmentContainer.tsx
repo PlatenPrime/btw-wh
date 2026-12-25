@@ -1,4 +1,7 @@
-import type { SegmentDto, ZoneWithSegmentDto } from "@/modules/blocks/api/types";
+import type {
+  SegmentDto,
+  ZoneWithSegmentDto,
+} from "@/modules/blocks/api/types";
 import { SegmentHeaderActions } from "@/modules/blocks/components/actions/segment-header-actions";
 import { SegmentContainerView } from "./SegmentContainerView";
 
@@ -27,4 +30,3 @@ export function SegmentContainer({
     </>
   );
 }
-

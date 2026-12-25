@@ -21,4 +21,3 @@ export function useCreateVariantMutation() {
 }
 
 export type { CreateVariantDto };
-

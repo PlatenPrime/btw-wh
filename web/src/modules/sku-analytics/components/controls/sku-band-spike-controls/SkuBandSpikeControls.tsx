@@ -4,8 +4,10 @@ import {
   type SkuBandSpikeControlsViewProps,
 } from "@/modules/sku-analytics/components/controls/sku-band-spike-controls/SkuBandSpikeControlsView";
 
-export interface SkuBandSpikeControlsProps
-  extends Omit<SkuBandSpikeControlsViewProps, "konks"> {}
+export type SkuBandSpikeControlsProps = Omit<
+  SkuBandSpikeControlsViewProps,
+  "konks"
+>;
 
 export function SkuBandSpikeControls({
   konk,

@@ -128,10 +128,7 @@ export function useAirSkugrSingleFill(
                 : curr.serverNextPageUrl,
           };
 
-          if (
-            progress.stats &&
-            typeof progress.productsOnPage === "number"
-          ) {
+          if (progress.stats && typeof progress.productsOnPage === "number") {
             const entry: AirSkugrFillPageLogEntry = {
               pageIndex: progress.pageIndex,
               pageUrl: progress.pageUrl,
@@ -156,7 +153,9 @@ export function useAirSkugrSingleFill(
 
     setIsRunning(false);
     queryClient.invalidateQueries({ queryKey: ["skugrs"] });
-    queryClient.invalidateQueries({ queryKey: ["skugrs", "id", group.skugrId] });
+    queryClient.invalidateQueries({
+      queryKey: ["skugrs", "id", group.skugrId],
+    });
     queryClient.invalidateQueries({ queryKey: ["skusBySkugr"] });
 
     if (result.status === "completed") {
@@ -190,9 +189,12 @@ export function useAirSkugrSingleFill(
       code: result.code,
       message: result.message,
     }));
-    toast.error(group.title ? `${group.title}: помилка refill` : "Помилка refill", {
-      description: result.message,
-    });
+    toast.error(
+      group.title ? `${group.title}: помилка refill` : "Помилка refill",
+      {
+        description: result.message,
+      },
+    );
   }, [
     checkExtension,
     fillMutation.mutateAsync,

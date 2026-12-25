@@ -40,9 +40,7 @@ export function AskFetcher({
     );
 
   return (
-    <ContentReveal
-      lockMotion={askQuery.isFetching && !askQuery.isLoading}
-    >
+    <ContentReveal lockMotion={askQuery.isFetching && !askQuery.isLoading}>
       <ContainerComponent askData={askResponse.data!} />
     </ContentReveal>
   );

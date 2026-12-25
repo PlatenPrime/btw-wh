@@ -19,4 +19,3 @@ export function useZonesBySegmentQuery({
     staleTime: 5 * 60 * 1000,
   });
 }
-

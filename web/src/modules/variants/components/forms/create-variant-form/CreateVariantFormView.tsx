@@ -78,9 +78,7 @@ export function CreateVariantFormView({
               </SelectContent>
             </Select>
             {errors.konkName && (
-              <p className={typography.formError}>
-                {errors.konkName.message}
-              </p>
+              <p className={typography.formError}>{errors.konkName.message}</p>
             )}
           </div>
 
@@ -112,9 +110,7 @@ export function CreateVariantFormView({
               </SelectContent>
             </Select>
             {errors.prodName && (
-              <p className={typography.formError}>
-                {errors.prodName.message}
-              </p>
+              <p className={typography.formError}>{errors.prodName.message}</p>
             )}
           </div>
 
@@ -129,9 +125,7 @@ export function CreateVariantFormView({
               className={errors.title ? "border-destructive" : ""}
             />
             {errors.title && (
-              <p className={typography.formError}>
-                {errors.title.message}
-              </p>
+              <p className={typography.formError}>{errors.title.message}</p>
             )}
           </div>
 
@@ -146,9 +140,7 @@ export function CreateVariantFormView({
               className={errors.url ? "border-destructive" : ""}
             />
             {errors.url && (
-              <p className={typography.formError}>
-                {errors.url.message}
-              </p>
+              <p className={typography.formError}>{errors.url.message}</p>
             )}
           </div>
 
@@ -163,9 +155,7 @@ export function CreateVariantFormView({
               className={errors.imageUrl ? "border-destructive" : ""}
             />
             {errors.imageUrl && (
-              <p className={typography.formError}>
-                {errors.imageUrl.message}
-              </p>
+              <p className={typography.formError}>{errors.imageUrl.message}</p>
             )}
           </div>
 
@@ -175,7 +165,7 @@ export function CreateVariantFormView({
                 <Image
                   src={imageUrl}
                   alt="preview"
-                  className="size-12 shrink-0 rounded object-cover border"
+                  className="size-12 shrink-0 rounded border object-cover"
                 />
                 <div className="flex-1">
                   <p className={typography.formLabel}>Попередній перегляд</p>
@@ -200,4 +190,3 @@ export function CreateVariantFormView({
     </Card>
   );
 }
-

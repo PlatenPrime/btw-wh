@@ -32,8 +32,8 @@ export function SkusNewSinceExcelDialog({
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(
     defaultSinceDate,
   );
-  const [selectedKonkOrAll, setSelectedKonkOrAll] = useState(
-    () => defaultKonkSelection(filterKonkName),
+  const [selectedKonkOrAll, setSelectedKonkOrAll] = useState(() =>
+    defaultKonkSelection(filterKonkName),
   );
   const { startJob, isStarting } = useStartExcelJob();
 

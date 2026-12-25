@@ -43,7 +43,7 @@ export function AddZonesToSegmentFormView({
   });
 
   return (
-    <div className="grid gap-4 flex-1 min-h-0">
+    <div className="grid min-h-0 flex-1 gap-4">
       <div className="grid gap-2">
         <Label htmlFor="search">Пошук зон</Label>
         <Input
@@ -57,13 +57,13 @@ export function AddZonesToSegmentFormView({
 
       <div
         ref={scrollContainerRef}
-        className="overflow-auto h-[400px] border rounded-md p-2"
+        className="h-[400px] overflow-auto rounded-md border p-2"
       >
         <div className="grid gap-2">
           {zones.map((zone) => (
             <div
               key={zone._id}
-              className="flex items-center gap-2 p-2 rounded-md hover:bg-accent"
+              className="hover:bg-accent flex items-center gap-2 rounded-md p-2"
             >
               <Checkbox
                 id={zone._id}
@@ -97,4 +97,3 @@ export function AddZonesToSegmentFormView({
     </div>
   );
 }
-

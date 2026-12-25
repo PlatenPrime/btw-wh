@@ -1,7 +1,7 @@
-import { cva, type VariantProps } from "class-variance-authority"
-import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority";
+import * as React from "react";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
 const cardTitleVariants = cva("leading-none font-semibold", {
   variants: {
@@ -14,29 +14,25 @@ const cardTitleVariants = cva("leading-none font-semibold", {
   defaultVariants: {
     size: "default",
   },
-})
+});
 
 const cardVariants = cva(
   "flex flex-col text-card-foreground border border-card-border",
   {
     variants: {
       variant: {
-        default:
-          "gap-6 rounded-xl glass-card card-3d py-6",
-        elevated:
-          "gap-6 rounded-xl glass-card card-3d card-volume-raised py-6",
-        compact:
-          "gap-2 rounded-xl glass-card card-3d p-3",
+        default: "gap-6 rounded-xl glass-card card-3d py-6",
+        elevated: "gap-6 rounded-xl glass-card card-3d card-volume-raised py-6",
+        compact: "gap-2 rounded-xl glass-card card-3d p-3",
         ghost: "gap-2 rounded-xl border-transparent bg-transparent shadow-none",
-        inset:
-          "gap-4 rounded-lg glass-inset py-4 shadow-none",
+        inset: "gap-4 rounded-lg glass-inset py-4 shadow-none",
       },
     },
     defaultVariants: {
       variant: "default",
     },
   },
-)
+);
 
 function Card({
   className,
@@ -49,7 +45,7 @@ function Card({
       className={cn(cardVariants({ variant }), className)}
       {...props}
     />
-  )
+  );
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -62,7 +58,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CardTitle({
@@ -76,17 +72,17 @@ function CardTitle({
       className={cn(cardTitleVariants({ size }), className)}
       {...props}
     />
-  )
+  );
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-muted-foreground text-sm", className)}
       {...props}
     />
-  )
+  );
 }
 
 function CardAction({ className, ...props }: React.ComponentProps<"div">) {
@@ -99,7 +95,7 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
@@ -109,7 +105,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("px-6", className)}
       {...props}
     />
-  )
+  );
 }
 
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -119,11 +115,11 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("flex items-center px-6 [.border-t]:pt-6", className)}
       {...props}
     />
-  )
+  );
 }
 
 export type CardProps = React.ComponentProps<typeof Card> &
-  VariantProps<typeof cardVariants>
+  VariantProps<typeof cardVariants>;
 
 export {
   Card,
@@ -134,4 +130,4 @@ export {
   CardDescription,
   CardContent,
   cardVariants,
-}
+};

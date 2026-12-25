@@ -11,9 +11,6 @@ export const updateSkugr = async ({
   id: string;
   data: UpdateSkugrDto;
 }): Promise<SkugrResponseDto> => {
-  const res = await apiClient.patch<SkugrResponseDto>(
-    `/skugrs/id/${id}`,
-    data,
-  );
+  const res = await apiClient.patch<SkugrResponseDto>(`/skugrs/id/${id}`, data);
   return res.data;
 };

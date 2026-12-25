@@ -1,6 +1,6 @@
 import { useTheme } from "@/providers/theme-provider";
-import type { ToasterProps } from "sonner"
-import { Toaster as Sonner } from "sonner"
+import type { ToasterProps } from "sonner";
+import { Toaster as Sonner } from "sonner";
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme } = useTheme();
@@ -18,7 +18,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       {...props}
     />
-  )
-}
+  );
+};
 
-export { Toaster }
+export { Toaster };

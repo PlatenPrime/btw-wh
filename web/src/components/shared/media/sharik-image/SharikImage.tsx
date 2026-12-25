@@ -24,7 +24,8 @@ export function SharikImage({
   alt,
   ...props
 }: SharikImageProps) {
-  const src = size === "big" ? getBigImageUrl(artikul) : getSmallImageUrl(artikul);
+  const src =
+    size === "big" ? getBigImageUrl(artikul) : getSmallImageUrl(artikul);
 
   if (!src) {
     return null;

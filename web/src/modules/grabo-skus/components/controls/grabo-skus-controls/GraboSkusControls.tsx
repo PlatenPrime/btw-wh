@@ -33,7 +33,5 @@ export function GraboSkusControls(props: GraboSkusControlsProps) {
   const filterOptions =
     filterOptionsQuery.data ?? EMPTY_GRABO_SKU_FILTER_OPTIONS;
 
-  return (
-    <GraboSkusControlsView {...props} filterOptions={filterOptions} />
-  );
+  return <GraboSkusControlsView {...props} filterOptions={filterOptions} />;
 }

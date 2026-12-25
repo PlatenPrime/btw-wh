@@ -15,9 +15,7 @@ import type {
   SegmentDto,
   ZoneWithSegmentDto,
 } from "@/modules/blocks/api/types";
-import {
-  RemoveZoneFromSegmentDialog,
-} from "@/modules/blocks/components/dialogs/remove-zone-from-segment-dialog";
+import { RemoveZoneFromSegmentDialog } from "@/modules/blocks/components/dialogs/remove-zone-from-segment-dialog";
 import {
   ArtsByZoneContainer,
   ArtsByZoneContainerSkeleton,

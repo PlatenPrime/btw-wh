@@ -5,4 +5,3 @@ export const getAsksPulls = async (): Promise<GetAsksPullsResponse> => {
   const res = await apiClient.get<GetAsksPullsResponse>("/asks/pulls");
   return res.data;
 };
-

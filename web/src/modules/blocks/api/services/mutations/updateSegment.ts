@@ -1,5 +1,8 @@
 import { apiClient } from "@/lib/apiClient";
-import type { SegmentResponse, UpdateSegmentDto } from "@/modules/blocks/api/types";
+import type {
+  SegmentResponse,
+  UpdateSegmentDto,
+} from "@/modules/blocks/api/types";
 
 export const updateSegment = async ({
   id,
@@ -16,4 +19,3 @@ export const updateSegment = async ({
 
   return res.data;
 };
-

@@ -11,9 +11,7 @@ export function filterDecimalInput(value: string): string {
   const cleaned = value.replace(/[^0-9.]/g, "");
   const dot = cleaned.indexOf(".");
   if (dot === -1) return cleaned;
-  return (
-    cleaned.slice(0, dot + 1) + cleaned.slice(dot + 1).replace(/\./g, "")
-  );
+  return cleaned.slice(0, dot + 1) + cleaned.slice(dot + 1).replace(/\./g, "");
 }
 
 function toDisplayValue(value: unknown): string {
@@ -31,11 +29,10 @@ function parseNumericString(
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-export interface InputNumericProps
-  extends Omit<
-    React.InputHTMLAttributes<HTMLInputElement>,
-    "onChange" | "value" | "type"
-  > {
+export interface InputNumericProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "onChange" | "value" | "type"
+> {
   value?: string | number | null;
   /** Сырая строка как набрано (для caret). */
   onValueChange?: (value: string) => void;
@@ -67,8 +64,7 @@ export const InputNumeric = forwardRef<HTMLInputElement, InputNumericProps>(
   ) => {
     const [draft, setDraft] = useState<string | null>(null);
     const filter = allowDecimal ? filterDecimalInput : filterIntegerInput;
-    const displayValue =
-      draft !== null ? draft : toDisplayValue(value);
+    const displayValue = draft !== null ? draft : toDisplayValue(value);
 
     const emit = (next: string) => {
       onValueChange?.(next);

@@ -7,4 +7,3 @@ export function handleDeleteArtsWithoutLatestMarker(
 ): void {
   onOpenDialog();
 }
-

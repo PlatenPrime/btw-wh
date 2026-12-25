@@ -1,2 +1,1 @@
 export { SortableBlockItem } from "./SortableBlockItem";
-

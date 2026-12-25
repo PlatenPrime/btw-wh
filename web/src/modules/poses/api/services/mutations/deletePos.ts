@@ -8,4 +8,4 @@ export const deletePos = async (
     signal,
   });
   return res.data;
-}; 
+};

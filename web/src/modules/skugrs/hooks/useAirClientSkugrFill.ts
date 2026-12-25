@@ -1,6 +1,4 @@
-import {
-  isAirCaptureExtensionAvailable,
-} from "@/lib/air-capture";
+import { isAirCaptureExtensionAvailable } from "@/lib/air-capture";
 import { useFillAirClientSkugrPageMutation } from "@/modules/skugrs/api/hooks/mutations/useFillAirClientSkugrPageMutation";
 import { useAirClientSkugrPendingQuery } from "@/modules/skugrs/api/hooks/queries/useAirClientSkugrPendingQuery";
 import type { AirClientSkugrPendingItemDto } from "@/modules/skugrs/api/types";
@@ -145,7 +143,10 @@ export function useAirClientSkugrFill() {
 
       if (!stopRef.current && i < items.length - 1) {
         await delayMs(
-          jitterMs(AIR_SKUGR_GROUP_JITTER_MS.min, AIR_SKUGR_GROUP_JITTER_MS.max),
+          jitterMs(
+            AIR_SKUGR_GROUP_JITTER_MS.min,
+            AIR_SKUGR_GROUP_JITTER_MS.max,
+          ),
         );
       }
     }
@@ -162,13 +163,7 @@ export function useAirClientSkugrFill() {
         description: `Не вдалося оновити ${failed} груп.`,
       });
     }
-  }, [
-    checkExtension,
-    invalidateSkugrs,
-    isRunning,
-    items,
-    processGroup,
-  ]);
+  }, [checkExtension, invalidateSkugrs, isRunning, items, processGroup]);
 
   const stop = useCallback(() => {
     stopRef.current = true;

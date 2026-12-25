@@ -490,9 +490,7 @@ export function ExcelReportOrderContainer() {
 
   const activeStep: ExcelJourneyStep | undefined = steps[activeIndex];
   const showSkeleton =
-    (activeStep?.type === "konk" &&
-      konksQuery.isPending &&
-      !konksQuery.data) ||
+    (activeStep?.type === "konk" && konksQuery.isPending && !konksQuery.data) ||
     (activeStep?.type === "prod" && prodsQuery.isPending && !prodsQuery.data);
 
   if (showSkeleton) {
@@ -504,9 +502,7 @@ export function ExcelReportOrderContainer() {
       ? activeStep.mode === "since"
         ? Boolean(since)
         : Boolean(
-            dateRange?.from &&
-              dateRange.to &&
-              dateRange.from <= dateRange.to,
+            dateRange?.from && dateRange.to && dateRange.from <= dateRange.to,
           )
       : activeStep?.type === "stock-metrics"
         ? stockMetrics.length > 0

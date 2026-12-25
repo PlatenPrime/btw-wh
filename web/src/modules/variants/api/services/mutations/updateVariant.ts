@@ -17,4 +17,3 @@ export const updateVariant = async ({
   );
   return res.data;
 };
-

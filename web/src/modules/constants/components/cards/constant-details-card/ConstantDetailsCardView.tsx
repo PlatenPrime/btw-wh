@@ -10,7 +10,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CardActionsMenu, type CardAction } from "@/components/shared/actions/card-actions";
+import {
+  CardActionsMenu,
+  type CardAction,
+} from "@/components/shared/actions/card-actions";
 import type { ConstantDto } from "@/modules/constants/api/types";
 import type { ConstantEntry } from "@/modules/constants/components/dialogs/edit-constant-entry-dialog";
 
@@ -32,7 +35,9 @@ export function ConstantDetailsCardView({
   return (
     <DetailPanelCard className="p-2">
       <CardHeader className="p-0 pb-2">
-        <CardTitle className={cn("p-0", typography.detailTitle)}>{constant.title}</CardTitle>
+        <CardTitle className={cn("p-0", typography.detailTitle)}>
+          {constant.title}
+        </CardTitle>
         <span className={typography.detailSubtitle}>{constant.name}</span>
       </CardHeader>
       <CardContent className="flex flex-col gap-2 p-0">
@@ -46,7 +51,7 @@ export function ConstantDetailsCardView({
                   </TableHead>
                   <TableHead>Значення</TableHead>
                   {canEdit && (
-                    <TableHead className="w-[1%] whitespace-nowrap text-right">
+                    <TableHead className="w-[1%] text-right whitespace-nowrap">
                       Дії
                     </TableHead>
                   )}
@@ -86,7 +91,7 @@ export function ConstantDetailsCardView({
                         {value}
                       </TableCell>
                       {canEdit && (
-                        <TableCell className="w-[1%] whitespace-nowrap text-right">
+                        <TableCell className="w-[1%] text-right whitespace-nowrap">
                           <CardActionsMenu actions={actions} />
                         </TableCell>
                       )}

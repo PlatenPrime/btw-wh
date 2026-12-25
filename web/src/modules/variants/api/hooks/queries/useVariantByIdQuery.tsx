@@ -17,4 +17,3 @@ export function useVariantByIdQuery({
     staleTime: 5 * 60 * 1000,
   });
 }
-

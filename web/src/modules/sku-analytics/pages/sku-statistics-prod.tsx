@@ -4,15 +4,8 @@ import { SkuStatisticsProdFetcher } from "@/modules/sku-analytics/components/fet
 import { useSkuStatisticsProdParams } from "@/modules/sku-analytics/hooks/useSkuStatisticsProdParams";
 
 export function SkuStatisticsProd() {
-  const {
-    konk,
-    prod,
-    dateFrom,
-    dateTo,
-    setKonk,
-    setProd,
-    setDateRange,
-  } = useSkuStatisticsProdParams();
+  const { konk, prod, dateFrom, dateTo, setKonk, setProd, setDateRange } =
+    useSkuStatisticsProdParams();
   const isFiltersReady = Boolean(konk && prod && dateFrom && dateTo);
 
   return (

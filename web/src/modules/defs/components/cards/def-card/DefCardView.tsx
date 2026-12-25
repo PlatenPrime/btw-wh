@@ -21,13 +21,14 @@ export function DefCardView({ artikul, defItem }: DefCardViewProps) {
 
   return (
     <ListRowCard
-      className={cn(
-        "h-full grid gap-2 p-2",
-        typography.body,
-        shadowClasses,
-      )}
+      className={cn("grid h-full gap-2 p-2", typography.body, shadowClasses)}
     >
-      <div className={cn("flex items-center justify-between gap-2", typography.body)}>
+      <div
+        className={cn(
+          "flex items-center justify-between gap-2",
+          typography.body,
+        )}
+      >
         <ArtikulImageLink
           artikul={artikul}
           nameukr={defItem.nameukr}

@@ -5,9 +5,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function UserDetailsCardSkeleton() {
   return (
-    <DetailPanelCard className="gap-0 overflow-hidden border-l-4 border-l-primary p-0">
+    <DetailPanelCard className="border-l-primary gap-0 overflow-hidden border-l-4 p-0">
       <CardHeader className="flex flex-row items-center gap-4 p-6 pb-4">
-        <Skeleton className="size-32 shrink-0 rounded-full ring-2 ring-primary/20" />
+        <Skeleton className="ring-primary/20 size-32 shrink-0 rounded-full ring-2" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <Skeleton className="h-8 w-48" />
           <Skeleton className="h-9 w-24" />

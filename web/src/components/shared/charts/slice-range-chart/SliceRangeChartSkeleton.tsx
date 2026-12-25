@@ -7,7 +7,7 @@ export function SliceRangeChartSkeleton() {
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-4 w-20" />
       </div>
-      <Skeleton className="aspect-video w-full min-h-[200px]" />
+      <Skeleton className="aspect-video min-h-[200px] w-full" />
     </div>
   );
 }

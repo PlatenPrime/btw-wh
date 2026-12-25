@@ -41,4 +41,3 @@ export function useDeletePalletEmptyPosesDialog({
     handleDelete,
   };
 }
-

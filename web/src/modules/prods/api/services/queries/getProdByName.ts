@@ -8,6 +8,9 @@ export const getProdByName = async ({
   name: string;
   signal?: AbortSignal;
 }): Promise<ProdResponse> => {
-  const res = await apiClient.get<ProdResponse>(`/prods/name/${encodeURIComponent(name)}`, { signal });
+  const res = await apiClient.get<ProdResponse>(
+    `/prods/name/${encodeURIComponent(name)}`,
+    { signal },
+  );
   return res.data;
 };

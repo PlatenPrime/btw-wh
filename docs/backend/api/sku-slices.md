@@ -93,7 +93,7 @@
 
 ### GET `/api/sku-slices/client/air/pending`
 
-Очередь Air SKU для клиентского дозаполнения сегодняшнего среза (календарный день `Europe/Kiev`). В выборку попадают только SKU из групп `Skugr` с `isSliced: true`. Позиция pending, если в `SkuSliceMonth` за сегодня нет ключа дня или `stock === -1` / `price === -1`.
+Очередь Air SKU для клиентского дозаполнения открытого среза (`toOpenKyivSliceDate`: до 20:00 Europe/Kiev — календарный сегодня, с 20:00 — следующий день). Опциональный query `date=YYYY-MM-DD` разрешает только открытый день или предыдущий ключ среза. В выборку попадают только SKU из групп `Skugr` с `isSliced: true`. Позиция pending, если в `SkuSliceMonth` за выбранный день нет ключа или `stock === -1` / `price === -1`.
 
 **Ответ 200:**
 
@@ -112,13 +112,13 @@
 }
 ```
 
-**Ошибки:** 401, 403, 500.
+**Ошибки:** 400 (валидация даты / `SLICE_DATE_NOT_ALLOWED`), 401, 403, 500.
 
 ---
 
 ### PUT `/api/sku-slices/client/air/sku/:skuId`
 
-Идемпотентная запись точки сегодняшнего Air в `SkuSliceMonth` из HTML first-party страницы товара. Backend парсит HTML тем же контрактом, что `readAirProductFromHtml`. Канал параллелен серверному scrape: сервер к сайту Air при этом PUT не ходит.
+Идемпотентная запись точки открытого или предыдущего дня Air в `SkuSliceMonth` из HTML first-party страницы товара. Backend парсит HTML тем же контрактом, что `readAirProductFromHtml`. Канал параллелен серверному scrape: сервер к сайту Air при этом PUT не ходит. Optional body `date` — тот же коридор, что у pending.
 
 **Path:** `skuId` — валидный ObjectId.
 
@@ -144,7 +144,7 @@
 
 `saved` — ключ отсутствовал или содержал `-1`; `skipped` — валидное значение уже есть, перезаписи нет.
 
-**Ошибки:** 400 (валидация / не air / не sliced / URL mismatch), 401, 403, 404 (sku не найден), 422 (HTML без валидных stock/price), 500.
+**Ошибки:** 400 (валидация / не air / не sliced / URL mismatch / `SLICE_DATE_NOT_ALLOWED`), 401, 403, 404 (sku не найден), 422 (HTML без валидных stock/price), 500.
 
 Алиас generic-канала ниже. Для balun/dojdevik использовать `/client/:konkName/...`.
 
@@ -156,15 +156,17 @@
 
 **Path:** `konkName` — `air`, `balun` или `dojdevik`.
 
+**Query:** optional `date=YYYY-MM-DD` — только открытый день или предыдущий ключ среза.
+
 **Ответ 200:** как у Air pending (`date`, `items`, `rotation`).
 
-**Ошибки:** 400 (неподдерживаемый konk), 401, 403, 500.
+**Ошибки:** 400 (неподдерживаемый konk / валидация даты / `SLICE_DATE_NOT_ALLOWED`), 401, 403, 500.
 
 ---
 
 ### PUT `/api/sku-slices/client/:konkName/sku/:skuId`
 
-Идемпотентная запись точки открытого среза из HTML first-party страницы. Сервер к витрине не ходит.
+Идемпотентная запись точки открытого или предыдущего дня среза из HTML first-party страницы. Сервер к витрине не ходит. Optional body `date` — тот же коридор, что у pending.
 
 **Path:** `konkName`, `skuId` ObjectId.
 
@@ -173,12 +175,13 @@
 - `sourceUrl` (string, URL) — совпадает с `Sku.url`
 - `html` (string, 1…2_000_000)
 - `cart` (опционально) `{ quantity: number ≥ 0, graphqlPrice: number ≥ 0 | null }` — обязателен для in-stock Prom; для Air не используется
+- `date` (опционально, `YYYY-MM-DD`) — открытый день или предыдущий ключ среза; без поля пишется открытый день
 
 OOS Prom с ценой в HTML пишется как `stock: 0` без `cart`. In-stock без `cart` — 422 `CART_REQUIRED`. Dojdevik нормализует пачки в штуки тем же парсером, что серверный stock.
 
 **Ответ 200:** как у Air PUT.
 
-**Ошибки:** 400 (`NOT_CLIENT_INGEST`, `KONK_MISMATCH`, `NOT_SLICED`, `URL_MISMATCH`, валидация), 401, 403, 404, 422 (`PARSE_FAILED`, `CART_REQUIRED`), 500.
+**Ошибки:** 400 (`NOT_CLIENT_INGEST`, `KONK_MISMATCH`, `NOT_SLICED`, `URL_MISMATCH`, `SLICE_DATE_NOT_ALLOWED`, валидация), 401, 403, 404, 422 (`PARSE_FAILED`, `CART_REQUIRED`), 500.
 
 ---
 

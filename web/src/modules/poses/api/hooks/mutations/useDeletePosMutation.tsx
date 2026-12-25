@@ -16,4 +16,4 @@ export function useDeletePosMutation(pos: IPos) {
       });
     },
   });
-} 
+}

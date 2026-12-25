@@ -15,7 +15,12 @@ interface SkugrGridCardProps {
   onEdit?: (skugr: SkugrDto) => void;
 }
 
-export function SkugrGridCard({ skugr, konks, prods, onEdit }: SkugrGridCardProps) {
+export function SkugrGridCard({
+  skugr,
+  konks,
+  prods,
+  onEdit,
+}: SkugrGridCardProps) {
   const { hasRole } = useAuth();
   const canEdit = hasRole(RoleType.ADMIN);
 
@@ -44,5 +49,12 @@ export function SkugrGridCard({ skugr, konks, prods, onEdit }: SkugrGridCardProp
     [canEdit, onEdit, skugr],
   );
 
-  return <SkugrGridCardView skugr={skugr} konk={konk} prod={prod} actions={actions} />;
+  return (
+    <SkugrGridCardView
+      skugr={skugr}
+      konk={konk}
+      prod={prod}
+      actions={actions}
+    />
+  );
 }

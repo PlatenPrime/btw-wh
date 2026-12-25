@@ -24,7 +24,11 @@ describe("resolveExcelJourney", () => {
   });
 
   it("offers only the Grabo order after that world is chosen", () => {
-    const input = answerJourneyChoice(createEmptyJourney(), "world", "grabo").input;
+    const input = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "grabo",
+    ).input;
     const steps = resolveExcelJourney(input);
     expect(ids(input)).toEqual(["world", "ready"]);
     expect(resolveJourneyLeaf(input)).toEqual({
@@ -35,15 +39,25 @@ describe("resolveExcelJourney", () => {
   });
 
   it("asks entry before competitor after konk world", () => {
-    const input = answerJourneyChoice(createEmptyJourney(), "world", "konk").input;
+    const input = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "konk",
+    ).input;
     expect(ids(input)).toEqual(["world", "entry"]);
   });
 
   it("limits all-competitors to the catalog", () => {
-    let input = answerJourneyChoice(createEmptyJourney(), "world", "konk").input;
+    let input = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "konk",
+    ).input;
     input = answerJourneyChoice(input, "entry", "pick-konk").input;
     input = { ...input, konk: "all" };
-    const scope = resolveExcelJourney(input).find((step) => step.id === "scope");
+    const scope = resolveExcelJourney(input).find(
+      (step) => step.id === "scope",
+    );
     expect(scope?.type).toBe("choice");
     if (scope?.type === "choice") {
       expect(scope.options.map((option) => option.id)).toEqual(["catalog"]);
@@ -51,7 +65,11 @@ describe("resolveExcelJourney", () => {
   });
 
   it("asks for the product before the period on a competitor SKU", () => {
-    let input = answerJourneyChoice(createEmptyJourney(), "world", "konk").input;
+    let input = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "konk",
+    ).input;
     input = answerJourneyChoice(input, "entry", "pick-konk").input;
     input = { ...input, konk: "rozetka" };
     input = answerJourneyChoice(input, "scope", "sku").input;
@@ -88,7 +106,11 @@ describe("resolveExcelJourney", () => {
   });
 
   it("builds selection leaf after multi sku picks", () => {
-    let input = answerJourneyChoice(createEmptyJourney(), "world", "konk").input;
+    let input = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "konk",
+    ).input;
     input = answerJourneyChoice(input, "entry", "search-skus").input;
     expect(ids(input)).toEqual(["world", "entry", "sku-multi"]);
 
@@ -111,7 +133,11 @@ describe("resolveExcelJourney", () => {
   });
 
   it("adds include-images for skugr and konk-sku but not for one sku", () => {
-    let skugr = answerJourneyChoice(createEmptyJourney(), "world", "konk").input;
+    let skugr = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "konk",
+    ).input;
     skugr = answerJourneyChoice(skugr, "entry", "pick-konk").input;
     skugr = { ...skugr, konk: "rozetka" };
     skugr = answerJourneyChoice(skugr, "scope", "skugr").input;
@@ -129,7 +155,11 @@ describe("resolveExcelJourney", () => {
   });
 
   it("drops the tail when an earlier answer changes", () => {
-    let input = answerJourneyChoice(createEmptyJourney(), "world", "konk").input;
+    let input = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "konk",
+    ).input;
     input = answerJourneyChoice(input, "entry", "pick-konk").input;
     input = {
       ...input,
@@ -148,11 +178,22 @@ describe("resolveExcelJourney", () => {
   });
 
   it("maps a btrade article and a warehouse export", () => {
-    let btrade = answerJourneyChoice(createEmptyJourney(), "world", "btrade").input;
+    let btrade = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "btrade",
+    ).input;
     btrade = answerJourneyChoice(btrade, "btrade-report", "art-stock").input;
-    expect(resolveJourneyLeaf(btrade)).toEqual({ objectId: "art", fileId: "stock" });
+    expect(resolveJourneyLeaf(btrade)).toEqual({
+      objectId: "art",
+      fileId: "stock",
+    });
 
-    let zones = answerJourneyChoice(createEmptyJourney(), "world", "warehouse").input;
+    let zones = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "warehouse",
+    ).input;
     zones = answerJourneyChoice(zones, "wh-report", "zones-export").input;
     expect(resolveJourneyLeaf(zones)).toEqual({
       objectId: "directory",
@@ -162,7 +203,11 @@ describe("resolveExcelJourney", () => {
   });
 
   it("clears answers after the edited step and keeps that step", () => {
-    let input = answerJourneyChoice(createEmptyJourney(), "world", "btrade").input;
+    let input = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "btrade",
+    ).input;
     input = answerJourneyChoice(input, "btrade-report", "arts-export").input;
     const cleared = clearJourneyTail(input, "world", false);
     expect(cleared.input.world).toBe("btrade");

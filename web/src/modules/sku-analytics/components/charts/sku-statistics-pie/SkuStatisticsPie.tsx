@@ -50,7 +50,7 @@ export function SkuStatisticsPie({ rows, metric }: SkuStatisticsPieProps) {
   if (chartData.length === 0) {
     return (
       <SurfaceSection className="py-3">
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-center text-sm">
           Немає ненульових продажів для діаграми; див. таблицю нижче.
         </p>
       </SurfaceSection>

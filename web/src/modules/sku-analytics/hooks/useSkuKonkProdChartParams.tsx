@@ -32,11 +32,7 @@ export function useSkuKonkProdChartParams() {
     const isSpecificProd = (v: string) =>
       Boolean(v) && v !== SKU_KONK_PROD_QUERY_ALL;
     const updates: Record<string, string> = { prod: value };
-    if (
-      isSpecificProd(prod) &&
-      isSpecificProd(value) &&
-      prod !== value
-    ) {
+    if (isSpecificProd(prod) && isSpecificProd(value) && prod !== value) {
       updates.skugrIds = "";
     }
     updateSearchParams(params, updates, setParams);

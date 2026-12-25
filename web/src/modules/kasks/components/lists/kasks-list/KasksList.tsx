@@ -16,9 +16,7 @@ export function KasksList({ kasks }: KasksListProps) {
     useIsMutating({ mutationKey: ["kasks", "delete"] }) > 0;
 
   if (kasks.length === 0) {
-    return (
-      <LoadingNoData description="Немає записів за обрану дату." />
-    );
+    return <LoadingNoData description="Немає записів за обрану дату." />;
   }
 
   return (

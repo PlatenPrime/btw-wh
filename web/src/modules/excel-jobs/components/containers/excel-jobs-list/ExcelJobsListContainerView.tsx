@@ -17,11 +17,12 @@ export function ExcelJobsListContainerView({
         <p className={typography.sectionLabel}>Задачі</p>
         {jobs.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-            <FileSpreadsheet className="size-6 text-muted-foreground" />
+            <FileSpreadsheet className="text-muted-foreground size-6" />
             <div className="grid gap-1">
               <p className={typography.sectionTitle}>Немає Excel задач</p>
               <p className={typography.pageDescription}>
-                Замовлений звіт зʼявиться тут із прогресом і кнопкою завантаження.
+                Замовлений звіт зʼявиться тут із прогресом і кнопкою
+                завантаження.
               </p>
             </div>
           </div>

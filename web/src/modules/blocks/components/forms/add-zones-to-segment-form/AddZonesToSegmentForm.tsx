@@ -19,7 +19,9 @@ export function AddZonesToSegmentForm({
   onCancel,
 }: AddZonesToSegmentFormProps) {
   const [search, setSearch] = useState("");
-  const [selectedZoneIds, setSelectedZoneIds] = useState<Set<string>>(new Set());
+  const [selectedZoneIds, setSelectedZoneIds] = useState<Set<string>>(
+    new Set(),
+  );
   const updateSegmentMutation = useUpdateSegmentMutation();
 
   // Получаем текущие зоны сегмента через API
@@ -105,4 +107,3 @@ export function AddZonesToSegmentForm({
     />
   );
 }
-

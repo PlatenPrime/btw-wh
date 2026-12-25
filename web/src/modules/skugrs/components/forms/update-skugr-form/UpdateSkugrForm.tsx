@@ -29,7 +29,9 @@ export function UpdateSkugrForm({
   onCancel,
 }: UpdateSkugrFormProps) {
   const form = useForm<UpdateSkugrFormData>({
-    resolver: zodResolver(updateSkugrFormSchema) as Resolver<UpdateSkugrFormData>,
+    resolver: zodResolver(
+      updateSkugrFormSchema,
+    ) as Resolver<UpdateSkugrFormData>,
     defaultValues: {
       konkName: skugr.konkName,
       prodName: skugr.prodName,

@@ -23,7 +23,7 @@ export function DefsStatsView({
 }: DefsStatsViewProps) {
   return (
     <div className="grid gap-2">
-      <p className="text-sm text-muted-foreground">{calculatedAt}</p>
+      <p className="text-muted-foreground text-sm">{calculatedAt}</p>
       <SurfaceSection className="flex flex-col gap-2 sm:flex-row">
         <Card
           className={cn(

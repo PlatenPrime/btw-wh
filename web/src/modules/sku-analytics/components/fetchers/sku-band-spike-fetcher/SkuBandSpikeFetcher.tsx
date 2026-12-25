@@ -86,11 +86,7 @@ export function SkuBandSpikeFetcher({
     return (
       <ErrorDisplay
         error={getApiErrorMessage(discoverQuery.error)}
-        title={
-          isValidation
-            ? "Помилка валідації"
-            : "Помилка пошуку band-spike"
-        }
+        title={isValidation ? "Помилка валідації" : "Помилка пошуку band-spike"}
         description={
           isValidation
             ? "Перевірте конкурента, смугу залишку та діапазон дат (≤ 93 дні)."

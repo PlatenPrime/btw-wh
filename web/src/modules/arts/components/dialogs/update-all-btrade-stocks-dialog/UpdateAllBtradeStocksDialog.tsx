@@ -44,4 +44,3 @@ export function UpdateAllBtradeStocksDialog({
     </Dialog>
   );
 }
-

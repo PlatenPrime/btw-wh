@@ -4,8 +4,10 @@ import {
   type SkuPackFlipsControlsViewProps,
 } from "@/modules/sku-analytics/components/controls/sku-pack-flips-controls/SkuPackFlipsControlsView";
 
-export interface SkuPackFlipsControlsProps
-  extends Omit<SkuPackFlipsControlsViewProps, "konks"> {}
+export type SkuPackFlipsControlsProps = Omit<
+  SkuPackFlipsControlsViewProps,
+  "konks"
+>;
 
 export function SkuPackFlipsControls({
   konk,

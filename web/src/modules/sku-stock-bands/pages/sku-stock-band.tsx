@@ -19,13 +19,8 @@ function isDiscoverRangeValid(dateFrom: string, dateTo: string): boolean {
 }
 
 function SkuStockBandPageContent({ band }: { band: SkuStockBandDto }) {
-  const {
-    dateFrom,
-    dateTo,
-    hasRun,
-    setDateRange,
-    markRun,
-  } = useSkuStockBandDiscoverParams();
+  const { dateFrom, dateTo, hasRun, setDateRange, markRun } =
+    useSkuStockBandDiscoverParams();
 
   const isFiltersReady =
     Boolean(dateFrom && dateTo) && isDiscoverRangeValid(dateFrom, dateTo);

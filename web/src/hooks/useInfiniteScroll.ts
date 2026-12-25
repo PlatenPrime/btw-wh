@@ -30,7 +30,7 @@ export function useInfiniteScroll({
       {
         rootMargin,
         threshold,
-      }
+      },
     );
 
     const el = bottomRef.current;

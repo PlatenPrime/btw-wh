@@ -28,6 +28,3 @@ export function CreateZoneDialog({
     </Dialog>
   );
 }
-
-
-

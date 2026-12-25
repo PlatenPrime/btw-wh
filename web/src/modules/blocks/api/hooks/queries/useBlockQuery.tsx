@@ -15,4 +15,3 @@ export function useBlockQuery({ id, enabled = true }: UseBlockQueryParams) {
     staleTime: 5 * 60 * 1000,
   });
 }
-

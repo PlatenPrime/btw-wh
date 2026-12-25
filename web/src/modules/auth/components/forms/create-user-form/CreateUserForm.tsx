@@ -30,17 +30,17 @@ export function CreateUserForm({ onSuccess, onCancel }: CreateUserFormProps) {
         username: data.username,
         password: data.password,
         fullname: data.fullname,
-        role: data.role === "" ? undefined : (data.role as RegisterData["role"]),
+        role:
+          data.role === "" ? undefined : (data.role as RegisterData["role"]),
         telegram: data.telegram || undefined,
         photo: data.photo === "" ? undefined : data.photo,
       };
       await mutation.mutateAsync(payload);
       onSuccess?.();
     } catch (error) {
-      form.setError(
-        "root",
-        { message: error instanceof Error ? error.message : "Помилка створення" },
-      );
+      form.setError("root", {
+        message: error instanceof Error ? error.message : "Помилка створення",
+      });
     }
   };
 

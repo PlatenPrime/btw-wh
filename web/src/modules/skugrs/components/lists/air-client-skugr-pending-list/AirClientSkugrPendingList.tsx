@@ -110,7 +110,9 @@ export function AirClientSkugrPendingList({
                   {state.message}
                 </span>
               ) : (
-                <span className={cn("text-muted-foreground", typography.caption)}>
+                <span
+                  className={cn("text-muted-foreground", typography.caption)}
+                >
                   {item.prodName}
                   {state.stats
                     ? ` · створено ${state.stats.created}, додано ${state.stats.linkedExisting}`

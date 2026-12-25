@@ -1,2 +1,1 @@
 export { PosesByPalletFetcher } from "./PosesByPalletFetcher";
-

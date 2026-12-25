@@ -16,7 +16,10 @@ import { Download } from "lucide-react";
 import { useCallback } from "react";
 import { Link } from "react-router";
 import type { SkuKonkProdSkugrGroupsSalesTotalDto } from "@/modules/sku-analytics/api/types";
-import type { SkugrGroupSalesRow, SkugrGroupsMetric } from "@/modules/sku-analytics/components/containers/sku-konk-prod-skugr-groups-section/types";
+import type {
+  SkugrGroupSalesRow,
+  SkugrGroupsMetric,
+} from "@/modules/sku-analytics/components/containers/sku-konk-prod-skugr-groups-section/types";
 
 interface SkuKonkProdSkugrGroupsTableProps {
   rows: SkugrGroupSalesRow[];
@@ -63,7 +66,12 @@ export function SkuKonkProdSkugrGroupsTable({
       })),
       metric,
       groupColumnTitle: "Товарна група",
-      filename: buildSkuKonkProdSkugrGroupsExportFilename(konk, prod, dateFrom, dateTo),
+      filename: buildSkuKonkProdSkugrGroupsExportFilename(
+        konk,
+        prod,
+        dateFrom,
+        dateTo,
+      ),
     });
   }, [rows, metric, konk, prod, dateFrom, dateTo]);
 
@@ -95,7 +103,7 @@ export function SkuKonkProdSkugrGroupsTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow className="bg-muted/90 border-b-2 border-primary/25 font-semibold hover:bg-muted/90">
+          <TableRow className="bg-muted/90 border-primary/25 hover:bg-muted/90 border-b-2 font-semibold">
             <TableCell className="max-w-[320px] truncate">Усього</TableCell>
             <TableCell className="text-right tabular-nums">
               {unitsFormat.format(all.salesPcs)}

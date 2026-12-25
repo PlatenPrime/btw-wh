@@ -22,9 +22,7 @@ export function DefCardQuants({ defItem }: DefCardQuantsProps) {
           tone={isEmptyStock ? "destructive" : "primary"}
           size="sm"
         />
-        <span
-          className={cn("font-medium", isEmptyStock && "text-destructive")}
-        >
+        <span className={cn("font-medium", isEmptyStock && "text-destructive")}>
           {defItem.quant}
         </span>
       </div>

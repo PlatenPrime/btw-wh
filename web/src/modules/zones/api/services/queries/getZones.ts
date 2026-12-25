@@ -1,5 +1,8 @@
 import { apiClient } from "@/lib/apiClient";
-import type { GetZonesParams, ZonesResponseDto } from "@/modules/zones/api/types";
+import type {
+  GetZonesParams,
+  ZonesResponseDto,
+} from "@/modules/zones/api/types";
 
 export const getZones = async ({
   page,
@@ -17,12 +20,12 @@ export const getZones = async ({
     sortOrder,
   });
 
-  const res = await apiClient.get<ZonesResponseDto>(`/zones?${query.toString()}`, {
-    signal,
-  });
+  const res = await apiClient.get<ZonesResponseDto>(
+    `/zones?${query.toString()}`,
+    {
+      signal,
+    },
+  );
 
   return res.data;
 };
-
-
-

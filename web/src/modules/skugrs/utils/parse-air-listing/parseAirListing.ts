@@ -25,7 +25,10 @@ export interface AirListingPayload {
   hasListingMarkup: boolean;
 }
 
-function resolveHref(href: string | null | undefined, pageUrl: string): string | null {
+function resolveHref(
+  href: string | null | undefined,
+  pageUrl: string,
+): string | null {
   const trimmed = String(href || "").trim();
   if (!trimmed || trimmed === "#") {
     return null;
@@ -57,10 +60,7 @@ function pickProductCards(doc: ParentNode): NodeListOf<Element> {
   return doc.querySelectorAll(CARD_SEL);
 }
 
-function extractImageUrl(
-  img: Element | null,
-  pageUrl: string,
-): string | null {
+function extractImageUrl(img: Element | null, pageUrl: string): string | null {
   if (!img) {
     return null;
   }
@@ -229,7 +229,9 @@ export function parseAirListingFromHtml(
   return parseAirListingFromDocument(doc, pageUrl);
 }
 
-export function isAirListingPayload(value: unknown): value is AirListingPayload {
+export function isAirListingPayload(
+  value: unknown,
+): value is AirListingPayload {
   if (!value || typeof value !== "object") {
     return false;
   }

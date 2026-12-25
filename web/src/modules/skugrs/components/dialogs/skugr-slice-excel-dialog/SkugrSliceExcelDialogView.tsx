@@ -38,8 +38,7 @@ export function SkugrSliceExcelDialogView({
 }: SkugrSliceExcelDialogViewProps) {
   const from = dateRange?.from;
   const to = dateRange?.to;
-  const isRangeValid =
-    from !== undefined && to !== undefined && from <= to;
+  const isRangeValid = from !== undefined && to !== undefined && from <= to;
   const hasMetrics = selectedMetrics.length > 0;
 
   return (

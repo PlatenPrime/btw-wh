@@ -21,10 +21,9 @@ export function DeleteArtsWithoutLatestMarkerDialog({
   const handleOpenChange: (open: boolean) => void =
     isControlled && onOpenChange ? onOpenChange : setInternalOpen;
 
-  const { isDeleting, handleDelete } =
-    useDeleteArtsWithoutLatestMarkerDialog({
-      onSuccess,
-    });
+  const { isDeleting, handleDelete } = useDeleteArtsWithoutLatestMarkerDialog({
+    onSuccess,
+  });
 
   const handleDeleteAndClose = async () => {
     await handleDelete();
@@ -45,4 +44,3 @@ export function DeleteArtsWithoutLatestMarkerDialog({
     </Dialog>
   );
 }
-

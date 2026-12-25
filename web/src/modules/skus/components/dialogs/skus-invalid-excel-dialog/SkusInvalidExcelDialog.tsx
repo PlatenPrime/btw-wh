@@ -23,8 +23,8 @@ export function SkusInvalidExcelDialog({
   open,
   onOpenChange,
 }: SkusInvalidExcelDialogProps) {
-  const [selectedKonkOrAll, setSelectedKonkOrAll] = useState(
-    () => defaultKonkSelection(filterKonkName),
+  const [selectedKonkOrAll, setSelectedKonkOrAll] = useState(() =>
+    defaultKonkSelection(filterKonkName),
   );
   const { startJob, isStarting } = useStartExcelJob();
 

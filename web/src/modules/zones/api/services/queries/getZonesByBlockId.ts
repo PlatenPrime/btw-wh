@@ -8,10 +8,12 @@ export const getZonesByBlockId = async ({
   blockId: string;
   signal?: AbortSignal;
 }): Promise<ZonesResponseDto> => {
-  const res = await apiClient.get<ZonesResponseDto>(`/zones/by-block/${blockId}`, {
-    signal,
-  });
+  const res = await apiClient.get<ZonesResponseDto>(
+    `/zones/by-block/${blockId}`,
+    {
+      signal,
+    },
+  );
 
   return res.data;
 };
-

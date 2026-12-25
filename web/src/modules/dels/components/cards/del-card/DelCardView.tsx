@@ -33,7 +33,12 @@ export function DelCardView({ del, actions }: DelCardViewProps) {
   return (
     <ListRowCard>
       <CardContent className="flex items-center gap-2 p-0">
-        <div className={cn("overflow-hidden rounded-lg border border-border/60 bg-muted ring-1 ring-border/40", iconSize.avatarList)}>
+        <div
+          className={cn(
+            "border-border/60 bg-muted ring-border/40 overflow-hidden rounded-lg border ring-1",
+            iconSize.avatarList,
+          )}
+        >
           <Image
             src={del.prod?.imageUrl ?? FALLBACK_IMAGE}
             alt={del.prod?.title ?? "Логотип"}
@@ -45,14 +50,19 @@ export function DelCardView({ del, actions }: DelCardViewProps) {
           <CardTitle size="sm" className="p-0">
             <Link
               to={`/wh/dels/${del._id}`}
-              className={cn("block hover:underline", typography.listTitleCompact)}
+              className={cn(
+                "block hover:underline",
+                typography.listTitleCompact,
+              )}
             >
               {del.title}
             </Link>
           </CardTitle>
           <div className="flex items-center gap-2">
             <IconWell icon={Package} tone="muted" size="sm" />
-            <span className={typography.listSubtitle}>{formatDate(del.createdAt)}</span>
+            <span className={typography.listSubtitle}>
+              {formatDate(del.createdAt)}
+            </span>
           </div>
         </div>
         <CardActionsMenu

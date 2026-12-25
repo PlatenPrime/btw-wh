@@ -6,7 +6,7 @@ import { BtradeArtDataPanelEmbeddedSkeleton } from "@/modules/arts/components/el
 export function AskDetailsCardSkeleton() {
   return (
     <DetailPanelCard className="gap-0 overflow-hidden p-0">
-      <section className="grid min-w-0 gap-3 border-b border-border p-4 sm:p-5">
+      <section className="border-border grid min-w-0 gap-3 border-b p-4 sm:p-5">
         <div className="flex min-w-0 items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-4">
             <Skeleton className="size-16 shrink-0 rounded-lg sm:size-20" />
@@ -30,11 +30,11 @@ export function AskDetailsCardSkeleton() {
       </section>
 
       <div className="grid sm:grid-cols-2 sm:items-stretch">
-        <section className="grid min-w-0 gap-3 self-start border-border p-4 sm:border-r sm:p-5">
+        <section className="border-border grid min-w-0 gap-3 self-start p-4 sm:border-r sm:p-5">
           <AskDetailsMetaPanelSkeleton />
         </section>
 
-        <section className="grid min-w-0 gap-3 self-start border-t border-border p-4 sm:border-t-0 sm:p-5">
+        <section className="border-border grid min-w-0 gap-3 self-start border-t p-4 sm:border-t-0 sm:p-5">
           <Skeleton className="h-3 w-16" />
           <BtradeArtDataPanelEmbeddedSkeleton />
         </section>

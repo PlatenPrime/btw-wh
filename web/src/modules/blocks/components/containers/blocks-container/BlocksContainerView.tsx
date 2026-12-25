@@ -45,7 +45,7 @@ export function BlocksContainerView({
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -97,4 +97,3 @@ export function BlocksContainerView({
     </div>
   );
 }
-

@@ -40,9 +40,7 @@ function airPageHtml(opts: {
   paginationHref?: string;
 }): string {
   const next =
-    opts.nextHref != null
-      ? `<link rel="next" href="${opts.nextHref}" />`
-      : "";
+    opts.nextHref != null ? `<link rel="next" href="${opts.nextHref}" />` : "";
   const pagination =
     opts.paginationHref != null
       ? `<ul class="pagination">

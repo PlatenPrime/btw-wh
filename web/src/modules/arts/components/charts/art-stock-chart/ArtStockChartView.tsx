@@ -56,7 +56,7 @@ export function ArtStockChartView({ data }: ArtStockChartViewProps) {
     <div className={cn(ART_CHART_PLOT_CLASS)}>
       <ChartContainer
         config={chartConfig}
-        className="art-stock-chart h-full min-h-0 !aspect-auto"
+        className="art-stock-chart !aspect-auto h-full min-h-0"
       >
         <ComposedChart
           data={data}
@@ -78,7 +78,9 @@ export function ArtStockChartView({ data }: ArtStockChartViewProps) {
             content={
               <ChartTooltipContent
                 labelFormatter={(_, payload) => {
-                  const p = payload?.[0]?.payload as ArtStockChartDay | undefined;
+                  const p = payload?.[0]?.payload as
+                    | ArtStockChartDay
+                    | undefined;
                   return p ? format(parseISO(p.date), "dd.MM.yyyy") : "";
                 }}
                 formatter={(value) => [

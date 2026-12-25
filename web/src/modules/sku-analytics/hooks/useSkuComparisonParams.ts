@@ -24,11 +24,7 @@ export function useSkuComparisonParams() {
   );
 
   const setProd = (value: string) =>
-    updateSearchParams(
-      params,
-      { prod: value, excludeKonks: "" },
-      setParams,
-    );
+    updateSearchParams(params, { prod: value, excludeKonks: "" }, setParams);
 
   const setDateRange = (from: string, to: string) =>
     updateSearchParams(params, { dateFrom: from, dateTo: to }, setParams);

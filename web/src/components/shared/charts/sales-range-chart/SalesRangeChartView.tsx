@@ -109,7 +109,9 @@ export function SalesRangeChartView({
           content={
             <ChartTooltipContent
               labelFormatter={(_, payload) => {
-                const p = payload?.[0]?.payload as SalesRangeChartPoint | undefined;
+                const p = payload?.[0]?.payload as
+                  | SalesRangeChartPoint
+                  | undefined;
                 if (!p) return "";
                 const dateStr = format(parseISO(p.date), "dd.MM.yyyy");
                 return p.isDeliveryDay ? `${dateStr} • День поставки` : dateStr;

@@ -127,7 +127,8 @@ export function addFillSkugrSkusStats(
     skippedNoProductId:
       (left.skippedNoProductId ?? 0) + (right.skippedNoProductId ?? 0),
     skippedProductIdConflict:
-      (left.skippedProductIdConflict ?? 0) + (right.skippedProductIdConflict ?? 0),
+      (left.skippedProductIdConflict ?? 0) +
+      (right.skippedProductIdConflict ?? 0),
     skippedNonNewskuManufacturer:
       (left.skippedNonNewskuManufacturer ?? 0) +
       (right.skippedNonNewskuManufacturer ?? 0),

@@ -30,7 +30,7 @@ function renderArtPreviewContent(state: ArtPreviewUiState): ReactNode {
           {state.artData.nameukr ? (
             <p
               className={cn(
-                "text-center font-semibold leading-snug",
+                "text-center leading-snug font-semibold",
                 typography.formLabel,
               )}
             >
@@ -119,8 +119,7 @@ export function CreateKaskArtPreviewCard({
       style={{
         background:
           "linear-gradient(160deg, color-mix(in oklch, var(--chart-6) 10%, var(--muted)), color-mix(in oklch, var(--primary) 6%, var(--muted)))",
-        borderColor:
-          "color-mix(in oklch, var(--chart-6) 22%, var(--border))",
+        borderColor: "color-mix(in oklch, var(--chart-6) 22%, var(--border))",
       }}
     >
       {renderArtPreviewContent(state)}

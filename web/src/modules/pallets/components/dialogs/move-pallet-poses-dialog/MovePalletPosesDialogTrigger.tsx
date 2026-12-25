@@ -10,4 +10,3 @@ export function MovePalletPosesDialogTrigger({
 }: MovePalletPosesDialogTriggerProps) {
   return <DialogTrigger asChild>{trigger || <MoveTrigger />}</DialogTrigger>;
 }
-

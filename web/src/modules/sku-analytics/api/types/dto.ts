@@ -69,7 +69,10 @@ export interface SkuManufacturersPieItemDto {
   salesUah: number;
 }
 
-export type SkuManufacturersPiePayload = Record<string, SkuManufacturersPieItemDto>;
+export type SkuManufacturersPiePayload = Record<
+  string,
+  SkuManufacturersPieItemDto
+>;
 
 export interface SkuManufacturersPieResponseDto {
   message: string;
@@ -263,6 +266,7 @@ export interface PutClientSkuSliceBodyDto {
   sourceUrl: string;
   html: string;
   cart?: PutClientSkuSliceCartDto;
+  date?: string;
 }
 
 export interface PutClientSkuSliceParams {

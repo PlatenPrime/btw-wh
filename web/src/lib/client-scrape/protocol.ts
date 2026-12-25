@@ -51,6 +51,8 @@ export interface ClientScrapeListingCapture {
 export interface ClientScrapeTabStatus {
   konk: ClientScrapeKonkName;
   tabOpen: boolean;
+  htmlTabOpen?: boolean;
+  cartTabOpen?: boolean;
   busy: boolean;
 }
 
@@ -77,6 +79,7 @@ export interface ClientScrapeCaptureResultMessage {
   requestId: string;
   ok: boolean;
   rateLimited?: boolean;
+  captchaRequired?: boolean;
   data?: ClientScrapeProductCapture | ClientScrapeListingCapture;
   error?: { code: string; message: string };
 }

@@ -1,4 +1,7 @@
-import { getPosesByPalletId, type GetPosesByPalletIdParams } from "@/modules/poses/api/services/queries/getPosesByPalletId";
+import {
+  getPosesByPalletId,
+  type GetPosesByPalletIdParams,
+} from "@/modules/poses/api/services/queries/getPosesByPalletId";
 import { useQuery } from "@tanstack/react-query";
 
 export function usePosesByPalletQuery(

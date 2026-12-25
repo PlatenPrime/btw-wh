@@ -84,16 +84,13 @@ class CaptureFailedError extends Error {
   }
 }
 
-function isAxiosError(
-  error: unknown,
-): error is AxiosError<AirClientApiError> {
+function isAxiosError(error: unknown): error is AxiosError<AirClientApiError> {
   return Boolean(error && typeof error === "object" && "isAxiosError" in error);
 }
 
-function mapFillError(error: unknown): Pick<
-  AirSkugrFillPagesFailure,
-  "code" | "message" | "stopQueue"
-> {
+function mapFillError(
+  error: unknown,
+): Pick<AirSkugrFillPagesFailure, "code" | "message" | "stopQueue"> {
   if (error instanceof CaptureFailedError) {
     return {
       code: error.captureCode,
@@ -117,7 +114,11 @@ function mapFillError(error: unknown): Pick<
       };
     }
     if (status === 404) {
-      return { code: "NOT_FOUND", message: "Групу не знайдено.", stopQueue: false };
+      return {
+        code: "NOT_FOUND",
+        message: "Групу не знайдено.",
+        stopQueue: false,
+      };
     }
     if (status === 400) {
       return { code: code || "BAD_REQUEST", message, stopQueue: false };
@@ -127,7 +128,11 @@ function mapFillError(error: unknown): Pick<
   if (error instanceof Error) {
     return { code: "REQUEST_FAILED", message: error.message, stopQueue: false };
   }
-  return { code: "REQUEST_FAILED", message: "Помилка запиту.", stopQueue: false };
+  return {
+    code: "REQUEST_FAILED",
+    message: "Помилка запиту.",
+    stopQueue: false,
+  };
 }
 
 async function captureListingHtml(pageUrl: string): Promise<string> {
@@ -141,7 +146,9 @@ async function captureListingHtml(pageUrl: string): Promise<string> {
   return capture.html;
 }
 
-async function captureAndParseListing(pageUrl: string): Promise<AirListingPayload> {
+async function captureAndParseListing(
+  pageUrl: string,
+): Promise<AirListingPayload> {
   const html = await captureListingHtml(pageUrl);
   return parseAirListingFromHtml(html, pageUrl);
 }
@@ -191,7 +198,10 @@ export async function runAirSkugrFillPages({
 
       if (isAirListingParseFailed(listing)) {
         await delayMs(
-          jitterMs(AIR_SKUGR_RETRY_JITTER_MS.min, AIR_SKUGR_RETRY_JITTER_MS.max),
+          jitterMs(
+            AIR_SKUGR_RETRY_JITTER_MS.min,
+            AIR_SKUGR_RETRY_JITTER_MS.max,
+          ),
         );
         if (shouldStop()) {
           return { status: "stopped", stats, pagesFilled: pageIndex - 1 };
@@ -235,7 +245,10 @@ export async function runAirSkugrFillPages({
         }
 
         await delayMs(
-          jitterMs(AIR_SKUGR_RETRY_JITTER_MS.min, AIR_SKUGR_RETRY_JITTER_MS.max),
+          jitterMs(
+            AIR_SKUGR_RETRY_JITTER_MS.min,
+            AIR_SKUGR_RETRY_JITTER_MS.max,
+          ),
         );
         if (shouldStop()) {
           return { status: "stopped", stats, pagesFilled: pageIndex - 1 };

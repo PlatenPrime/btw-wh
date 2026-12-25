@@ -1,7 +1,4 @@
-import {
-  IconWell,
-  type IconWellTone,
-} from "@/components/shared/elements";
+import { IconWell, type IconWellTone } from "@/components/shared/elements";
 import { typography, iconSize } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -55,9 +52,9 @@ function MetadataItem({
 
 export function UserDetailsCard({ user, onEdit }: UserDetailsCardProps) {
   return (
-    <DetailPanelCard className="gap-0 overflow-hidden border-l-4 border-l-primary p-0">
+    <DetailPanelCard className="border-l-primary gap-0 overflow-hidden border-l-4 p-0">
       <CardHeader className="flex flex-row items-center gap-4 p-6 pb-4">
-        <Avatar className="size-32 shrink-0 ring-2 ring-primary/20">
+        <Avatar className="ring-primary/20 size-32 shrink-0 ring-2">
           <AvatarImage src={user.photo} alt={user.fullname} />
           <AvatarFallback className="text-2xl">
             {user.fullname?.charAt(0)?.toUpperCase() || "?"}
@@ -111,7 +108,10 @@ export function UserDetailsCard({ user, onEdit }: UserDetailsCardProps) {
               href={user.photo}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn("text-primary inline-flex items-center gap-1 hover:underline", typography.body)}
+              className={cn(
+                "text-primary inline-flex items-center gap-1 hover:underline",
+                typography.body,
+              )}
             >
               <ExternalLink className={iconSize.ui} />
               Відкрити в новій вкладці
@@ -122,7 +122,12 @@ export function UserDetailsCard({ user, onEdit }: UserDetailsCardProps) {
 
       <Separator />
 
-      <CardFooter className={cn("flex flex-wrap gap-x-6 gap-y-1 border-t-0 p-6 pt-4", typography.detailSubtitle)}>
+      <CardFooter
+        className={cn(
+          "flex flex-wrap gap-x-6 gap-y-1 border-t-0 p-6 pt-4",
+          typography.detailSubtitle,
+        )}
+      >
         <span className={cn("flex items-center gap-1.5", typography.body)}>
           <IconWell icon={Calendar} tone="muted" size="sm" />
           Створено: {formatDate(user.createdAt)}

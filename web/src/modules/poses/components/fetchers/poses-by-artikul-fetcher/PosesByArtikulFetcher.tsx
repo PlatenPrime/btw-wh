@@ -1,6 +1,6 @@
 import { DataRefetchOverlay } from "@/components/shared/feedback/data-refetch-overlay/DataRefetchOverlay";
-import { ErrorDisplay } from '@/components/shared/errors';
-import { LoadingNoData } from '@/components/shared/feedback/loading-states';
+import { ErrorDisplay } from "@/components/shared/errors";
+import { LoadingNoData } from "@/components/shared/feedback/loading-states";
 import { usePosesByArtikulQuery } from "@/modules/poses/api/hooks/queries/usePosesByArtikulQuery";
 import type { GetPosesByArtikulResponse } from "@/modules/poses/api/types";
 import type { ComponentType } from "react";
@@ -29,7 +29,7 @@ export function PosesByArtikulFetcher({
       />
     );
 
-  if (!posesQuery.data )
+  if (!posesQuery.data)
     return <LoadingNoData description="Позиції не знайдено" />;
 
   // Дополнительная проверка структуры данных

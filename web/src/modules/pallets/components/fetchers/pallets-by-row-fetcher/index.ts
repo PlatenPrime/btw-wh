@@ -1,2 +1,1 @@
 export { PalletsByRowFetcher } from "./PalletsByRowFetcher";
-

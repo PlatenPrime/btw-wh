@@ -49,19 +49,24 @@ export function SegmentsContainer({
 
   const handleSave = useCallback(async () => {
     try {
-      const payload = segments.reduce<BulkUpsertSegmentPayload[]>((acc, segment, index) => {
-        const original = originalSegments.find((item) => item._id === segment._id);
-        const nextOrder = index + 1;
-        if (!original || original.order !== nextOrder) {
-          acc.push({
-            _id: segment._id,
-            blockId,
-            order: nextOrder,
-            zones: segment.zones.map((z) => z._id),
-          });
-        }
-        return acc;
-      }, []);
+      const payload = segments.reduce<BulkUpsertSegmentPayload[]>(
+        (acc, segment, index) => {
+          const original = originalSegments.find(
+            (item) => item._id === segment._id,
+          );
+          const nextOrder = index + 1;
+          if (!original || original.order !== nextOrder) {
+            acc.push({
+              _id: segment._id,
+              blockId,
+              order: nextOrder,
+              zones: segment.zones.map((z) => z._id),
+            });
+          }
+          return acc;
+        },
+        [],
+      );
 
       if (payload.length === 0) {
         // Нет изменений, просто выходим из режима редактирования
@@ -105,17 +110,24 @@ export function SegmentsContainer({
       });
 
       onEditModeChange(false);
-      
+
       // Информируем пользователя о необходимости пересчета секторов
       toast.info(
         "Порядок сегментів збережено. Сектора зон не перераховані автоматично. Використайте кнопку 'Перерахувати сектора' для оновлення.",
-        { duration: 5000 }
+        { duration: 5000 },
       );
     } catch (error) {
       console.error("Помилка збереження порядку сегментів:", error);
       throw error;
     }
-  }, [segments, originalSegments, bulkMutation, onEditModeChange, queryClient, blockId]);
+  }, [
+    segments,
+    originalSegments,
+    bulkMutation,
+    onEditModeChange,
+    queryClient,
+    blockId,
+  ]);
 
   // Передаем функции сохранения и отмены в родительский компонент
   useEffect(() => {
@@ -138,4 +150,3 @@ export function SegmentsContainer({
     />
   );
 }
-

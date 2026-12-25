@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function PalletCardSkeleton() {
   return (
-    <Card className="p-2 gap-0">
+    <Card className="gap-0 p-2">
       <CardHeader className="flex flex-row items-center justify-between gap-2 p-0">
         <Skeleton className="h-4 max-w-[10rem] min-w-0 flex-1" />
         <Skeleton className="h-6 w-6 shrink-0 rounded-md" />

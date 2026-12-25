@@ -26,7 +26,8 @@ function buildRows(
   }));
 
   const totalMetric = mapped.reduce(
-    (acc, item) => acc + (metric === "salesUah" ? item.salesUah : item.salesPcs),
+    (acc, item) =>
+      acc + (metric === "salesUah" ? item.salesUah : item.salesPcs),
     0,
   );
 
@@ -54,10 +55,7 @@ export function SkuComparisonContainer({
   dateTo,
 }: SkuComparisonContainerProps) {
   const [metric, setMetric] = useState<SkuStatisticsMetric>("salesUah");
-  const rows = useMemo(
-    () => buildRows(data.data, metric),
-    [data.data, metric],
-  );
+  const rows = useMemo(() => buildRows(data.data, metric), [data.data, metric]);
 
   return (
     <SkuComparisonContainerView

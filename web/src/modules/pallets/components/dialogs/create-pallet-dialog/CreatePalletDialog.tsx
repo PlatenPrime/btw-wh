@@ -26,12 +26,16 @@ export function CreatePalletDialog({
   const open = isControlled ? controlledOpen : internalOpen;
   const handleOpenChange = isControlled ? onOpenChange : setInternalOpen;
 
-  const { form, isSubmitting, onSubmit, handleOpenChange: handleDialogOpenChange } =
-    useCreatePalletDialog({
-      row,
-      onOpenChange: handleOpenChange,
-      onSuccess,
-    });
+  const {
+    form,
+    isSubmitting,
+    onSubmit,
+    handleOpenChange: handleDialogOpenChange,
+  } = useCreatePalletDialog({
+    row,
+    onOpenChange: handleOpenChange,
+    onSuccess,
+  });
 
   const handleCancel = () => {
     handleDialogOpenChange(false);

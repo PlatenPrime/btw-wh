@@ -109,7 +109,9 @@ export function SliceRangeChartView({
           content={
             <ChartTooltipContent
               labelFormatter={(_, payload) => {
-                const p = payload?.[0]?.payload as SliceRangeChartPoint | undefined;
+                const p = payload?.[0]?.payload as
+                  | SliceRangeChartPoint
+                  | undefined;
                 return p ? format(parseISO(p.date), "dd.MM.yyyy") : "";
               }}
               formatter={(value, name) => [

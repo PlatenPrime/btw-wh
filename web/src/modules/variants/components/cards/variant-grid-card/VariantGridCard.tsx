@@ -38,37 +38,34 @@ export function VariantGridCard({
     [prods, variant.prodName],
   );
 
-  const actions = useMemo<CardAction[]>(
-    () => {
-      const nextActions: CardAction[] = [];
+  const actions = useMemo<CardAction[]>(() => {
+    const nextActions: CardAction[] = [];
 
-      if (canEdit) {
-        nextActions.push({
-          id: "edit",
-          label: "Редагувати",
-          icon: Edit,
-          onClick: () => {
-            onEdit?.(variant);
-          },
-        });
-      }
+    if (canEdit) {
+      nextActions.push({
+        id: "edit",
+        label: "Редагувати",
+        icon: Edit,
+        onClick: () => {
+          onEdit?.(variant);
+        },
+      });
+    }
 
-      if (canDelete) {
-        nextActions.push({
-          id: "delete",
-          label: "Видалити",
-          icon: Trash,
-          variant: "destructive",
-          onClick: () => {
-            onDelete?.(variant);
-          },
-        });
-      }
+    if (canDelete) {
+      nextActions.push({
+        id: "delete",
+        label: "Видалити",
+        icon: Trash,
+        variant: "destructive",
+        onClick: () => {
+          onDelete?.(variant);
+        },
+      });
+    }
 
-      return nextActions;
-    },
-    [canDelete, canEdit, onDelete, onEdit, variant],
-  );
+    return nextActions;
+  }, [canDelete, canEdit, onDelete, onEdit, variant]);
 
   return (
     <VariantGridCardView
@@ -79,4 +76,3 @@ export function VariantGridCard({
     />
   );
 }
-

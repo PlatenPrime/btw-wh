@@ -9,11 +9,14 @@ export function useClearSkugrSkusMutation() {
     mutationFn: (skugrId: string) => clearSkugrSkus(skugrId),
     onSuccess: (_res, skugrId) => {
       void queryClient.invalidateQueries({ queryKey: ["skugrs"] });
-      void queryClient.invalidateQueries({ queryKey: ["skugrs", "id", skugrId] });
+      void queryClient.invalidateQueries({
+        queryKey: ["skugrs", "id", skugrId],
+      });
       void queryClient.invalidateQueries({ queryKey: ["skusBySkugr"] });
       void queryClient.invalidateQueries({ queryKey: ["skusCatalog"] });
       toast.success("Склад групи очищено", {
-        description: "Посилання на SKU у групі видалено; картки товарів у базі залишились.",
+        description:
+          "Посилання на SKU у групі видалено; картки товарів у базі залишились.",
       });
     },
     onError: (error: Error) => {

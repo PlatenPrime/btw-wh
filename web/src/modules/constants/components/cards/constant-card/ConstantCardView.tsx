@@ -20,7 +20,10 @@ export function ConstantCardView({ constant, actions }: ConstantCardViewProps) {
           <CardTitle size="sm" className="p-0">
             <Link
               to={`/admin/constants/${constant._id}`}
-              className={cn("block hover:underline", typography.listTitleCompact)}
+              className={cn(
+                "block hover:underline",
+                typography.listTitleCompact,
+              )}
             >
               {constant.title}
             </Link>

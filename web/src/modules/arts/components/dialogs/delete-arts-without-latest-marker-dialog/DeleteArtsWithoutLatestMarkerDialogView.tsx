@@ -44,4 +44,3 @@ export function DeleteArtsWithoutLatestMarkerDialogView({
     </DialogContent>
   );
 }
-

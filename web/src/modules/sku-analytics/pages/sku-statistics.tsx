@@ -22,7 +22,8 @@ export function SkuStatistics() {
 
         {!isFiltersReady && (
           <p className="text-muted-foreground text-sm">
-            Оберіть конкурента та період для перегляду статистики за виробниками.
+            Оберіть конкурента та період для перегляду статистики за
+            виробниками.
           </p>
         )}
 

@@ -11,4 +11,3 @@ export const isExcelFile = (file: File): boolean => {
     excelExtensions.some((ext) => file.name.toLowerCase().endsWith(ext))
   );
 };
-

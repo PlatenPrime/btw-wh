@@ -8,10 +8,12 @@ export const getSegmentsByBlock = async ({
   blockId: string;
   signal?: AbortSignal;
 }): Promise<SegmentsResponseDto> => {
-  const res = await apiClient.get<SegmentsResponseDto>(`/segs/by-block/${blockId}`, {
-    signal,
-  });
+  const res = await apiClient.get<SegmentsResponseDto>(
+    `/segs/by-block/${blockId}`,
+    {
+      signal,
+    },
+  );
 
   return res.data;
 };
-

@@ -1,6 +1,4 @@
-import {
-  useSortable,
-} from "@dnd-kit/sortable";
+import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import type { SegmentDto } from "@/modules/blocks/api/types";
@@ -11,7 +9,10 @@ interface SortableSegmentItemProps {
   blockId: string;
 }
 
-export function SortableSegmentItem({ segment, blockId }: SortableSegmentItemProps) {
+export function SortableSegmentItem({
+  segment,
+  blockId,
+}: SortableSegmentItemProps) {
   const {
     attributes,
     listeners,
@@ -32,7 +33,7 @@ export function SortableSegmentItem({ segment, blockId }: SortableSegmentItemPro
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing flex items-center justify-center p-1 text-muted-foreground hover:text-foreground transition-colors"
+        className="text-muted-foreground hover:text-foreground flex cursor-grab items-center justify-center p-1 transition-colors active:cursor-grabbing"
         title="Перетягнути для зміни порядку"
       >
         <GripVertical className="size-5" />
@@ -43,4 +44,3 @@ export function SortableSegmentItem({ segment, blockId }: SortableSegmentItemPro
     </div>
   );
 }
-

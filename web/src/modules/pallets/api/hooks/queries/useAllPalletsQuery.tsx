@@ -4,7 +4,7 @@ import type { PalletListResponse } from "@/modules/pallets/api/types";
 
 export function useAllPalletsQuery(enabled = true) {
   return useQuery<PalletListResponse>({
-    queryKey: ["pallets", {option: "all" }],
+    queryKey: ["pallets", { option: "all" }],
     queryFn: ({ signal }) => getAllPallets(signal),
     enabled,
     staleTime: 5 * 60 * 1000,

@@ -30,8 +30,7 @@ import { SkuMultiSelectControlSkeleton } from "./SkuMultiSelectControlSkeleton";
 
 const SKU_ROW_PLACEHOLDER = "https://placehold.co/96x96?text=SKU&font=roboto";
 
-const SELECT_TRIGGER_CLASS =
-  "h-8 w-full min-w-0 overflow-hidden text-sm";
+const SELECT_TRIGGER_CLASS = "h-8 w-full min-w-0 overflow-hidden text-sm";
 
 export type SkuMultiSelectLayout = "dialog" | "page";
 
@@ -186,7 +185,7 @@ export function SkuMultiSelectControlView({
   );
 
   const searchInput = (
-    <div className="relative min-w-0 w-full">
+    <div className="relative w-full min-w-0">
       <Search
         className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
         aria-hidden
@@ -230,9 +229,7 @@ export function SkuMultiSelectControlView({
       variant={selectAll || selectedCount > 0 ? "default" : "outline"}
       className="px-2.5 py-0.5 text-sm tabular-nums"
     >
-      {selectAll
-        ? `Обрано всі · ${matchedTotal}`
-        : `Обрано ${selectedCount}`}
+      {selectAll ? `Обрано всі · ${matchedTotal}` : `Обрано ${selectedCount}`}
     </Badge>
   );
 
@@ -338,7 +335,7 @@ export function SkuMultiSelectControlView({
                 <div
                   key={sku._id}
                   className={cn(
-                    "rounded-md border border-border p-2",
+                    "border-border rounded-md border p-2",
                     selected ? "bg-accent/40" : "hover:bg-muted/60",
                   )}
                 >

@@ -34,8 +34,8 @@ export function DeleteConstantEntryDialogView({
           <strong>
             {entry.key}: {entry.value}
           </strong>{" "}
-          з константи <strong>{constant.title}</strong> ({constant.name})? Цю дію
-          неможливо скасувати.
+          з константи <strong>{constant.title}</strong> ({constant.name})? Цю
+          дію неможливо скасувати.
         </p>
         <DialogActions
           onCancel={onCancel}
@@ -49,4 +49,3 @@ export function DeleteConstantEntryDialogView({
     </DialogContent>
   );
 }
-

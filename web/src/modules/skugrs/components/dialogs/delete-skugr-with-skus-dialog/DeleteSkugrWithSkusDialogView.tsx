@@ -32,8 +32,8 @@ export function DeleteSkugrWithSkusDialogView({
           <AlertDescription>
             Буде видалено групу <strong>{skugrTitle}</strong> і{" "}
             <strong>усі</strong> товари з її складу. Якщо ті самі товари ще є в
-            інших групах — їх приберуть і звідти, а картки товарів видалять.
-            Цю дію неможливо скасувати.
+            інших групах — їх приберуть і звідти, а картки товарів видалять. Цю
+            дію неможливо скасувати.
           </AlertDescription>
         </Alert>
         <DialogActions

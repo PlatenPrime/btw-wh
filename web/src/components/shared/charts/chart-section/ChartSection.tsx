@@ -24,8 +24,14 @@ export function ChartSection({
     >
       {title || toolbar ? (
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 px-4 pb-0">
-          {title ? <CardTitle className={typography.sectionTitle}>{title}</CardTitle> : <span />}
-          {toolbar ? <div className="flex flex-wrap items-center gap-2">{toolbar}</div> : null}
+          {title ? (
+            <CardTitle className={typography.sectionTitle}>{title}</CardTitle>
+          ) : (
+            <span />
+          )}
+          {toolbar ? (
+            <div className="flex flex-wrap items-center gap-2">{toolbar}</div>
+          ) : null}
         </CardHeader>
       ) : null}
       <CardContent className="flex min-h-0 min-w-0 flex-1 flex-col px-4">

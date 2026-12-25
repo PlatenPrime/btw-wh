@@ -24,7 +24,9 @@ export function BtradeArtDataPanel({
       }
       ContainerComponent={BtradeArtDataPanelContainerView}
       SkeletonComponent={
-        isEmbedded ? BtradeArtDataPanelEmbeddedSkeleton : BtradeArtDataPanelSkeleton
+        isEmbedded
+          ? BtradeArtDataPanelEmbeddedSkeleton
+          : BtradeArtDataPanelSkeleton
       }
     />
   );

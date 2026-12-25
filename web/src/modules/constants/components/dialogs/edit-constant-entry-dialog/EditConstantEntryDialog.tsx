@@ -2,7 +2,10 @@ import { Dialog } from "@/components/ui/dialog";
 import type { ConstantDto } from "@/modules/constants/api/types";
 import { useUpdateConstantMutation } from "@/modules/constants/api/hooks/mutations/useUpdateConstantMutation";
 import { useCallback, useEffect, useState } from "react";
-import { EditConstantEntryDialogView, type ConstantEntry } from "./EditConstantEntryDialogView";
+import {
+  EditConstantEntryDialogView,
+  type ConstantEntry,
+} from "./EditConstantEntryDialogView";
 
 interface EditConstantEntryDialogProps {
   constant: ConstantDto;

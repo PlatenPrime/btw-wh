@@ -5,7 +5,11 @@ export const CLIENT_SCRAPE_RATE_LIMIT_PAUSE_MS = {
   min: 15 * 60 * 1_000,
   max: 30 * 60 * 1_000,
 } as const;
-export const CLIENT_SCRAPE_LISTING_RETRY_MS = { min: 3_000, max: 6_000 } as const;
+export const CLIENT_SCRAPE_LISTING_RETRY_MS = {
+  min: 3_000,
+  max: 6_000,
+} as const;
+export const CLIENT_SCRAPE_CAPTCHA_POLL_MS = 4_000;
 
 export function jitterMs(minMs: number, maxMs: number): number {
   if (!Number.isFinite(minMs) || !Number.isFinite(maxMs) || maxMs <= minMs) {

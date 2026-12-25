@@ -4,7 +4,9 @@ const nameSchema = z
   .string()
   .min(1, "Ключ (name) обовʼязковий")
   .regex(/^\S+$/, "Ключ має бути одним словом (без пробілів)");
-const recountDaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Некоректний формат дати переобліку");
+const recountDaySchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Некоректний формат дати переобліку");
 
 export const createKonkSchema = z.object({
   name: nameSchema,

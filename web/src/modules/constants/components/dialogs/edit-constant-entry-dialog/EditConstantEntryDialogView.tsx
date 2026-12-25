@@ -34,7 +34,13 @@ export function EditConstantEntryDialogView({
       <DialogHeader>
         <DialogTitle>Редагувати запис</DialogTitle>
       </DialogHeader>
-      <form onSubmit={(e) => { e.preventDefault(); onSubmit(); }} className="grid gap-4">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit();
+        }}
+        className="grid gap-4"
+      >
         <div className="grid gap-2">
           <Label htmlFor="edit-entry-key">Ключ</Label>
           <Input

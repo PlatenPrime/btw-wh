@@ -82,7 +82,7 @@ export function EditUserFormView({
             type="button"
             onClick={() => setShowPassword(!showPassword)}
             disabled={isLoading}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={showPassword ? "Сховати пароль" : "Показати пароль"}
           >
             {showPassword ? (
@@ -115,7 +115,9 @@ export function EditUserFormView({
         <Label>Роль</Label>
         <Select
           value={roleValue || ""}
-          onValueChange={(v) => setValue("role", v as EditUserFormValues["role"])}
+          onValueChange={(v) =>
+            setValue("role", v as EditUserFormValues["role"])
+          }
           disabled={isLoading}
         >
           <SelectTrigger className="w-full">

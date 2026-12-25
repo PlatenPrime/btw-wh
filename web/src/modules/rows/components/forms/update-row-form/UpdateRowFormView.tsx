@@ -51,9 +51,7 @@ export function UpdateRowFormView({
           </div>
 
           {errors.root && (
-            <div className={typography.formError}>
-              {errors.root.message}
-            </div>
+            <div className={typography.formError}>{errors.root.message}</div>
           )}
 
           <DialogActions

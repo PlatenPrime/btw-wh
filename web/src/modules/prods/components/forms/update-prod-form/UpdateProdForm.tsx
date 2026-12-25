@@ -46,7 +46,9 @@ export function UpdateProdForm({
     } catch (error) {
       form.setError("root", {
         message:
-          error instanceof Error ? error.message : "Помилка оновлення виробника",
+          error instanceof Error
+            ? error.message
+            : "Помилка оновлення виробника",
       });
     }
   };

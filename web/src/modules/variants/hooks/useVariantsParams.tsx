@@ -15,7 +15,11 @@ export function useVariantsParams() {
     updateSearchParams(params, { page: String(newPage) }, setParams);
 
   const setLimit = (newLimit: number) =>
-    updateSearchParams(params, { limit: String(newLimit), page: "1" }, setParams);
+    updateSearchParams(
+      params,
+      { limit: String(newLimit), page: "1" },
+      setParams,
+    );
 
   const setSearch = (newSearch: string) =>
     updateSearchParams(params, { search: newSearch, page: "1" }, setParams);
@@ -39,4 +43,3 @@ export function useVariantsParams() {
     setProdName,
   };
 }
-

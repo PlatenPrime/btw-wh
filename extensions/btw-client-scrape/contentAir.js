@@ -1,7 +1,15 @@
 import { parseAirListingFromDocument } from "./parseAirListing.js";
+import { isClientCaptchaDocument } from "./detectClientCaptcha.js";
 import { isClientRateLimitedDocument } from "./detectClientRateLimit.js";
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (isClientCaptchaDocument(document, location.href)) {
+    sendResponse({
+      captchaRequired: true,
+      html: document.documentElement.outerHTML,
+    });
+    return false;
+  }
   if (isClientRateLimitedDocument(document)) {
     sendResponse({ rateLimited: true, html: document.documentElement.outerHTML });
     return false;

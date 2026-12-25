@@ -15,11 +15,7 @@ import {
   type SkuMultiSelectQuery,
 } from "./SkuMultiSelectControlView";
 
-export type {
-  SkuMultiSelectLayout,
-  SkuMultiSelectPick,
-  SkuMultiSelectQuery,
-};
+export type { SkuMultiSelectLayout, SkuMultiSelectPick, SkuMultiSelectQuery };
 
 function normalizeQuery(query: SkuMultiSelectQuery): SkuMultiSelectQuery {
   return {
@@ -214,10 +210,10 @@ export function SkuMultiSelectControl({
 
   const canReset = Boolean(
     search.trim() ||
-      filterKonkName.trim() ||
-      filterProdName.trim() ||
-      selectAll ||
-      value.length > 0,
+    filterKonkName.trim() ||
+    filterProdName.trim() ||
+    selectAll ||
+    value.length > 0,
   );
 
   const handleReset = useCallback(() => {

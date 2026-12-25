@@ -14,7 +14,7 @@ interface PalletCardProps {
 
 export function PalletCard({ pallet, onUnlink }: PalletCardProps) {
   return (
-    <Card className="p-2 gap-0">
+    <Card className="gap-0 p-2">
       <CardHeader className="flex flex-row items-center justify-between gap-2 p-0">
         <Link
           to={`/wh/pallets/${pallet.title}`}

@@ -16,4 +16,3 @@ export function VariantDetailsCard({
 }: VariantDetailsCardProps) {
   return <VariantDetailsCardView variant={variant} konk={konk} prod={prod} />;
 }
-

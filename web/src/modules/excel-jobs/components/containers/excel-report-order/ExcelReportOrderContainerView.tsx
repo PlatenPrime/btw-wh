@@ -125,7 +125,8 @@ export interface ExcelReportOrderContainerViewProps {
 export function ExcelReportOrderContainerView(
   props: ExcelReportOrderContainerViewProps,
 ) {
-  const { steps, activeIndex, isStarting, action, canAdvance, canSubmit } = props;
+  const { steps, activeIndex, isStarting, action, canAdvance, canSubmit } =
+    props;
   const active = steps[activeIndex];
   const completed = steps.slice(0, activeIndex);
   const submitLabel =
@@ -137,14 +138,14 @@ export function ExcelReportOrderContainerView(
         <p className={typography.sectionLabel}>Замовлення</p>
 
         {completed.length > 0 ? (
-          <div className="divide-y divide-border overflow-hidden rounded-md border border-border">
+          <div className="divide-border border-border divide-y overflow-hidden rounded-md border">
             {completed.map((step) => (
               <button
                 key={step.id}
                 type="button"
                 disabled={isStarting}
                 onClick={() => props.onEditStep(step.id)}
-                className="grid w-full gap-1 px-3 py-2 text-left hover:bg-muted/40"
+                className="hover:bg-muted/40 grid w-full gap-1 px-3 py-2 text-left"
               >
                 <span className={typography.caption}>{stepTitle(step)}</span>
                 <CompletedStepValue step={step} {...props} />
@@ -156,7 +157,7 @@ export function ExcelReportOrderContainerView(
         {active ? <ActiveStep {...props} step={active} /> : null}
 
         {action === "next" || action === "submit" ? (
-          <div className="flex justify-end border-t border-border pt-4">
+          <div className="border-border flex justify-end border-t pt-4">
             {action === "next" ? (
               <Button
                 type="button"
@@ -276,15 +277,22 @@ function stepValueLabel(
 ): string {
   switch (step.type) {
     case "choice":
-      return step.options.find((option) => option.id === step.value)?.label ?? step.value;
+      return (
+        step.options.find((option) => option.id === step.value)?.label ??
+        step.value
+      );
     case "konk":
       if (step.value === SKUS_EXCEL_ALL_KONKS_VALUE) return "Усі конкуренти";
       return (
-        props.konks.find((konk) => konk.name === step.value)?.title || step.value
+        props.konks.find((konk) => konk.name === step.value)?.title ||
+        step.value
       );
     case "prod":
       if (step.value === SKU_KONK_PROD_QUERY_ALL) return "Всі виробники";
-      return props.prods.find((prod) => prod.name === step.value)?.title || step.value;
+      return (
+        props.prods.find((prod) => prod.name === step.value)?.title ||
+        step.value
+      );
     case "entity":
       return step.selectedTitle;
     case "period":
@@ -336,7 +344,7 @@ function ActiveStep(
   if (step.type === "ready") return null;
 
   return (
-    <div className="grid gap-3 rounded-lg bg-muted/40 p-4">
+    <div className="bg-muted/40 grid gap-3 rounded-lg p-4">
       <p className={typography.sectionTitle}>{step.prompt}</p>
       {step.type === "choice" ? (
         <div className="grid gap-2 sm:grid-cols-2">
@@ -448,7 +456,9 @@ function ActiveStep(
       {step.type === "sales-sort" ? (
         <Select
           value={props.salesSort}
-          onValueChange={(value) => props.onSalesSortChange(value as ExcelSalesSort)}
+          onValueChange={(value) =>
+            props.onSalesSortChange(value as ExcelSalesSort)
+          }
           disabled={isStarting}
         >
           <SelectTrigger className="w-full" aria-label="Сортування">
@@ -470,7 +480,10 @@ function ActiveStep(
           value={props.skugrIds}
           onChange={ignoreSkugrIdsChange}
           onToggleItem={props.onSkugrToggle}
-          enabled={Boolean(props.konkName) && props.konkName !== SKUS_EXCEL_ALL_KONKS_VALUE}
+          enabled={
+            Boolean(props.konkName) &&
+            props.konkName !== SKUS_EXCEL_ALL_KONKS_VALUE
+          }
           disabled={isStarting}
           searchInputId="excel-report-order-skugr-search"
         />
@@ -481,7 +494,9 @@ function ActiveStep(
             <Label htmlFor="excel-report-abc">ABC</Label>
             <Select
               value={props.abc || "all"}
-              onValueChange={(value) => props.onAbcChange(value === "all" ? "" : value)}
+              onValueChange={(value) =>
+                props.onAbcChange(value === "all" ? "" : value)
+              }
               disabled={isStarting}
             >
               <SelectTrigger id="excel-report-abc" className="w-full">
@@ -503,7 +518,10 @@ function ActiveStep(
               onCheckedChange={props.onSortByAbcChange}
               disabled={isStarting}
             />
-            <Label htmlFor="excel-report-sort-by-abc" className="cursor-pointer">
+            <Label
+              htmlFor="excel-report-sort-by-abc"
+              className="cursor-pointer"
+            >
               Сортувати по ABC
             </Label>
           </div>
@@ -553,12 +571,18 @@ function KonkStep({
   onValueChange: (value: string) => void;
 }) {
   return (
-    <Select value={value || undefined} onValueChange={onValueChange} disabled={disabled}>
+    <Select
+      value={value || undefined}
+      onValueChange={onValueChange}
+      disabled={disabled}
+    >
       <SelectTrigger className="w-full" aria-label="Конкурент">
         <SelectValue placeholder="Оберіть конкурента" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={SKUS_EXCEL_ALL_KONKS_VALUE}>Усі конкуренти</SelectItem>
+        <SelectItem value={SKUS_EXCEL_ALL_KONKS_VALUE}>
+          Усі конкуренти
+        </SelectItem>
         {konks.map((konk) => (
           <SelectItem key={konk._id} value={konk.name}>
             <EntityLabel

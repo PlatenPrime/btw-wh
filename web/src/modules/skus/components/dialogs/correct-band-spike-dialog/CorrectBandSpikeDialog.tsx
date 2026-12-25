@@ -87,13 +87,7 @@ export function CorrectBandSpikeDialog({
       setStockMin(toStockInput(initialStockMin));
       setStockMax(toStockInput(initialStockMax));
     }
-  }, [
-    open,
-    initialDateFrom,
-    initialDateTo,
-    initialStockMin,
-    initialStockMax,
-  ]);
+  }, [open, initialDateFrom, initialDateTo, initialStockMin, initialStockMax]);
 
   const resolveParams = (): {
     dateFrom: string;

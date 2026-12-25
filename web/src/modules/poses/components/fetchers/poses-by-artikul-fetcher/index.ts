@@ -1,2 +1,1 @@
 export { PosesByArtikulFetcher } from "./PosesByArtikulFetcher";
-

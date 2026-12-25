@@ -43,7 +43,7 @@ export function VariantGridCardView({
           alt={variant.title}
           className={cn(
             iconSize.avatarGrid,
-            "rounded-lg border bg-muted object-cover",
+            "bg-muted rounded-lg border object-cover",
           )}
         />
 
@@ -64,7 +64,12 @@ export function VariantGridCardView({
         </div>
       </Link>
 
-      <div className={cn("border-border/80 border-t pt-1.5", typography.gridSubtitle)}>
+      <div
+        className={cn(
+          "border-border/80 border-t pt-1.5",
+          typography.gridSubtitle,
+        )}
+      >
         <EntityLabel
           imageUrl={prod?.imageUrl}
           title={prod?.title}

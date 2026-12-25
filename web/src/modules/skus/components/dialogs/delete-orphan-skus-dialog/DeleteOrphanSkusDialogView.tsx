@@ -51,13 +51,14 @@ export function DeleteOrphanSkusDialogView({
               <Checkbox
                 id="delete-orphans-apply-filters"
                 checked={applyPageFilters}
-                onCheckedChange={(v) =>
-                  onApplyPageFiltersChange(v === true)
-                }
+                onCheckedChange={(v) => onApplyPageFiltersChange(v === true)}
                 disabled={isDeleting}
               />
               <div className="grid gap-1">
-                <Label htmlFor="delete-orphans-apply-filters" className="font-medium">
+                <Label
+                  htmlFor="delete-orphans-apply-filters"
+                  className="font-medium"
+                >
                   Застосувати поточні фільтри сторінки
                 </Label>
                 <ul className="text-muted-foreground list-inside list-disc text-sm">

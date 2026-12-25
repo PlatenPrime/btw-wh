@@ -14,4 +14,3 @@ export const createBlock = async ({
 
   return res.data;
 };
-

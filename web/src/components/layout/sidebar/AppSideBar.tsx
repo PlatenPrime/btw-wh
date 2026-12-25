@@ -52,29 +52,23 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = useLocation().pathname;
   const { user, logout, isLoading, hasAnyRole } = useAuth();
   const navigate = useNavigate();
-  const {
-    isMobile,
-    setOpenMobile,
-    scheduleMobileDrawerCloseShield,
-  } = useSidebar();
+  const { isMobile, setOpenMobile, scheduleMobileDrawerCloseShield } =
+    useSidebar();
 
   const visibleNavMain = React.useMemo(
     () =>
       appSidebarData.navMain
         .map((group) => ({
           group,
-          visibleItems: filterVisibleSidebarNavItems(
-            group.items,
-            hasAnyRole,
-          ),
+          visibleItems: filterVisibleSidebarNavItems(group.items, hasAnyRole),
         }))
         .filter((entry) => entry.visibleItems.length > 0),
     [hasAnyRole],
   );
 
-  const [openByGroup, setOpenByGroup] = React.useState<
-    Record<string, boolean>
-  >({});
+  const [openByGroup, setOpenByGroup] = React.useState<Record<string, boolean>>(
+    {},
+  );
 
   React.useLayoutEffect(() => {
     if (!isMobile) return;
@@ -112,7 +106,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar {...props}>
-      <SidebarHeader className="relative flex min-w-0 flex-row items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-3 py-3">
+      <SidebarHeader className="border-sidebar-border bg-sidebar relative flex min-w-0 flex-row items-center justify-between gap-3 border-b px-3 py-3">
         <Link
           to="/"
           onClick={() =>
@@ -153,7 +147,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               {index > 0 ? (
                 <SidebarSeparator className="my-1 shrink-0" />
               ) : null}
-              <SidebarGroup className="py-0.5 px-2">
+              <SidebarGroup className="px-2 py-0.5">
                 <Collapsible
                   open={isOpen}
                   onOpenChange={(next) =>
@@ -164,8 +158,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   <SidebarGroupLabel asChild>
                     <CollapsibleTrigger
                       className={cn(
-                        "w-full min-w-0 max-w-full shrink cursor-pointer",
-                        "text-sidebar-foreground !text-base font-semibold leading-snug tracking-tight",
+                        "w-full max-w-full min-w-0 shrink cursor-pointer",
+                        "text-sidebar-foreground !text-base leading-snug font-semibold tracking-tight",
                         "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                         "data-[state=open]:bg-sidebar-accent/40 data-[state=open]:text-sidebar-accent-foreground",
                       )}
@@ -198,7 +192,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                                     scheduleMobileDrawerCloseShield,
                                   )
                                 }
-                                className="flex min-w-0 w-full items-center gap-2 text-left"
+                                className="flex w-full min-w-0 items-center gap-2 text-left"
                               >
                                 {getIcon(navItem.iconName)}
                                 <span className="min-w-0 flex-1 truncate">

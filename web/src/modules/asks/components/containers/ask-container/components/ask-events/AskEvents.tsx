@@ -36,7 +36,7 @@ export function AskEvents({
           )}
         </div>
 
-        <footer className="border-t border-border pt-2">
+        <footer className="border-border border-t pt-2">
           <AskEventsPullInfo totalQuant={totalQuant} totalBoxes={totalBoxes} />
         </footer>
       </CardContent>

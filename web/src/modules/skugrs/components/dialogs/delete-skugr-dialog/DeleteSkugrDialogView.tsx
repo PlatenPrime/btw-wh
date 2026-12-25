@@ -27,8 +27,9 @@ export function DeleteSkugrDialogView({
       </DialogHeader>
       <div className="grid gap-4">
         <p className={typography.pageDescription}>
-          Ви впевнені, що хочете видалити групу <strong>{skugr.title}</strong>? Цю
-          дію неможливо скасувати. Документи товарів (SKU) у базі не видаляються.
+          Ви впевнені, що хочете видалити групу <strong>{skugr.title}</strong>?
+          Цю дію неможливо скасувати. Документи товарів (SKU) у базі не
+          видаляються.
         </p>
         <DialogActions
           onCancel={onCancel}

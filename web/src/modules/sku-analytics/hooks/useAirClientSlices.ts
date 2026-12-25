@@ -35,7 +35,8 @@ function mapPutError(error: AxiosError<PutErrorBody>): AirClientRowState {
     return {
       status: "error",
       code: "UNPARSABLE_HTML",
-      message: "HTML без валідних stock/price (WAF/інша верстка). Спробуйте пізніше.",
+      message:
+        "HTML без валідних stock/price (WAF/інша верстка). Спробуйте пізніше.",
     };
   }
   if (status === 404) {
@@ -85,9 +86,12 @@ export function useAirClientSlices() {
   );
   const sliceDate = pendingQuery.data?.data.date;
 
-  const setRowStatus = useCallback((skuId: string, state: AirClientRowState) => {
-    setRowStates((curr) => ({ ...curr, [skuId]: state }));
-  }, []);
+  const setRowStatus = useCallback(
+    (skuId: string, state: AirClientRowState) => {
+      setRowStates((curr) => ({ ...curr, [skuId]: state }));
+    },
+    [],
+  );
 
   const checkExtension = useCallback(async () => {
     setExtensionAvailable(null);

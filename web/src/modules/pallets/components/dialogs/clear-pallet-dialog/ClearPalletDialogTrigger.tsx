@@ -8,8 +8,5 @@ interface ClearPalletDialogTriggerProps {
 export function ClearPalletDialogTrigger({
   trigger,
 }: ClearPalletDialogTriggerProps) {
-  return (
-    <DialogTrigger asChild>{trigger || <ClearTrigger />}</DialogTrigger>
-  );
+  return <DialogTrigger asChild>{trigger || <ClearTrigger />}</DialogTrigger>;
 }
-

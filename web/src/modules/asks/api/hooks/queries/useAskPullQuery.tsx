@@ -7,7 +7,10 @@ export interface UseAskPullQueryParams {
   enabled?: boolean;
 }
 
-export function useAskPullQuery({ askId, enabled = true }: UseAskPullQueryParams) {
+export function useAskPullQuery({
+  askId,
+  enabled = true,
+}: UseAskPullQueryParams) {
   return useQuery<GetAskPullByIdResponse>({
     queryKey: ["asks", askId, "pull"],
     queryFn: () => getAskPull(askId),
@@ -15,4 +18,3 @@ export function useAskPullQuery({ askId, enabled = true }: UseAskPullQueryParams
     staleTime: 0, // Всегда актуальные данные
   });
 }
-

@@ -20,11 +20,13 @@ export function ArtSalesChartContainer({
   const [showSales, setShowSales] = useState(true);
   const [showRevenue, setShowRevenue] = useState(true);
 
-  const { data, isLoading, isFetching, error, refetch } = useArtSalesChartQuery({
-    artikul,
-    dateFrom,
-    dateTo,
-  });
+  const { data, isLoading, isFetching, error, refetch } = useArtSalesChartQuery(
+    {
+      artikul,
+      dateFrom,
+      dateTo,
+    },
+  );
 
   if (!artikul) {
     return (

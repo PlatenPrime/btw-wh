@@ -44,9 +44,7 @@ export function CreateAskForm({
 
   // Поиск артикула при вводе 9 символов или если артикул предзаполнен
   const shouldSearchArt = artikul.length === 9;
-  const artQuery = useOneArtQuery(
-    shouldSearchArt ? artikul : undefined,
-  );
+  const artQuery = useOneArtQuery(shouldSearchArt ? artikul : undefined);
   const artData = artQuery.data;
   const isArtLoading = artQuery.isPending;
 

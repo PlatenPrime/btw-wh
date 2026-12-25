@@ -26,7 +26,7 @@ export const SkladPosesList = memo(function SkladPosesList({
     return (
       <DetailPanelCard className="grid gap-3 p-4 sm:p-5">
         <h3 className={typography.sectionTitle}>{title}</h3>
-        <p className={cn(typography.body, "text-center text-muted-foreground")}>
+        <p className={cn(typography.body, "text-muted-foreground text-center")}>
           На складі {title} немає позицій з цим артикулом
         </p>
       </DetailPanelCard>
@@ -39,11 +39,21 @@ export const SkladPosesList = memo(function SkladPosesList({
     <DetailPanelCard className="grid gap-3 p-4 sm:p-5">
       <div className="grid grid-cols-3 items-center gap-2">
         <h3 className={typography.sectionTitle}>{title}</h3>
-        <div className={cn("flex items-center justify-center gap-1", typography.value)}>
+        <div
+          className={cn(
+            "flex items-center justify-center gap-1",
+            typography.value,
+          )}
+        >
           <Package className={iconSize.inline} />
           <span>{skladData.boxes || 0}</span>
         </div>
-        <div className={cn("flex items-center justify-end gap-1", typography.value)}>
+        <div
+          className={cn(
+            "flex items-center justify-end gap-1",
+            typography.value,
+          )}
+        >
           <Circle className={iconSize.inline} />
           <span>{skladData.quant || 0}</span>
         </div>

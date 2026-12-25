@@ -11,4 +11,3 @@ export const createSegmentDefaultValues: CreateSegmentFormValues = {
   order: 1,
   zones: [],
 };
-

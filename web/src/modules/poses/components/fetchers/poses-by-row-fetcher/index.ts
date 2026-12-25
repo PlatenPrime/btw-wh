@@ -1,2 +1,1 @@
 export { PosesByRowFetcher } from "./PosesByRowFetcher";
-

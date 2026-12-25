@@ -1,2 +1,1 @@
 export { VariantDetailHeaderActions } from "./VariantDetailHeaderActions";
-

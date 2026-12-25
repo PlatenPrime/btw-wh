@@ -17,13 +17,7 @@ export function useDiscoverStockBandQuery({
   const canRun = Boolean(bandId && dateFrom && dateTo);
 
   return useQuery({
-    queryKey: [
-      "sku-slices",
-      "stock-band-discover",
-      bandId,
-      dateFrom,
-      dateTo,
-    ],
+    queryKey: ["sku-slices", "stock-band-discover", bandId, dateFrom, dateTo],
     queryFn: ({ signal }) =>
       discoverStockBand({
         bandId,

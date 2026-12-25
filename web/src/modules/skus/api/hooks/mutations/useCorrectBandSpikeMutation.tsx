@@ -91,9 +91,7 @@ export function useCorrectBandSpikeMutation() {
       }
 
       if (status === 404) {
-        toast.error(
-          errorData?.message || "Немає SKU / konkName / productId",
-        );
+        toast.error(errorData?.message || "Немає SKU / konkName / productId");
         return;
       }
 

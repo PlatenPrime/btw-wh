@@ -1,25 +1,25 @@
 interface UseRenameBlockDialogProps {
-    onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean) => void;
 }
 
 interface UseRenameBlockDialogReturn {
-    handleSuccess: () => void;
-    handleCancel: () => void;
+  handleSuccess: () => void;
+  handleCancel: () => void;
 }
 
 export function useRenameBlockDialog({
-    onOpenChange,
+  onOpenChange,
 }: UseRenameBlockDialogProps): UseRenameBlockDialogReturn {
-    const handleSuccess = () => {
-        onOpenChange?.(false);
-    };
+  const handleSuccess = () => {
+    onOpenChange?.(false);
+  };
 
-    const handleCancel = () => {
-        onOpenChange?.(false);
-    };
+  const handleCancel = () => {
+    onOpenChange?.(false);
+  };
 
-    return {
-        handleSuccess,
-        handleCancel,
-    };
+  return {
+    handleSuccess,
+    handleCancel,
+  };
 }

@@ -51,7 +51,8 @@ function toTracked(
     kind: job.kind,
     title: opts?.title ?? getExcelJobKindLabel(job.kind),
     params: opts?.params ?? {},
-    pollIntervalMs: opts?.pollIntervalMs ?? job.pollIntervalMs ?? DEFAULT_POLL_MS,
+    pollIntervalMs:
+      opts?.pollIntervalMs ?? job.pollIntervalMs ?? DEFAULT_POLL_MS,
     downloaded: opts?.downloaded ?? false,
     readyAt: job.status === "ready" ? Date.now() : null,
   };
@@ -127,7 +128,9 @@ export function ExcelJobsProvider({ children }: ExcelJobsProviderProps) {
 
   const upsertJob = useCallback((tracked: TrackedExcelJob) => {
     setJobs((prev) => {
-      const index = prev.findIndex((item) => item.job.jobId === tracked.job.jobId);
+      const index = prev.findIndex(
+        (item) => item.job.jobId === tracked.job.jobId,
+      );
       if (index === -1) return [tracked, ...prev];
       const next = [...prev];
       next[index] = tracked;
@@ -145,7 +148,10 @@ export function ExcelJobsProvider({ children }: ExcelJobsProviderProps) {
 
   const triggerDownload = useCallback(
     async (tracked: TrackedExcelJob, forceRefreshToken: boolean) => {
-      if (downloadedIdsRef.current.has(tracked.job.jobId) && !forceRefreshToken) {
+      if (
+        downloadedIdsRef.current.has(tracked.job.jobId) &&
+        !forceRefreshToken
+      ) {
         return;
       }
 
@@ -208,7 +214,9 @@ export function ExcelJobsProvider({ children }: ExcelJobsProviderProps) {
       clearPoll(jobId);
 
       const tick = async () => {
-        const current = jobsRef.current.find((item) => item.job.jobId === jobId);
+        const current = jobsRef.current.find(
+          (item) => item.job.jobId === jobId,
+        );
         if (!current) return;
 
         try {
@@ -447,15 +455,7 @@ export function ExcelJobsProvider({ children }: ExcelJobsProviderProps) {
       dismissJob,
       downloadJob,
     }),
-    [
-      jobs,
-      isStarting,
-      startJob,
-      cancelJob,
-      retryJob,
-      dismissJob,
-      downloadJob,
-    ],
+    [jobs, isStarting, startJob, cancelJob, retryJob, dismissJob, downloadJob],
   );
 
   return (

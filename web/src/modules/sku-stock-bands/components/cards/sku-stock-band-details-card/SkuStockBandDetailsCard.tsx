@@ -5,6 +5,8 @@ interface SkuStockBandDetailsCardProps {
   band: SkuStockBandDto;
 }
 
-export function SkuStockBandDetailsCard({ band }: SkuStockBandDetailsCardProps) {
+export function SkuStockBandDetailsCard({
+  band,
+}: SkuStockBandDetailsCardProps) {
   return <SkuStockBandDetailsCardView band={band} />;
 }

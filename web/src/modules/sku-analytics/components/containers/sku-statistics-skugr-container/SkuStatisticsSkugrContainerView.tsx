@@ -39,8 +39,8 @@ export function SkuStatisticsSkugrContainerView({
         <h2
           className={
             hasTitle
-              ? "text-lg font-semibold text-foreground"
-              : "text-lg font-semibold text-muted-foreground"
+              ? "text-foreground text-lg font-semibold"
+              : "text-muted-foreground text-lg font-semibold"
           }
         >
           {skugrTitle || "Товарна група"}

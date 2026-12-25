@@ -12,4 +12,3 @@ export function UpdatePosDialogTrigger({
   }
   return <DialogTrigger asChild>{trigger}</DialogTrigger>;
 }
-

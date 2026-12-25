@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function DefCardSkeleton() {
   return (
-    <ListRowCard className="h-full grid gap-2 p-2 text-sm">
+    <ListRowCard className="grid h-full gap-2 p-2 text-sm">
       <div className="flex items-center justify-between gap-2 text-sm">
         <div className="flex min-h-0 flex-1 items-start gap-3">
           <Skeleton className="size-10 rounded-md" />

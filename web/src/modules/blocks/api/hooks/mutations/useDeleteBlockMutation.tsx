@@ -28,9 +28,10 @@ export function useDeleteBlockMutation() {
       } else if (status === 404) {
         toast.error(errorData?.message || "Блок не знайдено");
       } else {
-        toast.error(errorData?.message || error.message || "Помилка видалення блоку");
+        toast.error(
+          errorData?.message || error.message || "Помилка видалення блоку",
+        );
       }
     },
   });
 }
-

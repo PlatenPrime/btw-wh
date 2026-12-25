@@ -8,7 +8,12 @@ import { IconWell } from "@/components/shared/elements";
 import { Button } from "@/components/ui/button";
 import { ListRowCard } from "@/components/shared/cards";
 import type { KaskDto } from "@/modules/kasks/api/types/dto";
-import { CircleIcon, MapPin, MessageSquareMore, MoreHorizontal } from "lucide-react";
+import {
+  CircleIcon,
+  MapPin,
+  MessageSquareMore,
+  MoreHorizontal,
+} from "lucide-react";
 
 interface KasksListCardViewProps {
   kask: KaskDto;
@@ -25,9 +30,7 @@ export function KasksListCardView({
 
   return (
     <ListRowCard
-      className={cn(
-        "group relative grid gap-3 overflow-hidden border-l-4",
-      )}
+      className={cn("group relative grid gap-3 overflow-hidden border-l-4")}
       style={{
         borderLeftColor:
           "color-mix(in oklch, var(--chart-6) 55%, var(--primary))",

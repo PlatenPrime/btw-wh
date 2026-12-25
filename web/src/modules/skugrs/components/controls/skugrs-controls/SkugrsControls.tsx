@@ -113,7 +113,10 @@ export function SkugrsControls() {
               limit={limit}
               setLimit={setLimit}
             />
-            <Select value={slicedFilterValue} onValueChange={handleSlicedFilterChange}>
+            <Select
+              value={slicedFilterValue}
+              onValueChange={handleSlicedFilterChange}
+            >
               <SelectTrigger aria-label="Фільтр по срезах">
                 <SelectValue placeholder="Срези" />
               </SelectTrigger>

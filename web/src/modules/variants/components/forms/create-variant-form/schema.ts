@@ -23,4 +23,3 @@ export const createVariantFormDefaultValues: CreateVariantFormData = {
   url: "",
   imageUrl: "",
 };
-

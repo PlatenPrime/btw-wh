@@ -10,4 +10,3 @@ export const createVariant = async (
   const res = await apiClient.post<VariantResponseDto>("/variants", data);
   return res.data;
 };
-

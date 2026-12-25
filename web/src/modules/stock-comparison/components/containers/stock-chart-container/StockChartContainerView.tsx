@@ -23,7 +23,7 @@ export function StockChartContainerView({
   return (
     <div className="grid gap-4">
       {!hasAny ? (
-        <div className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
+        <div className="text-muted-foreground rounded-md border border-dashed p-4 text-center text-sm">
           Увімкніть хоча б одну серію для відображення графіка.
         </div>
       ) : (
@@ -61,7 +61,7 @@ export function StockChartToolbar({
         />
         <Label
           htmlFor="stock-show-competitor"
-          className="cursor-pointer text-sm text-muted-foreground"
+          className="text-muted-foreground cursor-pointer text-sm"
         >
           Конкурент
         </Label>
@@ -75,7 +75,7 @@ export function StockChartToolbar({
         />
         <Label
           htmlFor="stock-show-btrade"
-          className="cursor-pointer text-sm text-muted-foreground"
+          className="text-muted-foreground cursor-pointer text-sm"
         >
           Btrade
         </Label>

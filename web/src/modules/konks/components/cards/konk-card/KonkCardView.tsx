@@ -19,7 +19,12 @@ export function KonkCardView({ konk, actions }: KonkCardViewProps) {
   return (
     <ListRowCard>
       <CardContent className="flex items-center gap-2 p-0">
-        <div className={cn("overflow-hidden rounded-lg border border-border/60 bg-muted ring-1 ring-border/40", iconSize.avatarList)}>
+        <div
+          className={cn(
+            "border-border/60 bg-muted ring-border/40 overflow-hidden rounded-lg border ring-1",
+            iconSize.avatarList,
+          )}
+        >
           <Image
             src={konk.imageUrl}
             alt={konk.title}
@@ -31,7 +36,10 @@ export function KonkCardView({ konk, actions }: KonkCardViewProps) {
           <CardTitle size="sm" className="p-0">
             <Link
               to={`/sku/konks/${konk._id}`}
-              className={cn("block hover:underline", typography.listTitleCompact)}
+              className={cn(
+                "block hover:underline",
+                typography.listTitleCompact,
+              )}
             >
               {konk.title}
             </Link>

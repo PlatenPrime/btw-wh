@@ -28,8 +28,7 @@ export function ProdContainer({ prod }: ProdContainerProps) {
     setLimit,
     setSearch,
     setKonkName,
-  } =
-    useCompetitorSkusParams();
+  } = useCompetitorSkusParams();
 
   const konksQuery = useKonksQuery({ enabled: canViewCompetitorSkus });
   const prodsQuery = useProdsQuery({ enabled: canViewCompetitorSkus });

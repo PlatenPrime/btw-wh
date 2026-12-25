@@ -2,7 +2,10 @@ import { ListRowCard } from "@/components/shared/cards";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import type { ApiTaskDto } from "@/modules/apitasks/api/types";
-import { getApiTaskKindLabel, getApiTaskStatusLabel } from "@/modules/apitasks/utils/labels";
+import {
+  getApiTaskKindLabel,
+  getApiTaskStatusLabel,
+} from "@/modules/apitasks/utils/labels";
 import { typography } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/utils/formatDate";
@@ -43,7 +46,7 @@ export function ApiTaskCardView({
         isCompleted && "border-success/40",
       )}
     >
-      <div className="min-w-0 flex flex-1 flex-col gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex min-w-0 flex-col gap-0.5">
           <Link
             to={`/api-tasks/${task.taskId}`}

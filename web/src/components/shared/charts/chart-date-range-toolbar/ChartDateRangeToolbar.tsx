@@ -121,7 +121,7 @@ export function ChartDateRangeToolbar({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl border border-border/60 bg-surface-1/90 p-2 shadow-elevation-1">
+    <div className="border-border/60 bg-surface-1/90 shadow-elevation-1 flex flex-wrap items-center justify-center gap-3 rounded-xl border p-2">
       {triggerButton}
       {dateDialog}
     </div>

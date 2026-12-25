@@ -9,9 +9,9 @@ export const getSkuStock = async (
   id: string,
   signal?: AbortSignal,
 ): Promise<SkuStockResponseDto> => {
-  const res = await apiClient.get<SkuStockResponseDto>(
-    `skus/id/${id}/stock`,
-    { signal, timeout: SKU_STOCK_TIMEOUT_MS },
-  );
+  const res = await apiClient.get<SkuStockResponseDto>(`skus/id/${id}/stock`, {
+    signal,
+    timeout: SKU_STOCK_TIMEOUT_MS,
+  });
   return res.data;
 };

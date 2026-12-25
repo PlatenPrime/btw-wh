@@ -7,4 +7,4 @@ export const getPosesByRowId = async (
 ): Promise<IPos[]> => {
   const res = await apiClient.get<IPos[]>(`/poses/by-row/${rowId}`, { signal });
   return res.data;
-}; 
+};

@@ -28,4 +28,3 @@ export const getVariants = async ({
 
   return res.data;
 };
-

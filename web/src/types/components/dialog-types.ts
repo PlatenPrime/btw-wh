@@ -32,8 +32,7 @@ export interface DialogWithSuccessProps extends BaseDialogProps {
  * Полный интерфейс для диалогов с триггером и успехом
  */
 export interface DialogWithTriggerAndSuccessProps
-  extends DialogWithTriggerProps,
-    DialogWithSuccessProps {}
+  extends DialogWithTriggerProps, DialogWithSuccessProps {}
 
 /**
  * Базовый интерфейс для хуков диалогов
@@ -60,4 +59,3 @@ export interface UseDialogReturn {
   /** Обработчик отмены */
   handleCancel: () => void;
 }
-

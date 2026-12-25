@@ -1,7 +1,10 @@
 import { SidebarInsetLayout } from "@/components/layout/sidebar-inset-layout/SidebarInsetLayout";
 import { VariantFetcher } from "@/modules/variants/components/fetchers/variant-fetcher/VariantFetcher";
 import type { VariantDto } from "@/modules/variants/api/types";
-import { VariantContainer, VariantContainerSkeleton } from "@/modules/variants/components/containers/variant-container";
+import {
+  VariantContainer,
+  VariantContainerSkeleton,
+} from "@/modules/variants/components/containers/variant-container";
 import { useKonksQuery } from "@/modules/konks/api/hooks/queries/useKonksQuery";
 import { useProdsQuery } from "@/modules/prods/api/hooks/queries/useProdsQuery";
 import { useParams } from "react-router";
@@ -40,4 +43,3 @@ export function Variant() {
     </SidebarInsetLayout>
   );
 }
-

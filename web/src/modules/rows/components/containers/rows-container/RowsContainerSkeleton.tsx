@@ -4,7 +4,6 @@ import { RowsGridSkeleton } from "@/modules/rows/components/lists/rows-grid/Rows
 export function RowsContainerSkeleton() {
   return (
     <div className="grid gap-2">
-
       <SurfaceSection>
         <RowsGridSkeleton />
       </SurfaceSection>

@@ -1,6 +1,6 @@
 import { ContentReveal } from "@/components/shared/motion";
-import { ErrorDisplay } from '@/components/shared/errors';
-import { LoadingNoData } from '@/components/shared/feedback/loading-states';
+import { ErrorDisplay } from "@/components/shared/errors";
+import { LoadingNoData } from "@/components/shared/feedback/loading-states";
 import { useArtsQuery } from "@/modules/arts/api/hooks/queries/useArtsQuery";
 import type { ArtDto, ArtsDto } from "@/modules/arts/api/types/dto";
 import type { ComponentType } from "react";

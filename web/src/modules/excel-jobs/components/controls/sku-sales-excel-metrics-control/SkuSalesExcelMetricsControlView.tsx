@@ -1,8 +1,6 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import {
-  SKU_SALES_EXCEL_METRIC_LABELS,
-} from "@/modules/excel-jobs/constants/sku-sales-excel-metrics";
+import { SKU_SALES_EXCEL_METRIC_LABELS } from "@/modules/excel-jobs/constants/sku-sales-excel-metrics";
 import {
   SKU_SALES_EXCEL_METRICS,
   type SkuSalesExcelMetric,

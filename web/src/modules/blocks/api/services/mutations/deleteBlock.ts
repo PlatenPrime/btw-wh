@@ -14,4 +14,3 @@ export const deleteBlock = async ({
 
   return res.data;
 };
-

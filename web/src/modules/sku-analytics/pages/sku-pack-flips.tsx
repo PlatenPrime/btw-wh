@@ -6,15 +6,8 @@ import { useSkuPackFlipsParams } from "@/modules/sku-analytics/hooks/useSkuPackF
 import { useCallback } from "react";
 
 export function SkuPackFlips() {
-  const {
-    konk,
-    dateFrom,
-    dateTo,
-    hasRun,
-    setKonk,
-    setDateRange,
-    markRun,
-  } = useSkuPackFlipsParams();
+  const { konk, dateFrom, dateTo, hasRun, setKonk, setDateRange, markRun } =
+    useSkuPackFlipsParams();
 
   const isFiltersReady = Boolean(konk && dateFrom && dateTo);
   const canFetch = hasRun && isFiltersReady;

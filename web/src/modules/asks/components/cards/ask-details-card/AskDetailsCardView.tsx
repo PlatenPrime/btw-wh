@@ -17,7 +17,7 @@ function AskDetailSectionLabel({ children }: { children: string }) {
 export function AskDetailsCardView({ askData }: AskDetailsCardViewProps) {
   return (
     <DetailPanelCard className="gap-0 overflow-hidden p-0">
-      <section className="grid min-w-0 gap-3 border-b border-border p-4 sm:p-5">
+      <section className="border-border grid min-w-0 gap-3 border-b p-4 sm:p-5">
         <AskDetailsProductHeader
           artikul={askData.artikul}
           nameukr={askData.nameukr}
@@ -31,7 +31,7 @@ export function AskDetailsCardView({ askData }: AskDetailsCardViewProps) {
       </section>
 
       <div className="grid sm:grid-cols-2 sm:items-stretch">
-        <section className="grid min-w-0 gap-3 self-start border-border p-4 sm:border-r sm:p-5">
+        <section className="border-border grid min-w-0 gap-3 self-start p-4 sm:border-r sm:p-5">
           <AskDetailsMetaPanel
             sklad={askData.sklad}
             zone={askData.zone}
@@ -40,7 +40,7 @@ export function AskDetailsCardView({ askData }: AskDetailsCardViewProps) {
           />
         </section>
 
-        <section className="grid min-w-0 gap-3 self-start border-t border-border p-4 sm:border-t-0 sm:p-5">
+        <section className="border-border grid min-w-0 gap-3 self-start border-t p-4 sm:border-t-0 sm:p-5">
           <AskDetailSectionLabel>Sharik.ua</AskDetailSectionLabel>
           <BtradeArtDataPanel artikul={askData.artikul} variant="embedded" />
         </section>

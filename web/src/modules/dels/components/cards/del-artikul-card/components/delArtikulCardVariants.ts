@@ -11,8 +11,7 @@ export interface DelArtikulCardViewChainStep {
   error?: string;
 }
 
-const cardBaseClasses =
-  "flex flex-col gap-2 p-2 sm:flex-row sm:items-center";
+const cardBaseClasses = "flex flex-col gap-2 p-2 sm:flex-row sm:items-center";
 
 const variantClasses: Record<DelArtikulCardVariant, string> = {
   normal: "",

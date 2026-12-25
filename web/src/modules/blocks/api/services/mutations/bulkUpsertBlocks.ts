@@ -6,15 +6,13 @@ import type {
 
 export const bulkUpsertBlocks = async (
   payload: BulkUpsertBlockPayload[],
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<BulkBlocksUpsertResponse> => {
   const res = await apiClient.post<BulkBlocksUpsertResponse>(
     "/blocks/upsert",
     payload,
-    { signal }
+    { signal },
   );
 
   return res.data;
 };
-
-

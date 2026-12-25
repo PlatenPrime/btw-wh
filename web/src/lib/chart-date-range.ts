@@ -5,9 +5,7 @@ export type ChartDateRange = {
   dateTo: string;
 };
 
-export function getChartDateRangeForLastDays(
-  dayCount: number,
-): ChartDateRange {
+export function getChartDateRangeForLastDays(dayCount: number): ChartDateRange {
   const today = new Date();
   const from = subDays(today, dayCount - 1);
   return {

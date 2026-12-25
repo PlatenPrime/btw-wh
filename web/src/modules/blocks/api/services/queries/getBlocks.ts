@@ -12,4 +12,3 @@ export const getBlocks = async ({
 
   return res.data;
 };
-

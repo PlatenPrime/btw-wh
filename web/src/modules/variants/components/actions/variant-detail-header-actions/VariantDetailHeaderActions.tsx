@@ -12,7 +12,9 @@ interface VariantDetailHeaderActionsProps {
   variant: VariantDto;
 }
 
-export function VariantDetailHeaderActions({ variant }: VariantDetailHeaderActionsProps) {
+export function VariantDetailHeaderActions({
+  variant,
+}: VariantDetailHeaderActionsProps) {
   const navigate = useNavigate();
   const { hasRole } = useAuth();
 
@@ -75,4 +77,3 @@ export function VariantDetailHeaderActions({ variant }: VariantDetailHeaderActio
     />
   );
 }
-

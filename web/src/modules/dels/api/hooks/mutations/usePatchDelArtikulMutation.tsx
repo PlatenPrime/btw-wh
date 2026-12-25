@@ -6,7 +6,9 @@ export interface UsePatchDelArtikulMutationParams {
   delId: string;
 }
 
-export function usePatchDelArtikulMutation({ delId }: UsePatchDelArtikulMutationParams) {
+export function usePatchDelArtikulMutation({
+  delId,
+}: UsePatchDelArtikulMutationParams) {
   const queryClient = useQueryClient();
 
   return useMutation({

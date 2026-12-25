@@ -1,6 +1,6 @@
 import { ContentReveal } from "@/components/shared/motion";
-import { ErrorDisplay } from '@/components/shared/errors';
-import { LoadingNoData } from '@/components/shared/feedback/loading-states';
+import { ErrorDisplay } from "@/components/shared/errors";
+import { LoadingNoData } from "@/components/shared/feedback/loading-states";
 import { usePosesByRowQuery } from "@/modules/poses/api/hooks/queries/usePosesByRowQuery";
 import type { IPos } from "@/modules/poses/api/types";
 import type { ComponentType } from "react";

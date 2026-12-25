@@ -83,6 +83,68 @@ export function parsePromUaAddProductResponse(body, productId) {
   return { kind: "error" };
 }
 
+function readCarts(body) {
+  const data = unwrapData(body);
+  if (!data) return [];
+  const lists = [];
+  if (isRecord(data.cartList) && Array.isArray(data.cartList.carts)) {
+    lists.push(data.cartList.carts);
+  }
+  if (
+    isRecord(data.context) &&
+    isRecord(data.context.cartList) &&
+    Array.isArray(data.context.cartList.carts)
+  ) {
+    lists.push(data.context.cartList.carts);
+  }
+  return lists.flat().filter(isRecord);
+}
+
+export function hasPromUaCartListPayload(body) {
+  const data = unwrapData(body);
+  if (!data) return false;
+  if (isRecord(data.cartList) && Array.isArray(data.cartList.carts)) {
+    return true;
+  }
+  return Boolean(
+    isRecord(data.context) &&
+      isRecord(data.context.cartList) &&
+      Array.isArray(data.context.cartList.carts),
+  );
+}
+
+export function parsePromUaCartList(body) {
+  const carts = readCarts(body);
+  const items = [];
+  for (const cart of carts) {
+    const cartId = cart.id != null && String(cart.id).trim() !== "" ? String(cart.id).trim() : "";
+    const cartItems = Array.isArray(cart.items) ? cart.items.filter(isRecord) : [];
+    for (const item of cartItems) {
+      const productId =
+        item.productId != null && String(item.productId).trim() !== ""
+          ? String(item.productId).trim()
+          : "";
+      if (!productId) continue;
+      items.push({
+        cartId: cartId || null,
+        cartItemId:
+          item.id != null && String(item.id).trim() !== "" ? String(item.id).trim() : null,
+        productId,
+      });
+    }
+  }
+  return { carts, items };
+}
+
+export function isPromUaCartItemsLimitReached(body) {
+  const data = unwrapData(body);
+  return Boolean(
+    data &&
+      isRecord(data.cartAddProduct) &&
+      data.cartAddProduct.__typename === "CartItemsLimitReachedError",
+  );
+}
+
 export function parsePromUaChangeQuantityResponse(body, productId) {
   const data = unwrapData(body);
   if (!data || !isRecord(data.cartChangeProductQuantity)) {

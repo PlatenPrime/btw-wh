@@ -26,7 +26,12 @@ export function SkugrsContainerView({
         totalPages={data.pagination.totalPages}
         onPageChange={onPageChange}
       />
-      <SkugrsGrid skugrs={data.data} konks={konks} prods={prods} onEdit={onEdit} />
+      <SkugrsGrid
+        skugrs={data.data}
+        konks={konks}
+        prods={prods}
+        onEdit={onEdit}
+      />
     </div>
   );
 }

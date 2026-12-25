@@ -25,9 +25,7 @@ export function useEventsParams() {
 
   const dateParam = getParam(params, "date", "");
   const page = Number(getParam(params, "page", "1"));
-  const limit = Number(
-    getParam(params, "limit", String(EVENTS_DEFAULT_LIMIT)),
-  );
+  const limit = Number(getParam(params, "limit", String(EVENTS_DEFAULT_LIMIT)));
   const department = getParam(params, "department", "");
   const type = parseEventType(getParam(params, "type", ""));
 

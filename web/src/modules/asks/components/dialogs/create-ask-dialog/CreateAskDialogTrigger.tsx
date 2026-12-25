@@ -10,4 +10,3 @@ export function CreateAskDialogTrigger({
 }: CreateAskDialogTriggerProps) {
   return <DialogTrigger asChild>{trigger ?? <AskTrigger />}</DialogTrigger>;
 }
-

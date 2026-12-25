@@ -34,10 +34,7 @@ export function AddConstantEntryDialogView({
       <DialogHeader>
         <DialogTitle>Додати пару</DialogTitle>
       </DialogHeader>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="grid gap-4"
-      >
+      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
         <div className="grid gap-2">
           <Label htmlFor="add-entry-key">Ключ</Label>
           <Input
@@ -77,4 +74,3 @@ export function AddConstantEntryDialogView({
     </DialogContent>
   );
 }
-

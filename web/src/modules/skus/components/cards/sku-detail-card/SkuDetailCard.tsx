@@ -54,7 +54,7 @@ export function SkuDetailCard({ sku, konk, prod, skugrs }: SkuDetailCardProps) {
     );
   } else {
     skuImageContent = (
-      <div className="bg-muted size-16 shrink-0 overflow-hidden rounded-lg border border-border sm:size-20">
+      <div className="bg-muted border-border size-16 shrink-0 overflow-hidden rounded-lg border sm:size-20">
         <Image
           src={SKU_DETAIL_PLACEHOLDER}
           alt=""

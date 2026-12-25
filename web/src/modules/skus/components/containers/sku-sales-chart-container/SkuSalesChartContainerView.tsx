@@ -11,6 +11,8 @@ export interface SkuSalesChartContainerViewProps {
   isLoading: boolean;
 }
 
-export function SkuSalesChartContainerView(props: SkuSalesChartContainerViewProps) {
+export function SkuSalesChartContainerView(
+  props: SkuSalesChartContainerViewProps,
+) {
   return <SkuSalesChartView {...props} />;
 }

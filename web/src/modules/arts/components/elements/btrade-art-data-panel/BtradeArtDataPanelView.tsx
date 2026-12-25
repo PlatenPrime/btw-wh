@@ -4,7 +4,9 @@ interface BtradeArtDataPanelViewProps {
   children: ReactNode;
 }
 
-export function BtradeArtDataPanelView({ children }: BtradeArtDataPanelViewProps) {
+export function BtradeArtDataPanelView({
+  children,
+}: BtradeArtDataPanelViewProps) {
   return (
     <div className="bg-muted/30 grid gap-2.5 rounded-lg p-3">
       <span className="text-muted-foreground text-sm font-semibold tracking-wider uppercase">

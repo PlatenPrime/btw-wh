@@ -7,11 +7,12 @@ import type {
 /** GET /api/sku-slices/client/:konkName/pending — черга client-ingest зрізу. */
 export const getClientSlicePending = async (
   konkName: ClientIngestKonkName,
+  date?: string,
   signal?: AbortSignal,
 ): Promise<ClientSlicePendingResponseDto> => {
   const res = await apiClient.get<ClientSlicePendingResponseDto>(
     `sku-slices/client/${konkName}/pending`,
-    { signal },
+    { signal, params: date ? { date } : undefined },
   );
   return res.data;
 };

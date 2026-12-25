@@ -19,4 +19,3 @@ export function BlocksGrid({ blocks, onDelete }: BlocksGridProps) {
     </SurfaceSection>
   );
 }
-

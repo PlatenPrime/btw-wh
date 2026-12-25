@@ -25,9 +25,7 @@ export function CreatePalletDialogView({
     <DialogContent>
       <DialogHeader>
         <DialogTitle>Додати палету</DialogTitle>
-        <DialogDescription>
-          Введіть назву для нової палети
-        </DialogDescription>
+        <DialogDescription>Введіть назву для нової палети</DialogDescription>
       </DialogHeader>
       <CreatePalletFormView
         form={form}

@@ -10,7 +10,9 @@ interface ZoneDetailHeaderActionsProps {
   zone: ZoneDto;
 }
 
-export function ZoneDetailHeaderActions({ zone }: ZoneDetailHeaderActionsProps) {
+export function ZoneDetailHeaderActions({
+  zone,
+}: ZoneDetailHeaderActionsProps) {
   const navigate = useNavigate();
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -62,4 +64,3 @@ export function ZoneDetailHeaderActions({ zone }: ZoneDetailHeaderActionsProps) 
     />
   );
 }
-

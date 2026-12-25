@@ -19,7 +19,10 @@ export function useVariantsQuery({
   const debouncedSearch = useDebounce(search, 500);
 
   return useQuery({
-    queryKey: ["variants", { page, limit, konkName, prodName, search: debouncedSearch }],
+    queryKey: [
+      "variants",
+      { page, limit, konkName, prodName, search: debouncedSearch },
+    ],
     queryFn: ({ signal: querySignal }) =>
       getVariants({
         page,
@@ -34,4 +37,3 @@ export function useVariantsQuery({
     staleTime: 5 * 60 * 1000,
   });
 }
-

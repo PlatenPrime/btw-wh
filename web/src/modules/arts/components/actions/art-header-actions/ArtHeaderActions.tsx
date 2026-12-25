@@ -6,7 +6,13 @@ import { useUpdateBtradeStockMutation } from "@/modules/arts/api/hooks/mutations
 import { ArtHeaderActionsView } from "@/modules/arts/components/actions/art-header-actions/ArtHeaderActionsView";
 import { useAuth } from "@/modules/auth/api/hooks/useAuth";
 import { useRole } from "@/modules/auth/hooks/useRole";
-import { FileDown, MessageSquarePlus, RefreshCw, SquarePen, TrendingUp } from "lucide-react";
+import {
+  FileDown,
+  MessageSquarePlus,
+  RefreshCw,
+  SquarePen,
+  TrendingUp,
+} from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 
 interface ArtHeaderActionsProps {
@@ -62,7 +68,7 @@ export function ArtHeaderActions({ artData }: ArtHeaderActionsProps) {
         variant: "default",
         onClick: openUpdateArtDialog,
       });
-    };
+    }
 
     actions.push({
       id: "create-ask",
@@ -90,17 +96,15 @@ export function ArtHeaderActions({ artData }: ArtHeaderActionsProps) {
         variant: "default",
         onClick: openSalesExcelDialog,
       });
-      actions.push(   {
+      actions.push({
         id: "update-btrade-stock",
         label: "Оновити Btrade Stock",
         icon: RefreshCw,
         iconColor: "blue",
         variant: "default",
         onClick: handleUpdateBtradeStock,
-      },);
+      });
     }
-
-
 
     return actions;
   }, [

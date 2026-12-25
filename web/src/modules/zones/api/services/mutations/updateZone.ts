@@ -11,6 +11,3 @@ export const updateZone = async ({
   const res = await apiClient.put<ZoneResponse>(`/zones/${id}`, data);
   return res.data;
 };
-
-
-

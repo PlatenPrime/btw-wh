@@ -12,4 +12,3 @@ export const getSegments = async ({
 
   return res.data;
 };
-

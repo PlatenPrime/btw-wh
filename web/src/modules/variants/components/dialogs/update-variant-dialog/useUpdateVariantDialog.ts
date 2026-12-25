@@ -23,4 +23,3 @@ export function useUpdateVariantDialog({
     handleCancel,
   };
 }
-

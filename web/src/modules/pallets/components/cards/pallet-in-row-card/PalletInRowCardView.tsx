@@ -30,7 +30,7 @@ export function PalletInRowCardView({ pallet, rowId }: PalletInRowCardProps) {
           {pallet.isEmpty ? (
             <span
               className={cn(
-                "shrink-0 rounded-md border border-destructive/40 bg-destructive/10 px-1 font-semibold text-destructive",
+                "border-destructive/40 bg-destructive/10 text-destructive shrink-0 rounded-md border px-1 font-semibold",
                 typography.caption,
               )}
             >
@@ -44,12 +44,12 @@ export function PalletInRowCardView({ pallet, rowId }: PalletInRowCardProps) {
       </CardHeader>
 
       <CardContent className="grid gap-2 p-0">
-        <div className="flex items-center justify-start gap-2 border-border">
+        <div className="border-border flex items-center justify-start gap-2">
           <IconWell icon={LayoutGrid} tone="edit" size="sm" />
           <span className={typography.caption}>{pallet.sector ?? "Немає"}</span>
         </div>
 
-        <div className="flex items-center justify-start gap-2 border-border">
+        <div className="border-border flex items-center justify-start gap-2">
           <IconWell
             icon={Calculator}
             tone={pallet.isDef ? "warning" : "muted"}
@@ -61,7 +61,7 @@ export function PalletInRowCardView({ pallet, rowId }: PalletInRowCardProps) {
         </div>
 
         {pallet.palgrId && pallet.palgrTitle ? (
-          <div className="flex items-center justify-start gap-2 border-border">
+          <div className="border-border flex items-center justify-start gap-2">
             <IconWell icon={Layers} tone="primary" size="sm" />
             <Link
               to={`/wh/pallet-groups/${pallet.palgrId}`}

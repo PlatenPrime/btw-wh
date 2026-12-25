@@ -53,7 +53,7 @@ export function SkuBandSpikeTable({
             <TableHead>Товар</TableHead>
             <TableHead>Збільшення залишку</TableHead>
             {canCorrect ? (
-              <TableHead className="w-[1%] whitespace-nowrap text-center">
+              <TableHead className="w-[1%] text-center whitespace-nowrap">
                 Дія
               </TableHead>
             ) : null}

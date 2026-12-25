@@ -19,9 +19,7 @@ export function ArtsGridView({ arts }: ViewProps) {
   return (
     <ContentRevealStagger
       as="ul"
-      className={cn(
-        "grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
-      )}
+      className={cn("grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4")}
     >
       {arts &&
         arts.map((art) => (

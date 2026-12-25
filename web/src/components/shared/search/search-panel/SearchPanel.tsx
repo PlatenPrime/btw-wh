@@ -32,12 +32,12 @@ export function SearchPanel({
 
   return (
     <div className="relative flex w-full items-center gap-2">
-      <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" />
       <Input
         placeholder={placeholder}
         value={inputValue}
         onChange={handleChange}
-        className="w-full bg-card pl-10"
+        className="bg-card w-full pl-10"
       />
     </div>
   );

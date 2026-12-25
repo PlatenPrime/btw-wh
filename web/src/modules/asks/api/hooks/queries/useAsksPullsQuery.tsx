@@ -9,4 +9,3 @@ export function useAsksPullsQuery() {
     staleTime: 0, // Всегда актуальные данные
   });
 }
-

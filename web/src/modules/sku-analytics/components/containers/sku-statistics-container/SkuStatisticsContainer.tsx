@@ -24,7 +24,8 @@ function buildRows(
   }));
 
   const totalMetric = mapped.reduce(
-    (acc, item) => acc + (metric === "salesUah" ? item.salesUah : item.salesPcs),
+    (acc, item) =>
+      acc + (metric === "salesUah" ? item.salesUah : item.salesPcs),
     0,
   );
 
@@ -33,7 +34,8 @@ function buildRows(
       ...item,
       share:
         totalMetric > 0
-          ? ((metric === "salesUah" ? item.salesUah : item.salesPcs) / totalMetric) *
+          ? ((metric === "salesUah" ? item.salesUah : item.salesPcs) /
+              totalMetric) *
             100
           : 0,
     }))
@@ -51,10 +53,7 @@ export function SkuStatisticsContainer({
   dateTo,
 }: SkuStatisticsContainerProps) {
   const [metric, setMetric] = useState<SkuStatisticsMetric>("salesUah");
-  const rows = useMemo(
-    () => buildRows(data.data, metric),
-    [data.data, metric],
-  );
+  const rows = useMemo(() => buildRows(data.data, metric), [data.data, metric]);
 
   return (
     <SkuStatisticsContainerView

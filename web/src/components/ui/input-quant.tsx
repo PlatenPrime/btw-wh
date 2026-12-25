@@ -4,11 +4,10 @@ import { cn } from "@/lib/utils";
 import { forwardRef, useState } from "react";
 import type { ControllerRenderProps } from "react-hook-form";
 
-interface InputQuantProps
-  extends Omit<
-    React.InputHTMLAttributes<HTMLInputElement>,
-    "onChange" | "value"
-  > {
+interface InputQuantProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "onChange" | "value"
+> {
   label?: string;
   placeholder?: string;
   error?: string;

@@ -40,9 +40,26 @@ chrome.webRequest.onCompleted.addListener(
   },
 );
 
-/** @type {Map<string, { tabId: number|null, busy: boolean }>} */
+/**
+ * @type {Map<string, {
+ *   tabId: number|null,
+ *   cartTabId: number|null,
+ *   busy: boolean,
+ *   prefetchUrl: string|null,
+ *   prefetchPromise: Promise<number>|null,
+ * }>}
+ */
 const konkTabs = new Map(
-  KONKS.map((konk) => [konk, { tabId: null, busy: false }]),
+  KONKS.map((konk) => [
+    konk,
+    {
+      tabId: null,
+      cartTabId: null,
+      busy: false,
+      prefetchUrl: null,
+      prefetchPromise: null,
+    },
+  ]),
 );
 
 function delay(ms) {
@@ -53,9 +70,42 @@ function isKonkName(value) {
   return KONKS.includes(value);
 }
 
+function isPromKonk(konk) {
+  return konk === "balun" || konk === "dojdevik";
+}
+
+function settleDelayForKonk(konk) {
+  return isPromKonk(konk) ? 0 : SETTLE_DELAY_MS;
+}
+
 function urlMatchesKonk(url, konk) {
   const origin = KONK_ORIGINS[konk];
   return typeof url === "string" && origin && url.startsWith(origin);
+}
+
+function sameOrigin(left, right) {
+  try {
+    return new URL(left).origin === new URL(right).origin;
+  } catch {
+    return false;
+  }
+}
+
+function normalizeTabUrl(url) {
+  try {
+    const parsed = new URL(url);
+    parsed.hash = "";
+    const path = parsed.pathname.replace(/\/$/, "") || "/";
+    return `${parsed.origin}${path}${parsed.search}`;
+  } catch {
+    return String(url || "");
+  }
+}
+
+function canReuseCaptchaTab(currentUrl, requestedUrl) {
+  if (!sameOrigin(currentUrl, requestedUrl)) return false;
+  if (/\/_ips\//i.test(currentUrl)) return true;
+  return normalizeTabUrl(currentUrl) === normalizeTabUrl(requestedUrl);
 }
 
 function waitTabComplete(tabId) {
@@ -90,26 +140,41 @@ function waitTabComplete(tabId) {
   });
 }
 
-async function openOrNavigate(tabId, url) {
+async function openOrNavigate(tabId, url, reuseTab = false, settleMs = SETTLE_DELAY_MS) {
+  const settle = async (id) => {
+    if (settleMs > 0) {
+      await delay(settleMs);
+    }
+    return id;
+  };
+
   if (tabId == null) {
     const tab = await chrome.tabs.create({ url, active: false });
     await waitTabComplete(tab.id);
-    await delay(SETTLE_DELAY_MS);
-    return tab.id;
+    return settle(tab.id);
   }
   try {
     await chrome.tabs.get(tabId);
   } catch {
     const tab = await chrome.tabs.create({ url, active: false });
     await waitTabComplete(tab.id);
-    await delay(SETTLE_DELAY_MS);
-    return tab.id;
+    return settle(tab.id);
   }
+
+  const tab = await chrome.tabs.get(tabId);
+  const currentUrl = String(tab.url || "");
+  const alreadyOnTarget = normalizeTabUrl(currentUrl) === normalizeTabUrl(url);
+  if (alreadyOnTarget || (reuseTab && canReuseCaptchaTab(currentUrl, url))) {
+    if (tab.status !== "complete") {
+      await waitTabComplete(tabId);
+    }
+    return settle(tabId);
+  }
+
   const done = waitTabComplete(tabId);
   await chrome.tabs.update(tabId, { url });
   await done;
-  await delay(SETTLE_DELAY_MS);
-  return tabId;
+  return settle(tabId);
 }
 
 function tabLooksRateLimited(tabId, payload) {
@@ -117,6 +182,28 @@ function tabLooksRateLimited(tabId, payload) {
     return true;
   }
   return isHttpRateLimited(mainFrameStatusByTab.get(tabId));
+}
+
+function tabLooksCaptcha(payload) {
+  return Boolean(payload && payload.captchaRequired);
+}
+
+async function focusKonkTab(tabId) {
+  if (tabId == null) return;
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    await chrome.tabs.update(tabId, { active: true });
+    if (tab.windowId != null) {
+      await chrome.windows.update(tab.windowId, { focused: true });
+    }
+  } catch {
+    /* tab closed */
+  }
+}
+
+async function captchaResult(tabId) {
+  await focusKonkTab(tabId);
+  return { ok: true, captchaRequired: true };
 }
 
 function isMissingReceiverError(message) {
@@ -182,15 +269,34 @@ function captureError(code, message) {
   return { ok: false, error: { code, message } };
 }
 
-async function closeKonkTab(konk) {
-  const slot = konkTabs.get(konk);
-  if (!slot || slot.tabId == null) return;
+async function closeTab(tabId) {
+  if (tabId == null) return;
   try {
-    await chrome.tabs.remove(slot.tabId);
+    await chrome.tabs.remove(tabId);
   } catch {
     /* closed */
   }
+}
+
+async function closeKonkTab(konk) {
+  const slot = konkTabs.get(konk);
+  if (!slot) return;
+  const htmlTabId = slot.tabId;
+  const cartTabId = slot.cartTabId;
+  const prefetch = slot.prefetchPromise;
   slot.tabId = null;
+  slot.cartTabId = null;
+  slot.prefetchUrl = null;
+  slot.prefetchPromise = null;
+  await closeTab(htmlTabId);
+  await closeTab(cartTabId);
+  if (prefetch) {
+    try {
+      await prefetch;
+    } catch {
+      /* tab closed */
+    }
+  }
 }
 
 async function withKonkLock(konk, run) {
@@ -209,36 +315,167 @@ async function withKonkLock(konk, run) {
   }
 }
 
-async function captureProduct(konk, url) {
+function startPromPrefetch(slot, konk, currentUrl, prefetchUrl) {
+  if (
+    !prefetchUrl ||
+    !urlMatchesKonk(prefetchUrl, konk) ||
+    normalizeTabUrl(prefetchUrl) === normalizeTabUrl(currentUrl)
+  ) {
+    return;
+  }
+  slot.prefetchUrl = prefetchUrl;
+  const promise = openOrNavigate(
+    slot.tabId,
+    prefetchUrl,
+    false,
+    settleDelayForKonk(konk),
+  ).then((tabId) => {
+    slot.tabId = tabId;
+    return tabId;
+  });
+  promise.catch(() => {
+    /* next capture handles the failed prefetch */
+  });
+  slot.prefetchPromise = promise;
+}
+
+async function ensurePromHtmlTab(slot, konk, url, reuseTab) {
+  if (
+    slot.prefetchPromise &&
+    slot.prefetchUrl &&
+    normalizeTabUrl(slot.prefetchUrl) === normalizeTabUrl(url)
+  ) {
+    try {
+      slot.tabId = await slot.prefetchPromise;
+      slot.prefetchPromise = null;
+      slot.prefetchUrl = null;
+      return slot.tabId;
+    } catch {
+      slot.prefetchPromise = null;
+      slot.prefetchUrl = null;
+    }
+  } else if (slot.prefetchPromise) {
+    try {
+      await slot.prefetchPromise;
+    } catch {
+      /* stale prefetch */
+    }
+    slot.prefetchPromise = null;
+    slot.prefetchUrl = null;
+  }
+  slot.tabId = await openOrNavigate(
+    slot.tabId,
+    url,
+    reuseTab,
+    settleDelayForKonk(konk),
+  );
+  return slot.tabId;
+}
+
+async function ensurePromCartTab(slot, konk, reuseTab) {
+  const origin = KONK_ORIGINS[konk];
+  slot.cartTabId = await openOrNavigate(slot.cartTabId, origin, reuseTab, 0);
+  return slot.cartTabId;
+}
+
+async function captureProduct(konk, url, reuseTab = false, prefetchUrl) {
   if (!isKonkName(konk) || !urlMatchesKonk(url, konk)) {
     return captureError("BAD_URL", "URL не належить цьому конкуренту");
   }
   return withKonkLock(konk, async (slot) => {
     try {
-      slot.tabId = await openOrNavigate(slot.tabId, url);
+      if (konk === "air") {
+        slot.tabId = await openOrNavigate(slot.tabId, url, reuseTab, settleDelayForKonk(konk));
+        if (tabLooksRateLimited(slot.tabId, null)) {
+          return { ok: true, rateLimited: true };
+        }
+        const scraped = await sendTabMessage(slot.tabId, { type: "GET_PRODUCT_HTML" });
+        if (tabLooksCaptcha(scraped)) {
+          return captchaResult(slot.tabId);
+        }
+        if (tabLooksRateLimited(slot.tabId, scraped)) {
+          return { ok: true, rateLimited: true };
+        }
+        if (scraped.error) {
+          return captureError(scraped.error, scraped.error);
+        }
+        if (!scraped.html || typeof scraped.html !== "string") {
+          return captureError("EMPTY_HTML", "Порожній HTML картки");
+        }
+        return {
+          ok: true,
+          data: {
+            html: scraped.html,
+            sourceUrl: scraped.sourceUrl || url,
+          },
+        };
+      }
+
+      await ensurePromHtmlTab(slot, konk, url, reuseTab);
       if (tabLooksRateLimited(slot.tabId, null)) {
         return { ok: true, rateLimited: true };
       }
-      const scraped =
-        konk === "air"
-          ? await sendTabMessage(slot.tabId, { type: "GET_PRODUCT_HTML" })
-          : await sendTabMessage(slot.tabId, { type: "SCRAPE_PROM_PRODUCT" }, 12);
-      if (tabLooksRateLimited(slot.tabId, scraped)) {
+      const htmlResult = await sendTabMessage(
+        slot.tabId,
+        { type: "GET_PROM_PRODUCT_HTML" },
+        12,
+      );
+      if (tabLooksCaptcha(htmlResult)) {
+        return captchaResult(slot.tabId);
+      }
+      if (tabLooksRateLimited(slot.tabId, htmlResult)) {
         return { ok: true, rateLimited: true };
       }
-      if (scraped.error) {
-        return captureError(scraped.error, scraped.error);
+      if (htmlResult.error) {
+        return captureError(htmlResult.error, htmlResult.error);
       }
-      if (!scraped.html || typeof scraped.html !== "string") {
+      if (!htmlResult.html || typeof htmlResult.html !== "string") {
         return captureError("EMPTY_HTML", "Порожній HTML картки");
+      }
+
+      startPromPrefetch(slot, konk, url, prefetchUrl);
+
+      if (htmlResult.oos) {
+        return {
+          ok: true,
+          data: {
+            html: htmlResult.html,
+            sourceUrl: htmlResult.sourceUrl || url,
+            oos: true,
+          },
+        };
+      }
+
+      const productId = htmlResult.productId;
+      if (!productId) {
+        return captureError("missing_product_id", "missing_product_id");
+      }
+
+      await ensurePromCartTab(slot, konk, reuseTab);
+      if (tabLooksRateLimited(slot.cartTabId, null)) {
+        return { ok: true, rateLimited: true };
+      }
+      const probe = await sendTabMessage(
+        slot.cartTabId,
+        { type: "PROBE_PROM_CART", productId },
+        12,
+      );
+      if (tabLooksCaptcha(probe)) {
+        return captchaResult(slot.cartTabId);
+      }
+      if (tabLooksRateLimited(slot.cartTabId, probe)) {
+        return { ok: true, rateLimited: true };
+      }
+      if (probe.error) {
+        return captureError(probe.error, probe.error);
       }
       return {
         ok: true,
         data: {
-          html: scraped.html,
-          sourceUrl: scraped.sourceUrl || url,
-          cart: scraped.cart || undefined,
-          oos: Boolean(scraped.oos),
+          html: htmlResult.html,
+          sourceUrl: htmlResult.sourceUrl || url,
+          cart: probe.cart || undefined,
+          oos: false,
         },
       };
     } catch (err) {
@@ -250,18 +487,26 @@ async function captureProduct(konk, url) {
   });
 }
 
-async function captureListing(konk, url) {
+async function captureListing(konk, url, reuseTab = false) {
   if (!isKonkName(konk) || !urlMatchesKonk(url, konk)) {
     return captureError("BAD_URL", "URL не належить цьому конкуренту");
   }
   return withKonkLock(konk, async (slot) => {
     try {
-      slot.tabId = await openOrNavigate(slot.tabId, url);
+      slot.tabId = await openOrNavigate(
+        slot.tabId,
+        url,
+        reuseTab,
+        settleDelayForKonk(konk),
+      );
       if (tabLooksRateLimited(slot.tabId, null)) {
         return { ok: true, rateLimited: true };
       }
       if (konk === "air") {
         const listing = await sendTabMessage(slot.tabId, { type: "GET_LISTING" });
+        if (tabLooksCaptcha(listing)) {
+          return captchaResult(slot.tabId);
+        }
         if (tabLooksRateLimited(slot.tabId, listing)) {
           return { ok: true, rateLimited: true };
         }
@@ -281,6 +526,9 @@ async function captureListing(konk, url) {
       const listing = await sendTabMessage(slot.tabId, {
         type: "GET_LISTING_HTML",
       });
+      if (tabLooksCaptcha(listing)) {
+        return captchaResult(slot.tabId);
+      }
       if (tabLooksRateLimited(slot.tabId, listing)) {
         return { ok: true, rateLimited: true };
       }
@@ -310,7 +558,9 @@ function snapshotStatus() {
       const slot = konkTabs.get(konk);
       return {
         konk,
-        tabOpen: slot?.tabId != null,
+        tabOpen: slot?.tabId != null || slot?.cartTabId != null,
+        htmlTabOpen: slot?.tabId != null,
+        cartTabOpen: slot?.cartTabId != null,
         busy: Boolean(slot?.busy),
       };
     }),
@@ -344,7 +594,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (type === MESSAGE.CAPTURE_PRODUCT) {
-    void captureProduct(message.konk, message.url).then((result) => {
+    void captureProduct(
+      message.konk,
+      message.url,
+      Boolean(message.reuseTab),
+      typeof message.prefetchUrl === "string" ? message.prefetchUrl : undefined,
+    ).then((result) => {
       sendResponse({
         type: MESSAGE.CAPTURE_RESULT,
         requestId: message.requestId,
@@ -355,7 +610,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (type === MESSAGE.CAPTURE_LISTING) {
-    void captureListing(message.konk, message.url).then((result) => {
+    void captureListing(message.konk, message.url, Boolean(message.reuseTab)).then((result) => {
       sendResponse({
         type: MESSAGE.CAPTURE_RESULT,
         requestId: message.requestId,

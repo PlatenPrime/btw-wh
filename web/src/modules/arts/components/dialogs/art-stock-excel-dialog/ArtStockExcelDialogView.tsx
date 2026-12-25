@@ -25,8 +25,7 @@ export function ArtStockExcelDialogView({
 }: ArtStockExcelDialogViewProps) {
   const from = dateRange?.from;
   const to = dateRange?.to;
-  const isRangeValid =
-    from !== undefined && to !== undefined && from <= to;
+  const isRangeValid = from !== undefined && to !== undefined && from <= to;
 
   return (
     <DialogContent className="sm:max-w-[425px]">
@@ -35,8 +34,7 @@ export function ArtStockExcelDialogView({
       </DialogHeader>
       <div className="flex flex-col gap-4">
         <p className={typography.pageDescription}>
-          Файл готується на сервері за обраний
-          період.
+          Файл готується на сервері за обраний період.
         </p>
         <div className="flex justify-center">
           <Calendar

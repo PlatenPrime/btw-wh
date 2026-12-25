@@ -6,45 +6,45 @@ import type { UseFormReturn } from "react-hook-form";
 import { typography } from "@/lib/typography";
 
 interface RenameBlockFormViewProps {
-    form: UseFormReturn<RenameBlockFormValues>;
-    onSubmit: (data: RenameBlockFormValues) => void;
-    onCancel?: () => void;
-    isLoading?: boolean;
+  form: UseFormReturn<RenameBlockFormValues>;
+  onSubmit: (data: RenameBlockFormValues) => void;
+  onCancel?: () => void;
+  isLoading?: boolean;
 }
 
 export function RenameBlockFormView({
-    form,
-    onSubmit,
-    onCancel,
-    isLoading = false,
+  form,
+  onSubmit,
+  onCancel,
+  isLoading = false,
 }: RenameBlockFormViewProps) {
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-    } = form;
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = form;
 
-    return (
-        <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
-            <div className="grid gap-2">
-                <Label htmlFor="title">Назва блоку</Label>
-                <Input
-                    id="title"
-                    {...register("title")}
-                    placeholder="Block A"
-                    disabled={isLoading}
-                />
-                {errors.title && (
-                    <p className={typography.formError}>{errors.title.message}</p>
-                )}
-            </div>
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+      <div className="grid gap-2">
+        <Label htmlFor="title">Назва блоку</Label>
+        <Input
+          id="title"
+          {...register("title")}
+          placeholder="Block A"
+          disabled={isLoading}
+        />
+        {errors.title && (
+          <p className={typography.formError}>{errors.title.message}</p>
+        )}
+      </div>
 
-            <DialogActions
-                onCancel={onCancel}
-                onSubmit={handleSubmit(onSubmit)}
-                isSubmitting={isLoading}
-                submitText="Зберегти"
-            />
-        </form>
-    );
+      <DialogActions
+        onCancel={onCancel}
+        onSubmit={handleSubmit(onSubmit)}
+        isSubmitting={isLoading}
+        submitText="Зберегти"
+      />
+    </form>
+  );
 }

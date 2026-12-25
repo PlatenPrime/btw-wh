@@ -72,10 +72,14 @@ export const LoginForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-6"
+      noValidate
+    >
       <div className="flex flex-col gap-2">
         <h2 className="text-2xl font-semibold">Авторизація</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           Увійдіть до свого облікового запису
         </p>
       </div>
@@ -101,7 +105,10 @@ export const LoginForm = () => {
             className="h-11"
           />
           {errors.username && (
-            <span id="username-error" className={cn("block", typography.formError)}>
+            <span
+              id="username-error"
+              className={cn("block", typography.formError)}
+            >
               {errors.username.message}
             </span>
           )}
@@ -126,7 +133,7 @@ export const LoginForm = () => {
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               disabled={isLoading}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
               aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
             >
               {showPassword ? (
@@ -137,12 +144,20 @@ export const LoginForm = () => {
             </button>
           </div>
           {errors.password && (
-            <span id="password-error" className={cn("block", typography.formError)}>
+            <span
+              id="password-error"
+              className={cn("block", typography.formError)}
+            >
               {errors.password.message}
             </span>
           )}
         </div>
-        <Button type="submit" disabled={isLoading} className="h-11 w-full" size="lg">
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="h-11 w-full"
+          size="lg"
+        >
           {isLoading ? "Виконую вхід..." : "Вхід"}
         </Button>
       </div>

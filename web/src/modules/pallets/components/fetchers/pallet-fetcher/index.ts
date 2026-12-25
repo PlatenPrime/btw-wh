@@ -1,2 +1,1 @@
 export { PalletFetcher } from "./PalletFetcher";
-

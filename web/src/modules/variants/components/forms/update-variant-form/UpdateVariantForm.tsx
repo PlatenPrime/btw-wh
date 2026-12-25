@@ -9,10 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { UpdateVariantFormView } from "./UpdateVariantFormView";
-import {
-  updateVariantFormSchema,
-  type UpdateVariantFormData,
-} from "./schema";
+import { updateVariantFormSchema, type UpdateVariantFormData } from "./schema";
 
 interface UpdateVariantFormProps {
   variant: VariantDto;
@@ -58,9 +55,12 @@ export function UpdateVariantForm({
   const onSubmit = async (data: UpdateVariantFormData) => {
     const payload: UpdateVariantDto = {};
 
-    if (data.konkName != null && data.konkName !== variant.konkName) payload.konkName = data.konkName;
-    if (data.prodName != null && data.prodName !== variant.prodName) payload.prodName = data.prodName;
-    if (data.title != null && data.title !== variant.title) payload.title = data.title;
+    if (data.konkName != null && data.konkName !== variant.konkName)
+      payload.konkName = data.konkName;
+    if (data.prodName != null && data.prodName !== variant.prodName)
+      payload.prodName = data.prodName;
+    if (data.title != null && data.title !== variant.title)
+      payload.title = data.title;
     if (data.url != null && data.url !== variant.url) payload.url = data.url;
     if (data.imageUrl != null && data.imageUrl !== variant.imageUrl) {
       payload.imageUrl = data.imageUrl;
@@ -90,4 +90,3 @@ export function UpdateVariantForm({
     />
   );
 }
-

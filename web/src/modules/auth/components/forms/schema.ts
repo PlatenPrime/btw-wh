@@ -39,7 +39,7 @@ export const editUserSchema = z
   .refine(
     (data) => {
       const filled = Object.entries(data).filter(
-        ([_, v]) => v !== undefined && v !== "",
+        ([, v]) => v !== undefined && v !== "",
       );
       return filled.length > 0;
     },

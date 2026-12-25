@@ -49,7 +49,9 @@ export function FillSkugrSkusDialogView({
         ) : null}
 
         <div className="grid gap-2">
-          <Label htmlFor="fill-max-pages">Макс. сторінок (необов&apos;язково)</Label>
+          <Label htmlFor="fill-max-pages">
+            Макс. сторінок (необов&apos;язково)
+          </Label>
           <Input
             id="fill-max-pages"
             type="text"

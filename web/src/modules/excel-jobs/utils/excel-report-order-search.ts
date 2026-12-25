@@ -88,19 +88,9 @@ const WAREHOUSE_REPORTS = new Set(["zones-export", "poses-export-stocks"]);
 
 const ENTRIES = new Set(["search-skus", "pick-konk"]);
 
-const SCOPES = new Set([
-  "catalog",
-  "sku",
-  "skugr",
-  "konk-sku",
-]);
+const SCOPES = new Set(["catalog", "sku", "skugr", "konk-sku"]);
 
-const MEASURES = new Set([
-  "stock",
-  "sales",
-  "new-since",
-  "invalid",
-]);
+const MEASURES = new Set(["stock", "sales", "new-since", "invalid"]);
 
 const ABC_LETTERS = new Set(["A", "B", "C", "D"]);
 const SKLADS = new Set<SkladCode>(["pogrebi", "merezhi"]);
@@ -137,7 +127,10 @@ export interface ExcelReportOrderSearchState {
 export function createDefaultExcelReportOrderSearch(
   now = new Date(),
 ): ExcelReportOrderSearchState {
-  const start = format(new Date(now.getFullYear(), now.getMonth(), 1), ISO_DATE);
+  const start = format(
+    new Date(now.getFullYear(), now.getMonth(), 1),
+    ISO_DATE,
+  );
   const today = format(now, ISO_DATE);
   return {
     journey: createEmptyJourney(),
@@ -294,7 +287,10 @@ export function writeExcelReportOrderSearch(
   ) {
     next.set("sort", state.salesSort);
   }
-  if (steps.some((step) => step.type === "skugr-ids") && state.skugrPicks.length > 0) {
+  if (
+    steps.some((step) => step.type === "skugr-ids") &&
+    state.skugrPicks.length > 0
+  ) {
     next.set(
       "groups",
       JSON.stringify(
@@ -326,7 +322,10 @@ function readJourney(params: URLSearchParams): ExcelJourneyInput {
     world,
     btradeReport: readToken(params.get("btrade"), BTRADE_REPORTS),
     whReport: readToken(params.get("warehouse"), WAREHOUSE_REPORTS),
-    entry: readToken(params.get("entry"), ENTRIES) as ExcelJourneyInput["entry"],
+    entry: readToken(
+      params.get("entry"),
+      ENTRIES,
+    ) as ExcelJourneyInput["entry"],
     konk: readFreeText(params.get("konk"), 120),
     scope: readToken(params.get("scope"), SCOPES),
     measure: readToken(params.get("measure"), MEASURES),
@@ -434,7 +433,8 @@ function readGroups(value: string | null): ExcelReportOrderGroupPick[] {
     for (const item of parsed) {
       if (!item || typeof item !== "object") continue;
       const record = item as { id?: unknown; title?: unknown };
-      const id = typeof record.id === "string" ? readFreeText(record.id, 120) : "";
+      const id =
+        typeof record.id === "string" ? readFreeText(record.id, 120) : "";
       if (!id) continue;
       const title =
         typeof record.title === "string" ? readFreeText(record.title, 300) : "";
@@ -460,7 +460,8 @@ function readSkuPicks(value: string | null): ExcelJourneySkuPick[] {
         konkName?: unknown;
         prodName?: unknown;
       };
-      const id = typeof record.id === "string" ? readFreeText(record.id, 120) : "";
+      const id =
+        typeof record.id === "string" ? readFreeText(record.id, 120) : "";
       if (!id) continue;
       const title =
         typeof record.title === "string" ? readFreeText(record.title, 300) : "";

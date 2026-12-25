@@ -1,13 +1,16 @@
 import { ContentReveal } from "@/components/shared/motion";
-import { ErrorDisplay } from '@/components/shared/errors';
-import { LoadingNoData } from '@/components/shared/feedback/loading-states';
+import { ErrorDisplay } from "@/components/shared/errors";
+import { LoadingNoData } from "@/components/shared/feedback/loading-states";
 import { usePalletsByRowQuery } from "@/modules/pallets/api/hooks/queries/usePalletsByRowQuery";
 import type { PalletShortDto } from "@/modules/pallets/api/types";
 import type { ComponentType } from "react";
 
 interface PalletsByRowFetcherProps {
   rowId?: string;
-  ContainerComponent: ComponentType<{ pallets: PalletShortDto[]; rowId: string }>;
+  ContainerComponent: ComponentType<{
+    pallets: PalletShortDto[];
+    rowId: string;
+  }>;
   SkeletonComponent: ComponentType;
 }
 

@@ -1,4 +1,7 @@
-import type { UseDialogProps, UseDialogReturn } from "@/types/components/dialog-types";
+import type {
+  UseDialogProps,
+  UseDialogReturn,
+} from "@/types/components/dialog-types";
 
 /**
  * Базовый хук для диалогов с поддержкой controlled/uncontrolled режимов
@@ -18,4 +21,3 @@ export function useDialog({ onOpenChange }: UseDialogProps): UseDialogReturn {
     handleCancel,
   };
 }
-

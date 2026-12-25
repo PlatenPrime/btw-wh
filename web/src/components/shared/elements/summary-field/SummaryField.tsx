@@ -18,9 +18,7 @@ export function SummaryField({
   return (
     <div className={cn("grid min-w-0 gap-0.5", className)}>
       <span className={typography.label}>{label}</span>
-      <span className={cn(typography.value, valueClassName)}>
-        {value}
-      </span>
+      <span className={cn(typography.value, valueClassName)}>{value}</span>
     </div>
   );
 }

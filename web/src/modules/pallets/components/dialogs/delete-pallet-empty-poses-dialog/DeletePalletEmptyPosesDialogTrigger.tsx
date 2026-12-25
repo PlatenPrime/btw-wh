@@ -12,4 +12,3 @@ export function DeletePalletEmptyPosesDialogTrigger({
     <DialogTrigger asChild>{trigger || <ClearZeroTrigger />}</DialogTrigger>
   );
 }
-

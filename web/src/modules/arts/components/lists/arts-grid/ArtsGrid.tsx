@@ -6,13 +6,6 @@ interface GridProps {
   isFetchingNextPage?: boolean;
 }
 
-
-
-
-export function ArtsGrid({ arts,   }: GridProps) {
-
- 
-  return (
-    <ArtsGridView arts={arts}   />
-  );
+export function ArtsGrid({ arts }: GridProps) {
+  return <ArtsGridView arts={arts} />;
 }

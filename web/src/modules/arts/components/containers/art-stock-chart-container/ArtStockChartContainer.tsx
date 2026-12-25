@@ -15,11 +15,13 @@ export function ArtStockChartContainer({
   dateFrom,
   dateTo,
 }: ArtStockChartContainerProps) {
-  const { data, isLoading, isFetching, error, refetch } = useArtStockChartQuery({
-    artikul,
-    dateFrom,
-    dateTo,
-  });
+  const { data, isLoading, isFetching, error, refetch } = useArtStockChartQuery(
+    {
+      artikul,
+      dateFrom,
+      dateTo,
+    },
+  );
 
   if (!artikul) {
     return (

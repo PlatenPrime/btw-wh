@@ -27,7 +27,10 @@ export function SkuStockBandCardView({
           <CardTitle size="sm" className="p-0">
             <Link
               to={`/sku/stock-bands/${band._id}`}
-              className={cn("block hover:underline", typography.listTitleCompact)}
+              className={cn(
+                "block hover:underline",
+                typography.listTitleCompact,
+              )}
             >
               {band.konk.title}
             </Link>

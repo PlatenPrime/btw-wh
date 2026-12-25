@@ -118,7 +118,7 @@ export function ApiTaskDetailContainerView({
           isCompleted && "border-success/40",
         )}
       >
-        <section className="grid gap-3 border-b border-border p-4 sm:p-5">
+        <section className="border-border grid gap-3 border-b p-4 sm:p-5">
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="grid min-w-0 flex-1 gap-1">
               <h1 className={typography.detailTitle}>{title}</h1>
@@ -143,7 +143,7 @@ export function ApiTaskDetailContainerView({
         </section>
 
         <div className="grid sm:grid-cols-2 sm:items-stretch">
-          <section className="grid min-w-0 gap-3 self-start border-border p-4 sm:border-r sm:p-5">
+          <section className="border-border grid min-w-0 gap-3 self-start p-4 sm:border-r sm:p-5">
             <SectionLabel>Стан</SectionLabel>
             <div className="grid gap-2">
               <MetricChip
@@ -179,7 +179,7 @@ export function ApiTaskDetailContainerView({
             </div>
           </section>
 
-          <section className="grid min-w-0 gap-3 self-start border-t border-border p-4 sm:border-t-0 sm:p-5">
+          <section className="border-border grid min-w-0 gap-3 self-start border-t p-4 sm:border-t-0 sm:p-5">
             <SectionLabel>Мета</SectionLabel>
             <div className="grid gap-2">
               <MetricChip
@@ -229,7 +229,7 @@ export function ApiTaskDetailContainerView({
         </div>
 
         {task.message ? (
-          <section className="grid gap-3 border-t border-border p-4 sm:p-5">
+          <section className="border-border grid gap-3 border-t p-4 sm:p-5">
             <SectionLabel>Повідомлення</SectionLabel>
             <MetricChip
               icon={MessageSquare}
@@ -242,23 +242,23 @@ export function ApiTaskDetailContainerView({
         ) : null}
 
         {isFailed && task.error ? (
-          <section className="grid gap-3 border-t border-border p-4 sm:p-5">
+          <section className="border-border grid gap-3 border-t p-4 sm:p-5">
             <SectionLabel>Помилка</SectionLabel>
-            <p className="text-destructive whitespace-pre-wrap text-sm">
+            <p className="text-destructive text-sm whitespace-pre-wrap">
               {task.error}
             </p>
           </section>
         ) : null}
 
         {paramsToShow ? (
-          <section className="grid gap-3 border-t border-border p-4 sm:p-5">
+          <section className="border-border grid gap-3 border-t p-4 sm:p-5">
             <SectionLabel>Params</SectionLabel>
             <JsonBlock value={paramsToShow} />
           </section>
         ) : null}
 
         {isCompleted && task.result != null ? (
-          <section className="grid gap-3 border-t border-border p-4 sm:p-5">
+          <section className="border-border grid gap-3 border-t p-4 sm:p-5">
             <SectionLabel>Result</SectionLabel>
             {resultMetrics.length > 0 ? (
               <div className="flex flex-wrap gap-3">

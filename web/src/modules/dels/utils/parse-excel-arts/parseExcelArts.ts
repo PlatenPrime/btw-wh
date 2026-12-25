@@ -36,9 +36,7 @@ export const parseExcelArts = (
         }) as unknown[][];
 
         if (!json.length) {
-          return reject(
-            new ParseExcelArtsError("Файл не містить даних"),
-          );
+          return reject(new ParseExcelArtsError("Файл не містить даних"));
         }
 
         const headerRow = json[0] as unknown[];
@@ -57,8 +55,7 @@ export const parseExcelArts = (
 
         const quantityIndex = headerRow.findIndex(
           (cell) =>
-            String(cell).trim().toLowerCase() ===
-            QUANTITY_COLUMN.toLowerCase(),
+            String(cell).trim().toLowerCase() === QUANTITY_COLUMN.toLowerCase(),
         );
 
         const seen = new Set<string>();
@@ -82,9 +79,7 @@ export const parseExcelArts = (
           seen.add(art);
 
           const quantity =
-            quantityIndex === -1
-              ? 0
-              : parseQuantityCell(row[quantityIndex]);
+            quantityIndex === -1 ? 0 : parseQuantityCell(row[quantityIndex]);
 
           artikuls.push({ artikul: art, quantity });
         }

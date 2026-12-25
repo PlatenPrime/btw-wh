@@ -30,8 +30,8 @@ export function DeleteConstantEntryDialog({
   const handleDelete = useCallback(async () => {
     if (!entry) return;
 
-    const currentData = constant.data ?? {};
-    const { [entry.key]: _, ...rest } = currentData;
+    const rest = { ...(constant.data ?? {}) };
+    delete rest[entry.key];
 
     try {
       await mutation.mutateAsync({
@@ -62,4 +62,3 @@ export function DeleteConstantEntryDialog({
     </Dialog>
   );
 }
-

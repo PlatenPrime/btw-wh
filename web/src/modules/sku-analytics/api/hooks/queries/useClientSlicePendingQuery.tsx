@@ -4,16 +4,24 @@ import { useQuery } from "@tanstack/react-query";
 
 export interface UseClientSlicePendingQueryParams {
   konkName: ClientIngestKonkName;
+  date?: string;
   enabled?: boolean;
 }
 
 export function useClientSlicePendingQuery({
   konkName,
+  date,
   enabled = true,
 }: UseClientSlicePendingQueryParams) {
   return useQuery({
-    queryKey: ["sku-slices", "client", konkName, "pending"],
-    queryFn: ({ signal }) => getClientSlicePending(konkName, signal),
+    queryKey: [
+      "sku-slices",
+      "client",
+      konkName,
+      "pending",
+      date ?? (enabled ? "open" : "deferred"),
+    ],
+    queryFn: ({ signal }) => getClientSlicePending(konkName, date, signal),
     enabled,
     staleTime: 0,
   });

@@ -83,9 +83,7 @@ export function AddConstantEntryDialog({
         form.setError("root", {
           type: "manual",
           message:
-            error instanceof Error
-              ? error.message
-              : "Помилка додавання пари",
+            error instanceof Error ? error.message : "Помилка додавання пари",
         });
       }
     },
@@ -107,4 +105,3 @@ export function AddConstantEntryDialog({
     </Dialog>
   );
 }
-

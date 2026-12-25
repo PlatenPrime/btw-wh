@@ -7,7 +7,7 @@ export function SkuMultiSelectControlSkeleton() {
       {Array.from({ length: 5 }).map((_, i) => (
         <div
           key={i}
-          className="flex items-start gap-2 rounded-md border border-border p-2"
+          className="border-border flex items-start gap-2 rounded-md border p-2"
         >
           <Skeleton className="mt-1 size-4 shrink-0 rounded-sm" />
           <Skeleton className="size-12 shrink-0 rounded-lg" />

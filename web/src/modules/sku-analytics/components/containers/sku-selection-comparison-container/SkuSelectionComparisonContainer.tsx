@@ -26,8 +26,7 @@ function buildRows(
     imageUrl: value.imageUrl,
     salesPcs: value.salesPcs,
     salesUah: value.salesUah,
-    share:
-      metric === "salesUah" ? value.shareUah : value.sharePcs,
+    share: metric === "salesUah" ? value.shareUah : value.sharePcs,
   }));
 
   return mapped.sort(
@@ -43,10 +42,7 @@ export function SkuSelectionComparisonContainer({
   dateTo,
 }: SkuSelectionComparisonContainerProps) {
   const [metric, setMetric] = useState<SkuStatisticsMetric>("salesUah");
-  const rows = useMemo(
-    () => buildRows(data.data, metric),
-    [data.data, metric],
-  );
+  const rows = useMemo(() => buildRows(data.data, metric), [data.data, metric]);
 
   return (
     <SkuSelectionComparisonContainerView

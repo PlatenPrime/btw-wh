@@ -29,7 +29,7 @@ export function ArtDialogImage({ artikul, imageClassName }: ArtImageProps) {
         />
       </DialogTrigger>
 
-      <DialogContent className="flex min-h-40 justify-center rounded-xl border border-card-border bg-surface-3 p-0 shadow-elevation-4">
+      <DialogContent className="border-card-border bg-surface-3 shadow-elevation-4 flex min-h-40 justify-center rounded-xl border p-0">
         <SharikImage
           artikul={artikul}
           size="big"

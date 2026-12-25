@@ -113,9 +113,13 @@ export const patchSkuSliceFormSchema = z
     }
 
     if (value.mode === "period") {
-      refinePeriodBounds(value.dateFrom, value.dateTo, ctx, ["dateFrom"], [
-        "dateTo",
-      ]);
+      refinePeriodBounds(
+        value.dateFrom,
+        value.dateTo,
+        ctx,
+        ["dateFrom"],
+        ["dateTo"],
+      );
       return;
     }
 

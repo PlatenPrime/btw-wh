@@ -1,4 +1,5 @@
 export const PROMUA_CART_PROBE_QUANTITY = 10_000_000_000;
+export const PROMUA_CART_REMOVE_QUANTITY = 0;
 
 export const ADD_PRODUCT_TO_CART_QUERY = `
   mutation AddProductToCart($payload: CartAddProductInput!, $viewerSource: ViewerSource!) {
@@ -46,6 +47,36 @@ export const CART_CHANGE_PRODUCT_QUANTITY_QUERY = `
         }
       }
       __typename
+    }
+  }
+`;
+
+export const CART_LIST_QUERY = `
+  query CompanySiteCartList($viewerSource: ViewerSource!) {
+    cartList {
+      carts(viewerSource: $viewerSource) {
+        id
+        items {
+          id
+          productId
+        }
+      }
+    }
+  }
+`;
+
+export const CART_LIST_CONTEXT_QUERY = `
+  query CompanySiteCartListContext($viewerSource: ViewerSource!) {
+    context {
+      cartList {
+        carts(viewerSource: $viewerSource) {
+          id
+          items {
+            id
+            productId
+          }
+        }
+      }
     }
   }
 `;

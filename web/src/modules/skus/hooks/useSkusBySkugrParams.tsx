@@ -20,11 +20,7 @@ export function useSkusBySkugrParams() {
     );
 
   const setSearch = (newSearch: string) =>
-    updateSearchParams(
-      params,
-      { grSearch: newSearch, grPage: "1" },
-      setParams,
-    );
+    updateSearchParams(params, { grSearch: newSearch, grPage: "1" }, setParams);
 
   return {
     page,

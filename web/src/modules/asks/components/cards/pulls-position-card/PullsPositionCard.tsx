@@ -45,8 +45,6 @@ export function PullsPositionCard({ position }: PullsPositionCardProps) {
     setOpen(false);
   };
 
-
-
   return (
     <PullsPositionCardView
       position={position}
@@ -54,8 +52,6 @@ export function PullsPositionCard({ position }: PullsPositionCardProps) {
       open={open}
       setOpen={setOpen}
       onSuccess={handleSuccess}
-
     />
   );
 }
-

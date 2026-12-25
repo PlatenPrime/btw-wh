@@ -31,7 +31,13 @@ export function AirSkugrFillPageLog({ pages }: AirSkugrFillPageLogProps) {
               далі: {page.serverNextPageUrl}
             </p>
           ) : page.clientNextPageUrl ? (
-            <p className={cn(typography.caption, "text-destructive", "break-all")}>
+            <p
+              className={cn(
+                typography.caption,
+                "text-destructive",
+                "break-all",
+              )}
+            >
               next відхилено: {page.clientNextPageUrl}
             </p>
           ) : (

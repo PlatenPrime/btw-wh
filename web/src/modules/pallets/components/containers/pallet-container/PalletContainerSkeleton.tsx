@@ -7,7 +7,7 @@ export function PalletContainerSkeleton() {
     <div className="grid gap-2">
       <DetailPanelCard className="p-3 sm:p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <div className="flex w-full justify-start sm:order-2 sm:min-w-0 sm:w-auto sm:flex-1 sm:justify-center">
+          <div className="flex w-full justify-start sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1 sm:justify-center">
             <Skeleton className="h-9 w-40" />
           </div>
 

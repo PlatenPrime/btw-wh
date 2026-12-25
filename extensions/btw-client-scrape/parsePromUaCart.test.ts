@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  hasPromUaCartListPayload,
+  isPromUaCartItemsLimitReached,
   parsePromUaAddProductResponse,
+  parsePromUaCartList,
   parsePromUaChangeQuantityResponse,
 } from "./parsePromUaCart.js";
 
@@ -53,6 +56,54 @@ describe("parsePromUaCart", () => {
         "9",
       ),
     ).toEqual({ kind: "notOrderable" });
+  });
+
+  it("detects cart items limit", () => {
+    expect(
+      isPromUaCartItemsLimitReached({
+        data: { cartAddProduct: { __typename: "CartItemsLimitReachedError" } },
+      }),
+    ).toBe(true);
+  });
+
+  it("reads cart list items", () => {
+    expect(
+      parsePromUaCartList({
+        data: {
+          cartList: {
+            carts: [
+              {
+                id: "c1",
+                items: [
+                  { id: "i1", productId: "9" },
+                  { id: "i2", productId: 11 },
+                ],
+              },
+            ],
+          },
+        },
+      }).items,
+    ).toEqual([
+      { cartId: "c1", cartItemId: "i1", productId: "9" },
+      { cartId: "c1", cartItemId: "i2", productId: "11" },
+    ]);
+  });
+
+  it("reads cart list from context fallback", () => {
+    const body = {
+      data: {
+        context: {
+          cartList: {
+            carts: [{ id: "c2", items: [{ id: "i3", productId: "5" }] }],
+          },
+        },
+      },
+    };
+    expect(hasPromUaCartListPayload(body)).toBe(true);
+    expect(parsePromUaCartList(body).items).toEqual([
+      { cartId: "c2", cartItemId: "i3", productId: "5" },
+    ]);
+    expect(hasPromUaCartListPayload({ data: {} })).toBe(false);
   });
 
   it("parses JSON string body and missing selling price", () => {

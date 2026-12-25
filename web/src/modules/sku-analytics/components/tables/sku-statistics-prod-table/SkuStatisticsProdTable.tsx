@@ -104,7 +104,7 @@ export function SkuStatisticsProdTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow className="bg-muted/90 border-b-2 border-primary/25 font-semibold hover:bg-muted/90">
+          <TableRow className="bg-muted/90 border-primary/25 hover:bg-muted/90 border-b-2 font-semibold">
             <TableCell className="max-w-[320px] truncate">Усього</TableCell>
             <TableCell className="text-right tabular-nums">
               {unitsFormat.format(all.salesPcs)}

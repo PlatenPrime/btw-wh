@@ -6,7 +6,9 @@ export interface UseSegmentsQueryParams {
   enabled?: boolean;
 }
 
-export function useSegmentsQuery({ enabled = true }: UseSegmentsQueryParams = {}) {
+export function useSegmentsQuery({
+  enabled = true,
+}: UseSegmentsQueryParams = {}) {
   return useQuery<SegmentsResponseDto>({
     queryKey: ["segs"],
     queryFn: ({ signal }) => getSegments({ signal }),
@@ -15,4 +17,3 @@ export function useSegmentsQuery({ enabled = true }: UseSegmentsQueryParams = {}
     staleTime: 5 * 60 * 1000,
   });
 }
-

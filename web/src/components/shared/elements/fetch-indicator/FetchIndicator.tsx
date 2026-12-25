@@ -12,13 +12,9 @@ export function FetchIndicator({
   icon,
 }: FetchIndicatorProps) {
   return (
-    <div className="flex justify-between items-center gap-4 w-full md:w-auto">
-      <p className="flex items-center gap-1 text-muted-foreground">
-        {isFetching ? (
-          <LoaderPinwheel className="animate-spin" />
-        ) : (
-          icon
-        )}
+    <div className="flex w-full items-center justify-between gap-4 md:w-auto">
+      <p className="text-muted-foreground flex items-center gap-1">
+        {isFetching ? <LoaderPinwheel className="animate-spin" /> : icon}
         {total}
       </p>
     </div>

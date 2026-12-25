@@ -8,8 +8,5 @@ interface DeleteRowDialogTriggerProps {
 export function DeleteRowDialogTrigger({
   trigger,
 }: DeleteRowDialogTriggerProps) {
-  return (
-    <DialogTrigger asChild>{trigger || <DeleteTrigger />}</DialogTrigger>
-  );
+  return <DialogTrigger asChild>{trigger || <DeleteTrigger />}</DialogTrigger>;
 }
-

@@ -43,9 +43,7 @@ export function DeletePalletDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {trigger !== undefined && (
-        <DeletePalletDialogTrigger trigger={trigger} />
-      )}
+      {trigger !== undefined && <DeletePalletDialogTrigger trigger={trigger} />}
       <DeletePalletDialogView
         pallet={pallet}
         isDeleting={isDeleting}

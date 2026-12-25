@@ -46,10 +46,8 @@ function parseSkuMeta(raw: string): Map<string, SkuMultiSelectPick> {
             : id,
         imageUrl:
           typeof record.imageUrl === "string" ? record.imageUrl : undefined,
-        konkName:
-          typeof record.konkName === "string" ? record.konkName : "",
-        prodName:
-          typeof record.prodName === "string" ? record.prodName : "",
+        konkName: typeof record.konkName === "string" ? record.konkName : "",
+        prodName: typeof record.prodName === "string" ? record.prodName : "",
       });
     }
   } catch {

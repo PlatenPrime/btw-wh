@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import * as LabelPrimitive from "@radix-ui/react-label"
+import * as React from "react";
+import * as LabelPrimitive from "@radix-ui/react-label";
 
-import { typography } from "@/lib/typography"
-import { cn } from "@/lib/utils"
+import { typography } from "@/lib/typography";
+import { cn } from "@/lib/utils";
 
 function Label({
   className,
@@ -17,11 +17,11 @@ function Label({
         "flex items-center gap-2",
         typography.formLabel,
         "select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
-export { Label }
+export { Label };

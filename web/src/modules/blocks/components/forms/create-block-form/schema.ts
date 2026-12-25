@@ -9,4 +9,3 @@ export type CreateBlockFormValues = z.infer<typeof createBlockSchema>;
 export const createBlockDefaultValues: CreateBlockFormValues = {
   title: "",
 };
-

@@ -23,8 +23,8 @@ export function DeleteInvalidSkusDialog({
   open,
   onOpenChange,
 }: DeleteInvalidSkusDialogProps) {
-  const [selectedKonkOrAll, setSelectedKonkOrAll] = useState(
-    () => defaultKonkSelection(filterKonkName),
+  const [selectedKonkOrAll, setSelectedKonkOrAll] = useState(() =>
+    defaultKonkSelection(filterKonkName),
   );
   const { startTask, isStarting } = useStartApiTask();
 

@@ -16,8 +16,7 @@ export function useKasksByDateQuery({
 
   return useQuery<GetKasksByDateResponse>({
     queryKey: ["kasks", "by-date", { date: debouncedDate }],
-    queryFn: ({ signal }) =>
-      getKasksByDate({ date: debouncedDate, signal }),
+    queryFn: ({ signal }) => getKasksByDate({ date: debouncedDate, signal }),
     placeholderData: keepPreviousData,
     enabled: enabled && !!debouncedDate,
     staleTime: 2 * 60 * 1000,

@@ -45,7 +45,10 @@ export function useMovePalletPosesMutation({
           });
         }
         queryClient.invalidateQueries({
-          queryKey: ["poses", { by: "pallet", palletId: data.targetPallet._id }],
+          queryKey: [
+            "poses",
+            { by: "pallet", palletId: data.targetPallet._id },
+          ],
         });
         queryClient.invalidateQueries({
           queryKey: ["pallets", { rowId: data.targetPallet.row }],

@@ -26,4 +26,3 @@ export function useCreatePosDialog({
     handleCancel,
   };
 }
-

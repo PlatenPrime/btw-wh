@@ -37,7 +37,7 @@ export function SkuSalesChartView({
           />
           <Label
             htmlFor="sku-sales-chart-show-sales"
-            className="cursor-pointer text-sm text-muted-foreground"
+            className="text-muted-foreground cursor-pointer text-sm"
           >
             Продажі (шт)
           </Label>
@@ -51,7 +51,7 @@ export function SkuSalesChartView({
           />
           <Label
             htmlFor="sku-sales-chart-show-revenue"
-            className="cursor-pointer text-sm text-muted-foreground"
+            className="text-muted-foreground cursor-pointer text-sm"
           >
             Виручка (грн)
           </Label>
@@ -65,7 +65,7 @@ export function SkuSalesChartView({
             showRevenue={showRevenue}
           />
         ) : (
-          <div className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
+          <div className="text-muted-foreground rounded-md border border-dashed p-4 text-center text-sm">
             Увімкніть хоча б одну серію: Продажі або Виручка.
           </div>
         )}

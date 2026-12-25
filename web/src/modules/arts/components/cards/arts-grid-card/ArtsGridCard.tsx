@@ -10,7 +10,5 @@ export function ArtsGridCard({ art }: GridCardProps) {
   const nameukr =
     rawNameukr.length > 50 ? rawNameukr.slice(0, 47) + "..." : rawNameukr;
 
-  return (
-    <ArtsGridCardView artikul={art.artikul} nameukr={nameukr} />
-  );
+  return <ArtsGridCardView artikul={art.artikul} nameukr={nameukr} />;
 }

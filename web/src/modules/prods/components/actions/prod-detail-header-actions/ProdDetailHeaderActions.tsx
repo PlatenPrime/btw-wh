@@ -12,7 +12,9 @@ interface ProdDetailHeaderActionsProps {
   prod: ProdDto;
 }
 
-export function ProdDetailHeaderActions({ prod }: ProdDetailHeaderActionsProps) {
+export function ProdDetailHeaderActions({
+  prod,
+}: ProdDetailHeaderActionsProps) {
   const navigate = useNavigate();
   const { hasRole } = useAuth();
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);

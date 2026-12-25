@@ -1,7 +1,7 @@
 export function updateSearchParams(
   params: URLSearchParams,
   updates: Record<string, string>,
-  setParams: (params: URLSearchParams) => void
+  setParams: (params: URLSearchParams) => void,
 ) {
   const newParams = new URLSearchParams(params.toString());
   Object.entries(updates).forEach(([key, value]) => {

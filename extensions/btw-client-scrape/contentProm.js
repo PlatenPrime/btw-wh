@@ -1,3 +1,4 @@
+import { isClientCaptchaDocument } from "./detectClientCaptcha.js";
 import { isClientRateLimitedDocument } from "./detectClientRateLimit.js";
 import {
   extractPromUaCsrfToken,
@@ -6,19 +7,28 @@ import {
   isPromUaHtmlOutOfStock,
 } from "./parsePromUaPage.js";
 import {
+  hasPromUaCartListPayload,
+  isPromUaCartItemsLimitReached,
   parsePromUaAddProductResponse,
+  parsePromUaCartList,
   parsePromUaChangeQuantityResponse,
 } from "./parsePromUaCart.js";
 import {
   ADD_PRODUCT_TO_CART_QUERY,
   CART_CHANGE_PRODUCT_QUANTITY_QUERY,
+  CART_LIST_QUERY,
+  CART_LIST_CONTEXT_QUERY,
   PROMUA_CART_PROBE_QUANTITY,
+  PROMUA_CART_REMOVE_QUANTITY,
   buildPromUaGraphqlUrl,
 } from "./promUaGraphql.js";
 
 const CSRF_WAIT_MS = 3_000;
 const PRESENCE_WAIT_MS = 4_000;
 const POLL_MS = 200;
+const CART_SWEEP_PASSES = 3;
+
+let cartKnownEmpty = false;
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -47,6 +57,9 @@ function httpErrorCode(prefix, status, body) {
 async function waitForCsrfToken() {
   const started = Date.now();
   while (Date.now() - started < CSRF_WAIT_MS) {
+    if (isClientCaptchaDocument(document, location.href)) {
+      return undefined;
+    }
     const token = extractPromUaCsrfToken(
       document.documentElement.outerHTML,
       document.cookie,
@@ -60,10 +73,18 @@ async function waitForCsrfToken() {
   );
 }
 
+function isPromProductMarkupReady() {
+  return Boolean(
+    document.querySelector('[data-qaid="presence_data"]') ||
+      document.querySelector('button[data-qaid="buy-button"]') ||
+      isClientCaptchaDocument(document, location.href),
+  );
+}
+
 async function waitForPresenceNode() {
   const started = Date.now();
   while (Date.now() - started < PRESENCE_WAIT_MS) {
-    if (document.querySelector('[data-qaid="presence_data"]')) {
+    if (isPromProductMarkupReady()) {
       return;
     }
     await delay(POLL_MS);
@@ -127,15 +148,131 @@ async function removeCartItem({ productId, cartId, cartItemId, csrfToken }) {
   return res.ok;
 }
 
-async function cleanupCart(productId, cartId, cartItemId, csrfToken) {
-  const removed = await removeCartItem({
-    productId,
-    cartId,
-    cartItemId,
+async function removeCartItemByZeroQty({ productId, cartId, csrfToken }) {
+  if (!cartId) return false;
+  const changeResp = await postGraphql(
+    "CartChangeProductQuantity",
+    CART_CHANGE_PRODUCT_QUANTITY_QUERY,
+    {
+      payload: {
+        productId: toGraphqlProductId(productId),
+        quantity: PROMUA_CART_REMOVE_QUANTITY,
+        source: "COMPANY_SITE",
+      },
+      cartId,
+      source: "COMPANY_SITE",
+    },
     csrfToken,
-  });
-  if (removed) return true;
-  return removeCartItem({ productId, cartId, cartItemId, csrfToken });
+  );
+  if (changeResp.status >= 400) return false;
+  const parsed = parsePromUaChangeQuantityResponse(changeResp.body, productId);
+  return parsed.kind === "set" || (parsed.kind === "recalculated" && parsed.quantity === 0);
+}
+
+function isGraphqlFailed(resp) {
+  return (
+    resp.status >= 400 ||
+    (resp.body &&
+      typeof resp.body === "object" &&
+      Array.isArray(resp.body.errors) &&
+      resp.body.errors.length > 0)
+  );
+}
+
+async function listCartItems(csrfToken) {
+  const attempts = [
+    { name: "CompanySiteCartList", query: CART_LIST_QUERY },
+    { name: "CompanySiteCartListContext", query: CART_LIST_CONTEXT_QUERY },
+  ];
+
+  for (const attempt of attempts) {
+    const resp = await postGraphql(
+      attempt.name,
+      attempt.query,
+      { viewerSource: "COMPANY_SITE" },
+      csrfToken,
+    );
+    if (resp.status === 429) {
+      return { rateLimited: true, failed: false, items: [] };
+    }
+    if (isGraphqlFailed(resp) || !hasPromUaCartListPayload(resp.body)) {
+      continue;
+    }
+    return {
+      rateLimited: false,
+      failed: false,
+      items: parsePromUaCartList(resp.body).items,
+    };
+  }
+
+  return { rateLimited: false, failed: true, items: [] };
+}
+
+async function removeCartEntries(items, csrfToken) {
+  for (const item of items) {
+    await removeCartItem({
+      productId: item.productId,
+      cartId: item.cartId,
+      cartItemId: item.cartItemId,
+      csrfToken,
+    });
+  }
+}
+
+async function removeLeftoverEntriesByZeroQty(items, csrfToken) {
+  for (const item of items) {
+    await removeCartItemByZeroQty({
+      productId: item.productId,
+      cartId: item.cartId,
+      csrfToken,
+    });
+  }
+}
+
+async function ensureCartEmpty(csrfToken) {
+  cartKnownEmpty = false;
+  for (let pass = 0; pass < CART_SWEEP_PASSES; pass += 1) {
+    const listed = await listCartItems(csrfToken);
+    if (listed.rateLimited) {
+      return { ok: false, rateLimited: true };
+    }
+    if (listed.failed) {
+      return { ok: false, error: "cart_list_failed" };
+    }
+    if (listed.items.length === 0) {
+      cartKnownEmpty = true;
+      return { ok: true };
+    }
+
+    await removeCartEntries(listed.items, csrfToken);
+
+    const afterDelete = await listCartItems(csrfToken);
+    if (afterDelete.rateLimited) {
+      return { ok: false, rateLimited: true };
+    }
+    if (afterDelete.failed) {
+      return { ok: false, error: "cart_list_failed" };
+    }
+    if (afterDelete.items.length === 0) {
+      cartKnownEmpty = true;
+      return { ok: true };
+    }
+
+    await removeLeftoverEntriesByZeroQty(afterDelete.items, csrfToken);
+  }
+
+  const leftover = await listCartItems(csrfToken);
+  if (leftover.rateLimited) {
+    return { ok: false, rateLimited: true };
+  }
+  if (leftover.failed) {
+    return { ok: false, error: "cart_list_failed" };
+  }
+  if (leftover.items.length === 0) {
+    cartKnownEmpty = true;
+    return { ok: true };
+  }
+  return { ok: false, error: "cart_not_empty" };
 }
 
 async function addProduct(productId, csrfToken) {
@@ -154,10 +291,43 @@ async function addProduct(productId, csrfToken) {
   );
 }
 
-async function probeCart(productId, csrfToken) {
+function mergeCleanupOutcome(outcome, cleanup) {
+  if (cleanup.rateLimited && outcome && !outcome.rateLimited) {
+    return { rateLimited: true };
+  }
+  if (!cleanup.ok && outcome && !outcome.error && !outcome.rateLimited) {
+    return { error: cleanup.error || "cart_not_empty" };
+  }
+  if (!cleanup.ok && !outcome) {
+    return { error: cleanup.error || "cart_not_empty" };
+  }
+  return outcome;
+}
+
+function isProductAlreadyInCart(body) {
+  return Boolean(
+    body &&
+      typeof body === "object" &&
+      body.data &&
+      body.data.cartAddProduct &&
+      body.data.cartAddProduct.__typename === "ProductAlreadyInCartError",
+  );
+}
+
+async function probeCartOnce(productId, csrfToken) {
   let addResp = await addProduct(productId, csrfToken);
   if (addResp.status === 429) {
     return { rateLimited: true };
+  }
+
+  if (addResp.status < 400 && isPromUaCartItemsLimitReached(addResp.body)) {
+    const swept = await ensureCartEmpty(csrfToken);
+    if (swept.rateLimited) return { rateLimited: true };
+    if (!swept.ok) return { error: "cart_limit_not_cleared" };
+    addResp = await addProduct(productId, csrfToken);
+    if (addResp.status === 429) {
+      return { rateLimited: true };
+    }
   }
 
   let addResult =
@@ -165,16 +335,9 @@ async function probeCart(productId, csrfToken) {
       ? parsePromUaAddProductResponse(addResp.body, productId)
       : { kind: "error" };
 
-  if (
-    addResp.status < 400 &&
-    addResult.kind === "error" &&
-    addResp.body &&
-    typeof addResp.body === "object" &&
-    addResp.body.data &&
-    addResp.body.data.cartAddProduct &&
-    addResp.body.data.cartAddProduct.__typename === "ProductAlreadyInCartError"
-  ) {
-    await cleanupCart(productId, null, null, csrfToken);
+  if (addResp.status < 400 && addResult.kind === "error" && isProductAlreadyInCart(addResp.body)) {
+    const swept = await ensureCartEmpty(csrfToken);
+    if (swept.rateLimited) return { rateLimited: true };
     addResp = await addProduct(productId, csrfToken);
     if (addResp.status === 429) {
       return { rateLimited: true };
@@ -210,13 +373,6 @@ async function probeCart(productId, csrfToken) {
     csrfToken,
   );
 
-  await cleanupCart(
-    productId,
-    addResult.cartId,
-    addResult.cartItemId,
-    csrfToken,
-  );
-
   if (changeResp.status === 429) {
     return { rateLimited: true };
   }
@@ -225,10 +381,8 @@ async function probeCart(productId, csrfToken) {
       error: httpErrorCode("change_http", changeResp.status, changeResp.body),
     };
   }
-  const changeResult = parsePromUaChangeQuantityResponse(
-    changeResp.body,
-    productId,
-  );
+
+  const changeResult = parsePromUaChangeQuantityResponse(changeResp.body, productId);
   if (changeResult.kind !== "recalculated") {
     return { error: "change_not_recalculated" };
   }
@@ -240,29 +394,105 @@ async function probeCart(productId, csrfToken) {
   };
 }
 
-async function scrapePromProduct() {
+async function probeCart(productId, csrfToken) {
+  if (!cartKnownEmpty) {
+    const emptied = await ensureCartEmpty(csrfToken);
+    if (emptied.rateLimited) return { rateLimited: true };
+    if (!emptied.ok) return { error: emptied.error || "cart_not_empty" };
+  }
+
+  let outcome;
+  try {
+    outcome = await probeCartOnce(productId, csrfToken);
+  } finally {
+    const cleanup = await ensureCartEmpty(csrfToken);
+    outcome = mergeCleanupOutcome(outcome, cleanup);
+  }
+
+  return outcome;
+}
+
+async function readPromProductHtml() {
   await waitForPresenceNode();
   const html = document.documentElement.outerHTML;
   const sourceUrl = location.href;
+  if (isClientCaptchaDocument(document, sourceUrl)) {
+    return { captchaRequired: true, html, sourceUrl };
+  }
+  if (isClientRateLimitedDocument(document)) {
+    return { rateLimited: true, html, sourceUrl };
+  }
   const productId = extractPromUaProductId(sourceUrl);
   if (!productId) {
     return { error: "missing_product_id", html, sourceUrl };
   }
-  if (isPromUaHtmlOutOfStock(document)) {
-    return { html, sourceUrl, oos: true };
+  return {
+    html,
+    sourceUrl,
+    productId,
+    oos: isPromUaHtmlOutOfStock(document),
+  };
+}
+
+async function probePromCart(productId) {
+  if (!productId) {
+    return { error: "missing_product_id" };
+  }
+  if (isClientCaptchaDocument(document, location.href)) {
+    return {
+      captchaRequired: true,
+      html: document.documentElement.outerHTML,
+      sourceUrl: location.href,
+    };
+  }
+  if (isClientRateLimitedDocument(document)) {
+    return { rateLimited: true, html: document.documentElement.outerHTML };
   }
   const csrfToken = await waitForCsrfToken();
+  if (isClientCaptchaDocument(document, location.href)) {
+    return {
+      captchaRequired: true,
+      html: document.documentElement.outerHTML,
+      sourceUrl: location.href,
+    };
+  }
   const probe = await probeCart(productId, csrfToken);
   if (probe.rateLimited) {
-    return { html, sourceUrl, rateLimited: true };
+    return { rateLimited: true };
   }
   if (probe.error) {
-    return { html, sourceUrl, error: probe.error };
+    return { error: probe.error };
   }
-  return { html, sourceUrl, cart: probe.cart };
+  return { cart: probe.cart };
+}
+
+async function scrapePromProduct() {
+  const htmlResult = await readPromProductHtml();
+  if (htmlResult.captchaRequired || htmlResult.rateLimited || htmlResult.error) {
+    return htmlResult;
+  }
+  if (htmlResult.oos) {
+    return htmlResult;
+  }
+  const probe = await probePromCart(htmlResult.productId);
+  if (probe.captchaRequired || probe.rateLimited) {
+    return { ...probe, html: htmlResult.html, sourceUrl: htmlResult.sourceUrl };
+  }
+  if (probe.error) {
+    return { html: htmlResult.html, sourceUrl: htmlResult.sourceUrl, error: probe.error };
+  }
+  return { html: htmlResult.html, sourceUrl: htmlResult.sourceUrl, cart: probe.cart };
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (isClientCaptchaDocument(document, location.href)) {
+    sendResponse({
+      captchaRequired: true,
+      html: document.documentElement.outerHTML,
+      sourceUrl: location.href,
+    });
+    return false;
+  }
   if (isClientRateLimitedDocument(document)) {
     sendResponse({ rateLimited: true, html: document.documentElement.outerHTML });
     return false;
@@ -274,6 +504,28 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       hasListingMarkup: hasPromUaListingMarkup(document),
     });
     return false;
+  }
+  if (message && message.type === "GET_PROM_PRODUCT_HTML") {
+    readPromProductHtml()
+      .then(sendResponse)
+      .catch((err) => {
+        sendResponse({
+          error: err instanceof Error ? err.message : String(err),
+          html: document.documentElement.outerHTML,
+          sourceUrl: location.href,
+        });
+      });
+    return true;
+  }
+  if (message && message.type === "PROBE_PROM_CART") {
+    probePromCart(message.productId)
+      .then(sendResponse)
+      .catch((err) => {
+        sendResponse({
+          error: err instanceof Error ? err.message : String(err),
+        });
+      });
+    return true;
   }
   if (message && message.type === "SCRAPE_PROM_PRODUCT") {
     scrapePromProduct()

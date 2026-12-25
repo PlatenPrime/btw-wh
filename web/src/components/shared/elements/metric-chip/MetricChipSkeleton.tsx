@@ -9,7 +9,7 @@ export function MetricChipSkeleton({ className }: MetricChipSkeletonProps) {
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-xl border border-border/50 px-2.5 py-2 shadow-elevation-1 glass-inset",
+        "border-border/50 shadow-elevation-1 glass-inset flex items-center gap-2 rounded-xl border px-2.5 py-2",
         className,
       )}
     >

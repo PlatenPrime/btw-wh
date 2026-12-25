@@ -19,13 +19,13 @@ export function ClientScrapeContainerSkeleton() {
         <Skeleton className="h-5 w-44" />
         <div className="grid gap-3 md:grid-cols-3">
           <div className="min-w-0">
-            <ClientScrapeKonkCardSkeleton />
+            <ClientScrapeKonkCardSkeleton showDaySwitch />
           </div>
           <div className="min-w-0">
-            <ClientScrapeKonkCardSkeleton />
+            <ClientScrapeKonkCardSkeleton showDaySwitch />
           </div>
           <div className="min-w-0">
-            <ClientScrapeKonkCardSkeleton />
+            <ClientScrapeKonkCardSkeleton showDaySwitch />
           </div>
         </div>
       </section>

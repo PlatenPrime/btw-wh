@@ -7,4 +7,3 @@ export function ArtsUtils() {
     </SidebarInsetLayout>
   );
 }
-

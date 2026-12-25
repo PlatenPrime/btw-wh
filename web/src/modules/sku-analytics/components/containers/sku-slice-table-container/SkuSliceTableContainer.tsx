@@ -38,8 +38,7 @@ export function SkuSliceTableContainer({
   );
 
   const patchSkuId = patchTarget?.sku?._id ?? "";
-  const patchSkuTitle =
-    patchTarget?.sku?.title || patchTarget?.productId || "";
+  const patchSkuTitle = patchTarget?.sku?.title || patchTarget?.productId || "";
 
   return (
     <>

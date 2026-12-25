@@ -14,6 +14,3 @@ export function ZonesGridSkeleton({ count = 20 }: ZonesGridSkeletonProps) {
     </SurfaceSection>
   );
 }
-
-
-

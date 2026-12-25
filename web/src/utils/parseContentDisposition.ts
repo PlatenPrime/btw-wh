@@ -24,7 +24,7 @@ export function parseContentDisposition(
   const filenameStarMatch = contentDisposition.match(/filename\*=([^;]+)/i);
   if (filenameStarMatch) {
     let filenameStarValue = filenameStarMatch[1].trim();
-    
+
     // Убираем кавычки если есть
     filenameStarValue = filenameStarValue.replace(/^["']|["']$/g, "");
 
@@ -59,7 +59,9 @@ export function parseContentDisposition(
 
   // Fallback на обычный filename
   // Форматы: filename="value" или filename=value
-  const filenameMatch = contentDisposition.match(/filename[^=]*=\s*"([^"]+)"|filename[^=]*=\s*([^;,\s]+)/i);
+  const filenameMatch = contentDisposition.match(
+    /filename[^=]*=\s*"([^"]+)"|filename[^=]*=\s*([^;,\s]+)/i,
+  );
   if (filenameMatch) {
     const filename = (filenameMatch[1] || filenameMatch[2] || "").trim();
     if (filename) {
@@ -70,4 +72,3 @@ export function parseContentDisposition(
   // Если ничего не найдено, возвращаем fallback
   return fallbackFilename;
 }
-

@@ -13,7 +13,7 @@ interface ArtikulImageLinkProps {
   target?: "_blank" | "_self" | "_parent" | "_top";
 }
 
-export  function ArtikulImageLink({
+export function ArtikulImageLink({
   artikul,
   nameukr,
   bage,
@@ -29,7 +29,7 @@ export  function ArtikulImageLink({
         target={target || "_blank"}
         className="flex h-full w-full flex-col justify-between hover:underline"
       >
-        <div className="flex items-center gap-2" >
+        <div className="flex items-center gap-2">
           <span className={typography.gridTitle}>{artikul}</span>
           {bage && bage}
         </div>

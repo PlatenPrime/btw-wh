@@ -67,7 +67,10 @@ function ExtensionStatus({
   );
 }
 
-function statusLabel(state: AirSkugrSingleFillState, isRunning: boolean): string {
+function statusLabel(
+  state: AirSkugrSingleFillState,
+  isRunning: boolean,
+): string {
   if (state.status === "capturing") {
     return `Зчитування сторінки ${state.pageIndex}…`;
   }
@@ -95,7 +98,11 @@ function secondaryStats(stats: FillSkugrSkusStats): Array<{
   value: number;
 }> {
   return [
-    { key: "promoted", label: "промоут з newsku", value: stats.promotedFromNewsku },
+    {
+      key: "promoted",
+      label: "промоут з newsku",
+      value: stats.promotedFromNewsku,
+    },
     { key: "deduped", label: "дублікати URL", value: stats.dedupedByUrl },
     { key: "noPid", label: "без productId", value: stats.skippedNoProductId },
     {

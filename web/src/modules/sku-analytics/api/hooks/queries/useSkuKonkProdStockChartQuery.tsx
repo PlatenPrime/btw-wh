@@ -15,7 +15,11 @@ function useStableSkugrIdsKey(skugrIds?: string[]) {
   return useMemo(
     () =>
       skugrIds?.length
-        ? [...skugrIds].map((id) => id.trim()).filter(Boolean).sort().join(",")
+        ? [...skugrIds]
+            .map((id) => id.trim())
+            .filter(Boolean)
+            .sort()
+            .join(",")
         : "",
     [skugrIds],
   );

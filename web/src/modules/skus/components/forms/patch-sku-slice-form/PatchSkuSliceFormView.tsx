@@ -16,10 +16,7 @@ import { CalendarIcon, Plus, Trash2 } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Controller, type UseFormReturn } from "react-hook-form";
 import { PatchSkuSliceFormSkeleton } from "./PatchSkuSliceFormSkeleton";
-import type {
-  PatchSkuSliceFormData,
-  PatchSkuSliceFormMode,
-} from "./schema";
+import type { PatchSkuSliceFormData, PatchSkuSliceFormMode } from "./schema";
 
 const DATE_API_FORMAT = "yyyy-MM-dd";
 
@@ -100,23 +97,16 @@ export function PatchSkuSliceFormView({
   const showStockPriceFields =
     !isDateMode || (!isPreviewLoading && !previewErrorMessage);
   const periodsError =
-    typeof errors.periods?.message === "string"
-      ? errors.periods.message
-      : null;
+    typeof errors.periods?.message === "string" ? errors.periods.message : null;
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col gap-4"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       <p className={typography.pageDescription}>
         Ручне виправлення залишку й ціни в історії. Не знімає дані з сайту.
         Нічні автокоректи орієнтуються на ці числа. Для періоду або кількох
         періодів — однакові значення на всі дні одним збереженням.
       </p>
-      {skuTitle ? (
-        <p className={typography.caption}>{skuTitle}</p>
-      ) : null}
+      {skuTitle ? <p className={typography.caption}>{skuTitle}</p> : null}
 
       <div className="flex flex-col gap-2">
         <Label id="patch-sku-slice-mode-label">Режим</Label>
@@ -339,9 +329,7 @@ export function PatchSkuSliceFormView({
                     emptyAsNaN
                     value={field.value}
                     onNumberChange={(next) =>
-                      field.onChange(
-                        next === undefined ? Number.NaN : next,
-                      )
+                      field.onChange(next === undefined ? Number.NaN : next)
                     }
                     onBlur={field.onBlur}
                     disabled={isSubmitting}
@@ -365,9 +353,7 @@ export function PatchSkuSliceFormView({
                     emptyAsNaN
                     value={field.value}
                     onNumberChange={(next) =>
-                      field.onChange(
-                        next === undefined ? Number.NaN : next,
-                      )
+                      field.onChange(next === undefined ? Number.NaN : next)
                     }
                     onBlur={field.onBlur}
                     disabled={isSubmitting}

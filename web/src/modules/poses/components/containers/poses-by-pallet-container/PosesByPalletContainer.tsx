@@ -5,8 +5,6 @@ interface PosesByPalletContainerProps {
   poses: IPos[];
 }
 
-export function PosesByPalletContainer({
-  poses,
-}: PosesByPalletContainerProps) {
+export function PosesByPalletContainer({ poses }: PosesByPalletContainerProps) {
   return <PosesByPalletContainerView poses={poses} />;
 }

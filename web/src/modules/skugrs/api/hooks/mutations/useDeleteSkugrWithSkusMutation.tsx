@@ -9,7 +9,9 @@ export function useDeleteSkugrWithSkusMutation() {
     mutationFn: (skugrId: string) => deleteSkugrWithSkus(skugrId),
     onSuccess: (res, skugrId) => {
       void queryClient.invalidateQueries({ queryKey: ["skugrs"] });
-      void queryClient.invalidateQueries({ queryKey: ["skugrs", "id", skugrId] });
+      void queryClient.invalidateQueries({
+        queryKey: ["skugrs", "id", skugrId],
+      });
       void queryClient.invalidateQueries({ queryKey: ["skusBySkugr"] });
       void queryClient.invalidateQueries({ queryKey: ["skusCatalog"] });
       void queryClient.invalidateQueries({ queryKey: ["skusByKonk"] });

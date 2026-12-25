@@ -1,5 +1,8 @@
 import { apiClient } from "@/lib/apiClient";
-import type { PalletResponse, UpdatePalletDto } from "@/modules/pallets/api/types";
+import type {
+  PalletResponse,
+  UpdatePalletDto,
+} from "@/modules/pallets/api/types";
 
 export const updatePallet = async (
   id: string,

@@ -9,7 +9,7 @@ export function ApiTasksListContainerSkeleton() {
           key={index}
           className="flex-row items-center justify-between gap-3"
         >
-          <div className="min-w-0 flex flex-1 flex-col gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-48" />
             <Skeleton className="h-3 w-36" />
             <Skeleton className="h-3 w-64" />

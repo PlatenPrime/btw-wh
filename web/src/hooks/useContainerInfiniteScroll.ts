@@ -36,7 +36,7 @@ export function useContainerInfiniteScroll({
         root, // скролл-контейнер
         rootMargin,
         threshold,
-      }
+      },
     );
 
     observer.observe(el);
@@ -44,15 +44,20 @@ export function useContainerInfiniteScroll({
     return () => {
       observer.disconnect();
     };
-  }, [hasNextPage, isFetching, fetchNextPage, containerRef, rootMargin, threshold]);
+  }, [
+    hasNextPage,
+    isFetching,
+    fetchNextPage,
+    containerRef,
+    rootMargin,
+    threshold,
+  ]);
 
   return bottomRef;
 }
 
-
 // Использование
 // В компоненте:
-
 
 // import { useRef } from "react";
 // import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
@@ -68,22 +73,15 @@ export function useContainerInfiniteScroll({
 //   containerRef: scrollContainerRef,
 // });
 
-
-
-
 // JSX разметка:
 
 // <div ref={scrollContainerRef} className="overflow-auto h-[80vh]">
 //   {/* Список карточек */}
 //   <Grid arts={data} isPending={isPending} isFetching={isFetchingNextPage} />
-  
+
 //   {/* Точка триггера */}
 //   <div ref={bottomRef} className="h-16" />
 // </div>
-
-
-
-
 
 // Советы
 // В tailwind обязательно добавь overflow-auto или overflow-y-scroll и фиксированную высоту контейнеру.

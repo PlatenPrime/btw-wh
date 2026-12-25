@@ -28,10 +28,10 @@ export function BtradeSliceTableContainerView({
         <TableHeader>
           <TableRow>
             <TableHead className="min-w-[220px]">Артикул</TableHead>
-            <TableHead className="w-[1%] whitespace-nowrap text-right">
+            <TableHead className="w-[1%] text-right whitespace-nowrap">
               Залишок
             </TableHead>
-            <TableHead className="w-[1%] whitespace-nowrap text-right">
+            <TableHead className="w-[1%] text-right whitespace-nowrap">
               Ціна
             </TableHead>
           </TableRow>

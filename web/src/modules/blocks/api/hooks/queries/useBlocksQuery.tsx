@@ -15,4 +15,3 @@ export function useBlocksQuery({ enabled = true }: UseBlocksQueryParams = {}) {
     staleTime: 5 * 60 * 1000,
   });
 }
-

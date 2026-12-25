@@ -83,7 +83,8 @@ export function RunPostCorrectionsDialogView({
       <div className="grid gap-4">
         <p className={typography.pageDescription}>
           Після запуску вікно закриється одразу — робота йде у фоні. Результат
-          прийде сповіщенням. Період — до {POST_CORRECTIONS_MAX_RANGE_DAYS} днів.
+          прийде сповіщенням. Період — до {POST_CORRECTIONS_MAX_RANGE_DAYS}{" "}
+          днів.
         </p>
 
         <div className="flex flex-col gap-2">

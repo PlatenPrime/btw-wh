@@ -32,7 +32,9 @@ export function CreateProdForm({ onSuccess, onCancel }: CreateProdFormProps) {
     } catch (error) {
       form.setError("root", {
         message:
-          error instanceof Error ? error.message : "Помилка створення виробника",
+          error instanceof Error
+            ? error.message
+            : "Помилка створення виробника",
       });
     }
   };

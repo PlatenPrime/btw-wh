@@ -8,7 +8,11 @@ interface BlockZonesListProps {
   onRemove?: (zone: ZoneWithBlockDto) => void;
 }
 
-export function BlockZonesList({ zones, isEditMode = false, onRemove }: BlockZonesListProps) {
+export function BlockZonesList({
+  zones,
+  isEditMode = false,
+  onRemove,
+}: BlockZonesListProps) {
   return (
     <SurfaceSection className="grid grid-cols-1 gap-2 p-2">
       {zones.map((zone) => (
@@ -22,4 +26,3 @@ export function BlockZonesList({ zones, isEditMode = false, onRemove }: BlockZon
     </SurfaceSection>
   );
 }
-

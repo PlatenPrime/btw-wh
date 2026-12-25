@@ -66,12 +66,13 @@ const INCLUDE_IMAGES_KINDS = new Set<ExcelJobKind>([
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function hasIsoRange(dateFrom: string, dateTo: string): boolean {
-  return (
-    ISO_DATE.test(dateFrom) && ISO_DATE.test(dateTo) && dateFrom <= dateTo
-  );
+  return ISO_DATE.test(dateFrom) && ISO_DATE.test(dateTo) && dateFrom <= dateTo;
 }
 
-function periodReady(period: ExcelReportPeriod, draft: ExcelReportOrderDraft): boolean {
+function periodReady(
+  period: ExcelReportPeriod,
+  draft: ExcelReportOrderDraft,
+): boolean {
   if (period === "none") return true;
   if (period === "since") return ISO_DATE.test(draft.since);
   return hasIsoRange(draft.dateFrom, draft.dateTo);
@@ -112,10 +113,16 @@ function refinementsReady(
   file: ExcelReportFileDef,
   draft: ExcelReportOrderDraft,
 ): boolean {
-  if (file.refinements.includes("stock-metrics") && draft.stockMetrics.length === 0) {
+  if (
+    file.refinements.includes("stock-metrics") &&
+    draft.stockMetrics.length === 0
+  ) {
     return false;
   }
-  if (file.refinements.includes("sales-metrics") && draft.salesMetrics.length === 0) {
+  if (
+    file.refinements.includes("sales-metrics") &&
+    draft.salesMetrics.length === 0
+  ) {
     return false;
   }
   return true;
@@ -262,7 +269,9 @@ function buildParams(
             konk: draft.konk,
             prod: draft.prod,
             metrics: [...draft.salesMetrics],
-            ...(draft.salesSort === "default" ? {} : { sortBy: draft.salesSort }),
+            ...(draft.salesSort === "default"
+              ? {}
+              : { sortBy: draft.salesSort }),
           }),
         ),
       );

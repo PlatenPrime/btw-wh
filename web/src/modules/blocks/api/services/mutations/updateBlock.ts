@@ -16,4 +16,3 @@ export const updateBlock = async ({
 
   return res.data;
 };
-

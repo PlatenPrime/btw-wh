@@ -23,4 +23,3 @@ export function useAddZonesToSegmentDialog({
     handleCancel,
   };
 }
-

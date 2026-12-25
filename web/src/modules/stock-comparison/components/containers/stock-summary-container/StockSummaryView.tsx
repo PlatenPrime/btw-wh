@@ -19,10 +19,11 @@ function formatPercent(value: number | null): string {
 }
 
 function DiffIndicator({ value }: { value: number | null }) {
-  if (value === null) return <Minus className="h-4 w-4 text-muted-foreground" />;
-  if (value > 0) return <ArrowUp className="h-4 w-4 text-success" />;
-  if (value < 0) return <ArrowDown className="h-4 w-4 text-destructive" />;
-  return <Minus className="h-4 w-4 text-muted-foreground" />;
+  if (value === null)
+    return <Minus className="text-muted-foreground h-4 w-4" />;
+  if (value > 0) return <ArrowUp className="text-success h-4 w-4" />;
+  if (value < 0) return <ArrowDown className="text-destructive h-4 w-4" />;
+  return <Minus className="text-muted-foreground h-4 w-4" />;
 }
 
 function getDiffColor(value: number | null): string {
@@ -70,14 +71,24 @@ function StockSummaryCard({
             <span className="text-muted-foreground text-sm">Зміна</span>
             <div className="flex items-center gap-1.5">
               <DiffIndicator value={diffNumeric} />
-              <span className={cn("text-sm font-semibold", getDiffColor(diffNumeric))}>
+              <span
+                className={cn(
+                  "text-sm font-semibold",
+                  getDiffColor(diffNumeric),
+                )}
+              >
                 {diffValue}
               </span>
             </div>
           </div>
-          <div className="flex items-center justify-between mt-1">
+          <div className="mt-1 flex items-center justify-between">
             <span className="text-muted-foreground text-sm">Зміна, %</span>
-            <span className={cn("text-sm font-semibold", getDiffColor(diffPctNumeric))}>
+            <span
+              className={cn(
+                "text-sm font-semibold",
+                getDiffColor(diffPctNumeric),
+              )}
+            >
               {diffPct}
             </span>
           </div>

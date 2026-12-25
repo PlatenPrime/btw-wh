@@ -63,9 +63,7 @@ export function SkuSelectionComparisonTable({
   const handleExportExcel = useCallback(() => {
     exportSalesShareTableToXlsx({
       rows: rows.map((item) => ({
-        label: item.konkName
-          ? `${item.title} (${item.konkName})`
-          : item.title,
+        label: item.konkName ? `${item.title} (${item.konkName})` : item.title,
         salesPcs: item.salesPcs,
         salesUah: item.salesUah,
         sharePercent: item.share,
@@ -105,7 +103,7 @@ export function SkuSelectionComparisonTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow className="bg-muted/90 border-b-2 border-primary/25 font-semibold hover:bg-muted/90">
+          <TableRow className="bg-muted/90 border-primary/25 hover:bg-muted/90 border-b-2 font-semibold">
             <TableCell className="max-w-[280px] truncate">Усього</TableCell>
             <TableCell />
             <TableCell className="text-right tabular-nums">
@@ -144,7 +142,7 @@ export function SkuSelectionComparisonTable({
                   </Link>
                 </div>
               </TableCell>
-              <TableCell className="max-w-[160px] truncate text-muted-foreground">
+              <TableCell className="text-muted-foreground max-w-[160px] truncate">
                 {item.konkName}
               </TableCell>
               <TableCell className="text-right tabular-nums">

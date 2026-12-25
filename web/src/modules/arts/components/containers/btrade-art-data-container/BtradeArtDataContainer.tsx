@@ -13,15 +13,19 @@ export function BtradeArtDataContainer({
     return (
       <EntityNotFound
         title="Дані про товар не знайдені"
-        description={message || `Товар з артикулом ${artikul} відсутній на sharik.ua`}
+        description={
+          message || `Товар з артикулом ${artikul} відсутній на sharik.ua`
+        }
         onRetry={onRetry}
-        className="border border-dashed border-border bg-transparent px-3 py-2 shadow-none [&_[data-slot=card-content]]:px-0 [&_[data-slot=card-content]]:pb-2 [&_[data-slot=card-header]]:px-0 [&_[data-slot=card-header]]:py-0"
+        className="border-border border border-dashed bg-transparent px-3 py-2 shadow-none [&_[data-slot=card-content]]:px-0 [&_[data-slot=card-content]]:pb-2 [&_[data-slot=card-header]]:px-0 [&_[data-slot=card-header]]:py-0"
       />
     );
   }
 
   if (!data) {
-    return <p className="text-muted-foreground text-sm">Дані тимчасово недоступні</p>;
+    return (
+      <p className="text-muted-foreground text-sm">Дані тимчасово недоступні</p>
+    );
   }
 
   return <BtradeArtDataContainerView data={data} />;

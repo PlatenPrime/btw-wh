@@ -32,7 +32,11 @@ export function ArtsByZoneFetcher({
     );
   }
 
-  if (!artsQuery.data || !artsQuery.data.data || artsQuery.data.data.length === 0) {
+  if (
+    !artsQuery.data ||
+    !artsQuery.data.data ||
+    artsQuery.data.data.length === 0
+  ) {
     return <LoadingNoData description="Ця зона не має артикулів" />;
   }
 
@@ -41,7 +45,10 @@ export function ArtsByZoneFetcher({
       isFetching={artsQuery.isFetching}
       isLoading={artsQuery.isLoading}
     >
-      <ContainerComponent data={artsQuery.data.data} total={artsQuery.data.total} />
+      <ContainerComponent
+        data={artsQuery.data.data}
+        total={artsQuery.data.total}
+      />
     </DataRefetchOverlay>
   );
 }

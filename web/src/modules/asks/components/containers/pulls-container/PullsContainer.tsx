@@ -6,10 +6,6 @@ interface PullsContainerProps {
   isFetching: boolean;
 }
 
-export function PullsContainer({
-  data,
-  isFetching,
-}: PullsContainerProps) {
+export function PullsContainer({ data, isFetching }: PullsContainerProps) {
   return <PullsContainerView data={data} isFetching={isFetching} />;
 }
-

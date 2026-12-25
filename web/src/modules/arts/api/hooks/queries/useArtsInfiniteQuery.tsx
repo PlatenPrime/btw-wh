@@ -28,7 +28,7 @@ export function useArtsInfiniteQuery({
         filters,
         signal,
       }),
-    getNextPageParam: (result  ) => {
+    getNextPageParam: (result) => {
       const nextPage = result.page + 1;
       return nextPage <= result.totalPages ? nextPage : undefined;
     },

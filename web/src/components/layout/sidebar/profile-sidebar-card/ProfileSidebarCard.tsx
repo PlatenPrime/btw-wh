@@ -24,7 +24,7 @@ export function ProfileSidebarCard({
             />
           )}
           <div className="text-sm font-semibold">{user?.fullname}</div>
-          <div className="text-xs text-muted-foreground">@{user?.username}</div>
+          <div className="text-muted-foreground text-xs">@{user?.username}</div>
           <Button
             size="sm"
             variant="outline"

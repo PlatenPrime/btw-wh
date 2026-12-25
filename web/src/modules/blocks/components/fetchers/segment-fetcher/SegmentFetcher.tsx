@@ -2,7 +2,10 @@ import { ContentReveal } from "@/components/shared/motion";
 import { ErrorDisplay } from "@/components/shared/errors";
 import { useSegmentQuery } from "@/modules/blocks/api/hooks/queries/useSegmentQuery";
 import { useZonesBySegmentQuery } from "@/modules/blocks/api/hooks/queries/useZonesBySegmentQuery";
-import type { SegmentDto, ZoneWithSegmentDto } from "@/modules/blocks/api/types";
+import type {
+  SegmentDto,
+  ZoneWithSegmentDto,
+} from "@/modules/blocks/api/types";
 import type { ComponentType } from "react";
 
 interface SegmentFetcherProps {
@@ -64,8 +67,7 @@ export function SegmentFetcher({
     );
   }
 
-  const zones =
-    zonesData?.exists && zonesData?.data ? zonesData.data : [];
+  const zones = zonesData?.exists && zonesData?.data ? zonesData.data : [];
 
   return (
     <ContentReveal lockMotion={isSegmentFetching && !isSegmentLoading}>
@@ -78,4 +80,3 @@ export function SegmentFetcher({
     </ContentReveal>
   );
 }
-

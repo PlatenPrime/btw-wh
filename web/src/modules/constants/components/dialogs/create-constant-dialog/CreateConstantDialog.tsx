@@ -27,7 +27,10 @@ export function CreateConstantDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <CreateConstantDialogView onSuccess={handleSuccess} onCancel={handleCancel} />
+      <CreateConstantDialogView
+        onSuccess={handleSuccess}
+        onCancel={handleCancel}
+      />
     </Dialog>
   );
 }

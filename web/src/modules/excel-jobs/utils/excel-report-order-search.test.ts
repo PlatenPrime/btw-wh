@@ -100,7 +100,9 @@ describe("excel report order search", () => {
     );
     expect(again.toString()).toBe(written.toString());
 
-    const encoded = new URLSearchParams(written.toString().replace(/\+/g, "%20"));
+    const encoded = new URLSearchParams(
+      written.toString().replace(/\+/g, "%20"),
+    );
     expect(sameSearchParams(encoded, written)).toBe(true);
   });
 

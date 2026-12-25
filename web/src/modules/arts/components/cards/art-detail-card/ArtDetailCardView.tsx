@@ -46,7 +46,7 @@ export function ArtDetailCardView({ artData }: ArtDetailCardViewProps) {
   return (
     <DetailPanelCard className="gap-0 overflow-hidden p-0">
       <div className="grid lg:grid-cols-3 lg:items-stretch">
-        <section className="grid min-w-0 gap-3 self-start border-border p-4 sm:p-5 lg:border-r">
+        <section className="border-border grid min-w-0 gap-3 self-start p-4 sm:p-5 lg:border-r">
           <div className="flex min-w-0 items-start gap-4">
             <ArtDialogImage
               artikul={artData.artikul}
@@ -73,12 +73,12 @@ export function ArtDetailCardView({ artData }: ArtDetailCardViewProps) {
           ) : null}
         </section>
 
-        <section className="grid min-w-0 gap-3 self-start border-t border-border p-4 sm:p-5 lg:border-t-0 lg:border-r">
+        <section className="border-border grid min-w-0 gap-3 self-start border-t p-4 sm:p-5 lg:border-t-0 lg:border-r">
           <ArtDetailSectionLabel>Склад</ArtDetailSectionLabel>
           <ArtDetailMetricsPanel artData={artData} />
         </section>
 
-        <section className="grid min-w-0 gap-3 self-start border-t border-border p-4 sm:p-5 lg:border-t-0">
+        <section className="border-border grid min-w-0 gap-3 self-start border-t p-4 sm:p-5 lg:border-t-0">
           <ArtDetailSectionLabel>Sharik.ua</ArtDetailSectionLabel>
           <BtradeArtDataPanel artikul={artData.artikul} variant="embedded" />
         </section>

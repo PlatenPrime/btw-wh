@@ -49,7 +49,9 @@ export function SkuStockBandDiscoverTable({
             <TableHead className="w-[1%] text-center">
               <Checkbox
                 aria-label="Обрати всі"
-                checked={allSelected ? true : someSelected ? "indeterminate" : false}
+                checked={
+                  allSelected ? true : someSelected ? "indeterminate" : false
+                }
                 onCheckedChange={(value) => onToggleAll(value === true)}
                 disabled={selectableIds.length === 0}
               />

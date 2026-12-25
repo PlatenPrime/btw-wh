@@ -136,7 +136,11 @@ describe("buildExcelJobRequest", () => {
   it("sends an empty body for a directory export", () => {
     expect(
       buildExcelJobRequest(
-        draft({ objectId: "directory", fileId: "arts-export", skuTitle: "leak" }),
+        draft({
+          objectId: "directory",
+          fileId: "arts-export",
+          skuTitle: "leak",
+        }),
       ),
     ).toEqual({
       kind: "arts-export",

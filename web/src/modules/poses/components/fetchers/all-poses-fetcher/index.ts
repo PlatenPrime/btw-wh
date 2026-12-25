@@ -1,2 +1,1 @@
 export { AllPosesFetcher } from "./AllPosesFetcher";
-

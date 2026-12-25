@@ -4,8 +4,10 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { getSkus } from "@/modules/skus/api/services/queries/getSkus";
 import type { GetSkusParams, SkusResponseDto } from "@/modules/skus/api/types";
 
-export interface UseSkusByKonkQueryParams
-  extends Omit<GetSkusParams, "konkName"> {
+export interface UseSkusByKonkQueryParams extends Omit<
+  GetSkusParams,
+  "konkName"
+> {
   enabled?: boolean;
 }
 

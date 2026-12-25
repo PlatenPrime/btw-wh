@@ -46,4 +46,3 @@ export function CreateBlockForm({ onSuccess, onCancel }: CreateBlockFormProps) {
     />
   );
 }
-

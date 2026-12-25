@@ -59,7 +59,9 @@ export function SkuKonkProdSkugrGroupsSection({
     if (!list?.length) return [];
 
     const totalMetric =
-      metric === "salesUah" ? (response?.all.salesUah ?? 0) : (response?.all.salesPcs ?? 0);
+      metric === "salesUah"
+        ? (response?.all.salesUah ?? 0)
+        : (response?.all.salesPcs ?? 0);
 
     return list
       .map((item) => ({
@@ -69,7 +71,9 @@ export function SkuKonkProdSkugrGroupsSection({
         salesUah: item.salesUah,
         share:
           totalMetric > 0
-            ? ((metric === "salesUah" ? item.salesUah : item.salesPcs) / totalMetric) * 100
+            ? ((metric === "salesUah" ? item.salesUah : item.salesPcs) /
+                totalMetric) *
+              100
             : 0,
       }))
       .sort(
@@ -103,8 +107,8 @@ export function SkuKonkProdSkugrGroupsSection({
   if (isProdAll) {
     return (
       <p className="text-muted-foreground text-sm">
-        Розподіл продажів по товарних групах доступний лише для конкретного виробника.
-        Оберіть виробника замість «Всі виробники».
+        Розподіл продажів по товарних групах доступний лише для конкретного
+        виробника. Оберіть виробника замість «Всі виробники».
       </p>
     );
   }
@@ -127,7 +131,10 @@ export function SkuKonkProdSkugrGroupsSection({
   if (
     skugrQuery.isError &&
     !skugrQuery.data &&
-    !(isAxiosError(skugrQuery.error) && skugrQuery.error.response?.status === 404)
+    !(
+      isAxiosError(skugrQuery.error) &&
+      skugrQuery.error.response?.status === 404
+    )
   ) {
     return (
       <ErrorDisplay
@@ -157,13 +164,10 @@ export function SkuKonkProdSkugrGroupsSection({
       busyLabel="Оновлення товарних груп…"
       className="rounded-xl"
     >
-      <ChartSection
-        title="Продажі по товарних групах"
-        className="gap-2"
-      >
+      <ChartSection title="Продажі по товарних групах" className="gap-2">
         <div className="grid gap-4">
           {hasActiveSkugrFilter ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               Перелік нижче не враховує обраний фільтр товарних груп для графіка
               вище — відповідний API цей параметр не приймає.
             </p>
@@ -187,7 +191,7 @@ export function SkuKonkProdSkugrGroupsSection({
           {pieRowsForChart.length > 0 ? (
             <SkuKonkProdSkugrGroupsPie rows={pieRowsForChart} metric={metric} />
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               Немає ненульових продажів для діаграми; див. таблицю нижче.
             </p>
           )}

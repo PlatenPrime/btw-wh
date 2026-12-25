@@ -27,8 +27,9 @@ export function DeleteKonkDialogView({
       </DialogHeader>
       <div className="grid gap-4">
         <p className={typography.pageDescription}>
-          Ви впевнені, що хочете видалити конкурента <strong>{konk.title}</strong> (
-          {konk.name})? Цю дію неможливо скасувати.
+          Ви впевнені, що хочете видалити конкурента{" "}
+          <strong>{konk.title}</strong> ({konk.name})? Цю дію неможливо
+          скасувати.
         </p>
         <DialogActions
           onCancel={onCancel}

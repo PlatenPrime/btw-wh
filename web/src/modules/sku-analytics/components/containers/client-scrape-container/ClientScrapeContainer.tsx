@@ -4,6 +4,7 @@ import type {
   ClientSlicePendingPayload,
   ClientSkugrPendingPayload,
 } from "@/modules/sku-analytics/api/types";
+import type { ClientScrapeSliceDayChoice } from "@/modules/sku-analytics/components/cards/client-scrape-konk-card";
 import {
   CLIENT_SCRAPE_KONK_LABEL,
   CLIENT_SCRAPE_KONKS,
@@ -14,7 +15,8 @@ import {
   formatClientScrapeRotation,
   formatPauseRemaining,
 } from "@/modules/sku-analytics/utils/client-scrape-format";
-import { useMemo } from "react";
+import { sliceDateToYmd } from "@/modules/sku-analytics/utils/client-scrape-slice-date";
+import { useEffect, useMemo, useState } from "react";
 import {
   ClientScrapeContainerView,
   type ClientScrapeQueueCardModel,
@@ -29,6 +31,10 @@ export interface ClientScrapeQueueSnapshot<T> {
 export interface ClientScrapeContainerProps {
   konks: KonkDto[];
   sliceQueues: Record<
+    ClientScrapeKonkName,
+    ClientScrapeQueueSnapshot<ClientSlicePendingPayload>
+  >;
+  previousSliceQueues: Record<
     ClientScrapeKonkName,
     ClientScrapeQueueSnapshot<ClientSlicePendingPayload>
   >;
@@ -48,20 +54,53 @@ function konkMeta(konks: KonkDto[], name: ClientScrapeKonkName) {
   };
 }
 
+function emptyDayChoice(): Record<
+  ClientScrapeKonkName,
+  ClientScrapeSliceDayChoice
+> {
+  return { air: "open", balun: "open", dojdevik: "open" };
+}
+
 export function ClientScrapeContainer({
   konks,
   sliceQueues,
+  previousSliceQueues,
   fillQueues,
   queuesRefreshing,
   onRefreshQueues,
 }: ClientScrapeContainerProps) {
+  const [dayChoice, setDayChoice] = useState(emptyDayChoice);
+  const [errorsDialog, setErrorsDialog] = useState<{
+    konkName: ClientScrapeKonkName;
+    mode: "compensate" | "fill";
+  } | null>(null);
+
+  const selectedSliceQueues = useMemo(() => {
+    const next = { ...sliceQueues };
+    for (const konk of CLIENT_SCRAPE_KONKS) {
+      if (dayChoice[konk] === "previous") {
+        next[konk] = previousSliceQueues[konk];
+      }
+    }
+    return next;
+  }, [dayChoice, previousSliceQueues, sliceQueues]);
+
   const sliceItems = useMemo(
     () => ({
-      air: sliceQueues.air.data?.items ?? [],
-      balun: sliceQueues.balun.data?.items ?? [],
-      dojdevik: sliceQueues.dojdevik.data?.items ?? [],
+      air: selectedSliceQueues.air.data?.items ?? [],
+      balun: selectedSliceQueues.balun.data?.items ?? [],
+      dojdevik: selectedSliceQueues.dojdevik.data?.items ?? [],
     }),
-    [sliceQueues],
+    [selectedSliceQueues],
+  );
+  const sliceDates = useMemo(
+    () => ({
+      air: sliceDateToYmd(selectedSliceQueues.air.data?.date) ?? undefined,
+      balun: sliceDateToYmd(selectedSliceQueues.balun.data?.date) ?? undefined,
+      dojdevik:
+        sliceDateToYmd(selectedSliceQueues.dojdevik.data?.date) ?? undefined,
+    }),
+    [selectedSliceQueues],
   );
   const fillItems = useMemo(
     () => ({
@@ -72,7 +111,22 @@ export function ClientScrapeContainer({
     [fillQueues],
   );
 
-  const session = useClientScrapeSession({ sliceItems, fillItems });
+  const session = useClientScrapeSession({ sliceItems, sliceDates, fillItems });
+
+  useEffect(() => {
+    setDayChoice((curr) => {
+      let changed = false;
+      const next = { ...curr };
+      for (const konk of CLIENT_SCRAPE_KONKS) {
+        const previousCount = previousSliceQueues[konk].data?.items.length ?? 0;
+        if (curr[konk] === "previous" && previousCount === 0) {
+          next[konk] = "open";
+          changed = true;
+        }
+      }
+      return changed ? next : curr;
+    });
+  }, [previousSliceQueues]);
 
   const pauseLabels = useMemo(() => {
     const next: Partial<Record<ClientScrapeKonkName, string | null>> = {};
@@ -88,8 +142,10 @@ export function ClientScrapeContainer({
 
   const compensateCards = useMemo<ClientScrapeQueueCardModel[]>(() => {
     return CLIENT_SCRAPE_KONKS.map((konkName) => {
-      const queue = sliceQueues[konkName];
+      const queue = selectedSliceQueues[konkName];
       const pendingCount = queue.data?.items.length ?? 0;
+      const previousQueue = previousSliceQueues[konkName];
+      const previousCount = previousQueue.data?.items.length ?? 0;
       const run = session.runs[konkName];
       const meta = konkMeta(konks, konkName);
       const otherModeRunning = Boolean(
@@ -121,6 +177,9 @@ export function ClientScrapeContainer({
         dateLabel: formatClientScrapeDate(queue.data?.date),
         rotationLabel: formatClientScrapeRotation(queue.data?.rotation),
         loadError: queue.isError,
+        sliceDayChoice: dayChoice[konkName],
+        previousDayAvailable: previousCount > 0 || previousQueue.isError,
+        dateSwitchDisabled: thisBusy || otherModeRunning,
         canStart:
           session.extensionAvailable !== false &&
           !otherModeRunning &&
@@ -130,7 +189,14 @@ export function ClientScrapeContainer({
         startDisabledReason,
       };
     });
-  }, [konks, session.extensionAvailable, session.runs, sliceQueues]);
+  }, [
+    dayChoice,
+    konks,
+    previousSliceQueues,
+    selectedSliceQueues,
+    session.extensionAvailable,
+    session.runs,
+  ]);
 
   const fillCards = useMemo<ClientScrapeQueueCardModel[]>(() => {
     return CLIENT_SCRAPE_KONKS.map((konkName) => {
@@ -178,6 +244,14 @@ export function ClientScrapeContainer({
     });
   }, [fillQueues, konks, session.extensionAvailable, session.runs]);
 
+  const dialogRun = errorsDialog
+    ? session.runs[errorsDialog.konkName]
+    : undefined;
+  const dialogTitle = errorsDialog
+    ? konkMeta(konks, errorsDialog.konkName).title
+    : "";
+  const dialogBusy = Boolean(dialogRun?.running || dialogRun?.starting);
+
   return (
     <ClientScrapeContainerView
       extensionAvailable={session.extensionAvailable}
@@ -187,19 +261,44 @@ export function ClientScrapeContainer({
       pauseLabels={pauseLabels}
       anyRunning={session.anyRunning}
       queuesRefreshing={queuesRefreshing}
+      errorsDialogOpen={Boolean(errorsDialog)}
+      errorsDialogTitle={dialogTitle}
+      errorsDialogItems={dialogRun?.errors ?? []}
+      errorsDialogDisabled={dialogBusy}
       onRecheckExtension={() => void session.checkExtension()}
       onRefreshQueues={onRefreshQueues}
       onStopAll={() => session.stopAll()}
       onStartCompensate={(konkName) => void session.startCompensate(konkName)}
       onStartFill={(konkName) => void session.startFill(konkName)}
       onStopKonk={(konkName) => session.stopKonk(konkName)}
-      onRetryCompensateItem={(konkName, id) =>
-        void session.retryErrorItem(konkName, id)
+      onOpenCompensateErrors={(konkName) =>
+        setErrorsDialog({ konkName, mode: "compensate" })
       }
-      onRetryFillItem={(konkName, id) => void session.retryErrorItem(konkName, id)}
-      onRetryCompensateErrors={(konkName) => void session.retryErrors(konkName)}
-      onRetryFillErrors={(konkName) => void session.retryErrors(konkName)}
-      onRefreshCompensate={(konkName) => sliceQueues[konkName].refetch()}
+      onOpenFillErrors={(konkName) =>
+        setErrorsDialog({ konkName, mode: "fill" })
+      }
+      onErrorsDialogOpenChange={(open) => {
+        if (!open) setErrorsDialog(null);
+      }}
+      onRetryDialogItem={(id) => {
+        if (!errorsDialog) return;
+        void session.retryErrorItem(errorsDialog.konkName, id);
+        setErrorsDialog(null);
+      }}
+      onRetryDialogErrors={() => {
+        if (!errorsDialog) return;
+        void session.retryErrors(errorsDialog.konkName);
+        setErrorsDialog(null);
+      }}
+      onSliceDayChoiceChange={(konkName, choice) => {
+        const run = session.runs[konkName];
+        if (run?.running || run?.starting) return;
+        setDayChoice((curr) => ({ ...curr, [konkName]: choice }));
+      }}
+      onRefreshCompensate={(konkName) => {
+        sliceQueues[konkName].refetch();
+        previousSliceQueues[konkName].refetch();
+      }}
       onRefreshFill={(konkName) => fillQueues[konkName].refetch()}
     />
   );

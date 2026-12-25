@@ -39,7 +39,7 @@ export function ArtSalesChartView({
           />
           <Label
             htmlFor="art-sales-chart-show-sales"
-            className="cursor-pointer text-sm text-muted-foreground"
+            className="text-muted-foreground cursor-pointer text-sm"
           >
             Продажі (шт)
           </Label>
@@ -53,7 +53,7 @@ export function ArtSalesChartView({
           />
           <Label
             htmlFor="art-sales-chart-show-revenue"
-            className="cursor-pointer text-sm text-muted-foreground"
+            className="text-muted-foreground cursor-pointer text-sm"
           >
             Виручка (грн)
           </Label>
@@ -70,7 +70,7 @@ export function ArtSalesChartView({
           <div
             className={cn(
               ART_CHART_PLOT_CLASS,
-              "flex items-center justify-center rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground",
+              "text-muted-foreground flex items-center justify-center rounded-md border border-dashed p-4 text-center text-sm",
             )}
           >
             Увімкніть хоча б одну серію: Продажі або Виручка.

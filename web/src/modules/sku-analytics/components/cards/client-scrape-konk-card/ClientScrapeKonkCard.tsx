@@ -14,6 +14,8 @@ import {
 } from "@/modules/sku-analytics/utils/client-scrape-format";
 import { CloudDownload, Loader2, PlayCircle, StopCircle } from "lucide-react";
 
+export type ClientScrapeSliceDayChoice = "open" | "previous";
+
 export interface ClientScrapeKonkCardProps {
   title: string;
   fallbackLabel: string;
@@ -28,11 +30,14 @@ export interface ClientScrapeKonkCardProps {
   pauseLabel: string | null;
   canStart: boolean;
   startDisabledReason: string | null;
+  sliceDayChoice?: ClientScrapeSliceDayChoice;
+  previousDayAvailable?: boolean;
+  dateSwitchDisabled?: boolean;
+  onSliceDayChoiceChange?: (choice: ClientScrapeSliceDayChoice) => void;
   onStart: () => void;
   onStop: () => void;
   onRefresh: () => void;
-  onRetryItem: (id: string) => void;
-  onRetryErrors: () => void;
+  onOpenErrors: () => void;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -58,20 +63,21 @@ export function ClientScrapeKonkCard({
   pauseLabel,
   canStart,
   startDisabledReason,
+  sliceDayChoice = "open",
+  previousDayAvailable = false,
+  dateSwitchDisabled = false,
+  onSliceDayChoiceChange,
   onStart,
   onStop,
   onRefresh,
-  onRetryItem,
-  onRetryErrors,
+  onOpenErrors,
 }: ClientScrapeKonkCardProps) {
   const isThisMode = Boolean(run && run.mode === mode);
   const isBusy = Boolean(isThisMode && (run?.running || run?.starting));
-  const remaining =
-    isThisMode && run?.running ? run.remaining : pendingCount;
-  const total =
-    isThisMode && run && run.total > 0 ? run.total : pendingCount;
-  const done =
-    isThisMode && run ? run.saved + run.skipped + run.error : 0;
+  const remaining = isThisMode && run?.running ? run.remaining : pendingCount;
+  const total = isThisMode && run && run.total > 0 ? run.total : pendingCount;
+  const done = isThisMode && run ? run.saved + run.skipped + run.error : 0;
+  const workMs = isThisMode && run ? run.workMs : 0;
   const saved = isThisMode && run ? run.saved : 0;
   const skipped = isThisMode && run ? run.skipped : 0;
   const errors = isThisMode && run ? run.errors.length : 0;
@@ -94,7 +100,9 @@ export function ClientScrapeKonkCard({
               (mode === "fill" ? "Fill груп" : "Компенсація зрізу")}
           </p>
         </div>
-        {isBusy ? (
+        {isBusy && run?.captchaWaiting ? (
+          <Badge variant="warning">Капча</Badge>
+        ) : isBusy ? (
           <Badge variant="info">Йде</Badge>
         ) : pendingCount === 0 && !loadError ? (
           <Badge variant="success">Порожньо</Badge>
@@ -102,6 +110,29 @@ export function ClientScrapeKonkCard({
           <Badge variant="outline">Очікує</Badge>
         )}
       </div>
+
+      {mode === "compensate" &&
+      previousDayAvailable &&
+      onSliceDayChoiceChange ? (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={sliceDayChoice === "open" ? "default" : "outline"}
+            size="sm"
+            disabled={dateSwitchDisabled}
+            onClick={() => onSliceDayChoiceChange("open")}
+          >
+            Відкритий зріз
+          </Button>
+          <Button
+            variant={sliceDayChoice === "previous" ? "default" : "outline"}
+            size="sm"
+            disabled={dateSwitchDisabled}
+            onClick={() => onSliceDayChoiceChange("previous")}
+          >
+            Попередній день
+          </Button>
+        </div>
+      ) : null}
 
       {loadError ? (
         <p className={cn(typography.body, "text-destructive")}>
@@ -135,7 +166,7 @@ export function ClientScrapeKonkCard({
           </span>
           {mode === "compensate" ? (
             <span className={cn(typography.caption, "tabular-nums")}>
-              ETA {formatClientScrapeEta(remaining)}
+              ETA {formatClientScrapeEta(remaining, done, workMs)}
             </span>
           ) : null}
         </div>
@@ -149,11 +180,13 @@ export function ClientScrapeKonkCard({
       </div>
 
       <p className={cn(typography.caption, "min-h-4")}>
-        {isBusy && pauseLabel
-          ? `Пауза 429: ${pauseLabel}`
-          : startDisabledReason && !isBusy
-            ? startDisabledReason
-            : pendingLabel}
+        {isBusy && run?.captchaWaiting
+          ? "Розв’яжіть капчу у вкладці конкурента"
+          : isBusy && pauseLabel
+            ? `Пауза 429: ${pauseLabel}`
+            : startDisabledReason && !isBusy
+              ? startDisabledReason
+              : pendingLabel}
       </p>
 
       <div className="flex flex-wrap gap-2">
@@ -180,16 +213,13 @@ export function ClientScrapeKonkCard({
           <CloudDownload className={iconSize.ui} />
           Оновити чергу
         </Button>
+        {isThisMode && run ? (
+          <ClientScrapeErrorList
+            errorCount={run.errors.length}
+            onOpen={onOpenErrors}
+          />
+        ) : null}
       </div>
-
-      {isThisMode && run ? (
-        <ClientScrapeErrorList
-          errors={run.errors}
-          disabled={isBusy}
-          onRetryItem={onRetryItem}
-          onRetryAll={onRetryErrors}
-        />
-      ) : null}
     </DetailPanelCard>
   );
 }

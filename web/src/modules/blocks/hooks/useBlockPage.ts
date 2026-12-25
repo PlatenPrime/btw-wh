@@ -20,7 +20,9 @@ interface UseBlockPageReturn {
 export function useBlockPage(): UseBlockPageReturn {
   const [createSegmentDialogOpen, setCreateSegmentDialogOpen] = useState(false);
   const [deleteSegmentDialogOpen, setDeleteSegmentDialogOpen] = useState(false);
-  const [selectedSegment, setSelectedSegment] = useState<SegmentDto | null>(null);
+  const [selectedSegment, setSelectedSegment] = useState<SegmentDto | null>(
+    null,
+  );
   const [isEditMode, setIsEditMode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const saveHandlerRef = useRef<(() => Promise<void>) | null>(null);
@@ -51,7 +53,7 @@ export function useBlockPage(): UseBlockPageReturn {
       saveHandlerRef.current = onSave;
       cancelHandlerRef.current = onCancel;
     },
-    []
+    [],
   );
 
   const handleDelete = useCallback((segment: SegmentDto) => {
@@ -75,4 +77,3 @@ export function useBlockPage(): UseBlockPageReturn {
     handleDelete,
   };
 }
-

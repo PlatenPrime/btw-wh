@@ -11,7 +11,11 @@ interface VariantContainerProps {
   prods: ProdDto[];
 }
 
-export function VariantContainer({ variant, konks, prods }: VariantContainerProps) {
+export function VariantContainer({
+  variant,
+  konks,
+  prods,
+}: VariantContainerProps) {
   const konk = useMemo(
     () => konks.find((k) => k.name === variant.konkName),
     [konks, variant.konkName],

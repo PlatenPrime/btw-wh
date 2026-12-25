@@ -30,8 +30,8 @@ export function ArtsExcelUploaderView({
         <h2 className="text-xl font-bold">Імпорт з Excel</h2>
         <p className="text-muted-foreground text-sm">
           Завантажте файл <code className="rounded px-1">.xlsx</code> з полями{" "}
-          <span className="font-bold">artikul, zone, namerus, nameukr</span>
-          ; опціонально —{" "}
+          <span className="font-bold">artikul, zone, namerus, nameukr</span>;
+          опціонально —{" "}
           <span className="font-bold">
             prodName, limit, marker, abc, bar, boxbar
           </span>{" "}

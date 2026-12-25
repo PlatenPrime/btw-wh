@@ -1,6 +1,6 @@
 import { DataRefetchOverlay } from "@/components/shared/feedback/data-refetch-overlay/DataRefetchOverlay";
-import { ErrorDisplay } from '@/components/shared/errors';
-import { LoadingNoData } from '@/components/shared/feedback/loading-states';
+import { ErrorDisplay } from "@/components/shared/errors";
+import { LoadingNoData } from "@/components/shared/feedback/loading-states";
 import { useRowsQuery } from "@/modules/rows/api/hooks/queries/useRowsQuery";
 import type { RowDto } from "@/modules/rows/api/types/dto";
 import type { ComponentType } from "react";

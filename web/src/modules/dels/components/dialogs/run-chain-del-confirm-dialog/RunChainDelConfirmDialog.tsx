@@ -38,8 +38,8 @@ export function RunChainDelConfirmDialog({
         <DialogHeader>
           <DialogTitle>Ланцюгове оновлення</DialogTitle>
           <DialogDescription>
-            Артикули поставки будуть оновлюватися по черзі, один за одним. Процес
-            відображатиметься в списку артикулів.
+            Артикули поставки будуть оновлюватися по черзі, один за одним.
+            Процес відображатиметься в списку артикулів.
           </DialogDescription>
         </DialogHeader>
         <DialogActions

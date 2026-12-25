@@ -16,9 +16,14 @@ interface CreateVariantFormProps {
   onCancel?: () => void;
 }
 
-export function CreateVariantForm({ onSuccess, onCancel }: CreateVariantFormProps) {
+export function CreateVariantForm({
+  onSuccess,
+  onCancel,
+}: CreateVariantFormProps) {
   const form = useForm<CreateVariantFormData>({
-    resolver: zodResolver(createVariantFormSchema) as Resolver<CreateVariantFormData>,
+    resolver: zodResolver(
+      createVariantFormSchema,
+    ) as Resolver<CreateVariantFormData>,
     defaultValues: createVariantFormDefaultValues,
     mode: "onChange",
   });
@@ -59,4 +64,3 @@ export function CreateVariantForm({ onSuccess, onCancel }: CreateVariantFormProp
     />
   );
 }
-

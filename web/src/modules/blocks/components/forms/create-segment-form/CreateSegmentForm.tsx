@@ -19,7 +19,9 @@ export function CreateSegmentForm({
   onCancel,
 }: CreateSegmentFormProps) {
   const [search, setSearch] = useState("");
-  const [selectedZoneIds, setSelectedZoneIds] = useState<Set<string>>(new Set());
+  const [selectedZoneIds, setSelectedZoneIds] = useState<Set<string>>(
+    new Set(),
+  );
   const createSegmentMutation = useCreateSegmentMutation();
 
   // Получаем существующие сегменты блока для вычисления order
@@ -108,4 +110,3 @@ export function CreateSegmentForm({
     />
   );
 }
-

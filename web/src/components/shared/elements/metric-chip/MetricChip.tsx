@@ -60,7 +60,7 @@ export function MetricChip({
   return (
     <div
       className={cn(
-        "flex max-w-full min-w-0 items-center gap-2 rounded-xl border border-border/50 px-2.5 py-2 shadow-elevation-1 glass-inset",
+        "border-border/50 shadow-elevation-1 glass-inset flex max-w-full min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2",
         className,
       )}
     >

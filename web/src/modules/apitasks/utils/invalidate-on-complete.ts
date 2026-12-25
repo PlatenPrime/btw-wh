@@ -1,7 +1,4 @@
-import type {
-  ApiTaskKind,
-  ApiTaskParams,
-} from "@/modules/apitasks/api/types";
+import type { ApiTaskKind, ApiTaskParams } from "@/modules/apitasks/api/types";
 import type { QueryKey } from "@tanstack/react-query";
 
 /**
@@ -52,12 +49,7 @@ export function getInvalidateQueryKeys(
       return [["pallet-groups"], ["pallets"]];
 
     case "blocks.recalculate-zones-sectors":
-      return [
-        ["zones"],
-        ["zones-infinite"],
-        ["segs"],
-        ["blocks"],
-      ];
+      return [["zones"], ["zones-infinite"], ["segs"], ["blocks"]];
 
     case "skus.delete-konk-invalid":
       return [["skusCatalog"], ["skusByKonk"]];

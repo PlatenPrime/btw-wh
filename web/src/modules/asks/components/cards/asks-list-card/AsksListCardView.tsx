@@ -21,7 +21,7 @@ export function AsksListCardView({ ask, statusText }: AsksListCardViewProps) {
   const hasDetails = Boolean(ask.quant || ask.com);
 
   return (
-    <ListRowCard className="group grid gap-3 hover:bg-muted/30">
+    <ListRowCard className="group hover:bg-muted/30 grid gap-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <ArtDialogImage artikul={ask.artikul} />
@@ -30,8 +30,12 @@ export function AsksListCardView({ ask, statusText }: AsksListCardViewProps) {
             to={{ pathname: ask._id, search: searchParams.toString() }}
             className="grid min-w-0 flex-1 gap-1 hover:underline"
           >
-            <span className={typography.listTitleEmphasized}>{ask.artikul}</span>
-            <span className={cn("line-clamp-2", typography.listSubtitleEmphasized)}>
+            <span className={typography.listTitleEmphasized}>
+              {ask.artikul}
+            </span>
+            <span
+              className={cn("line-clamp-2", typography.listSubtitleEmphasized)}
+            >
               {productName}
             </span>
           </Link>

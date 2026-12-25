@@ -1,6 +1,4 @@
-import {
-  useSortable,
-} from "@dnd-kit/sortable";
+import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import type { BlockDto } from "@/modules/blocks/api/types";
@@ -31,7 +29,7 @@ export function SortableBlockItem({ block }: SortableBlockItemProps) {
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing flex items-center justify-center p-1 text-muted-foreground hover:text-foreground transition-colors"
+        className="text-muted-foreground hover:text-foreground flex cursor-grab items-center justify-center p-1 transition-colors active:cursor-grabbing"
         title="Перетягнути для зміни порядку"
       >
         <GripVertical className="size-5" />
@@ -42,4 +40,3 @@ export function SortableBlockItem({ block }: SortableBlockItemProps) {
     </div>
   );
 }
-

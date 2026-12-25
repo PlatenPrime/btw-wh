@@ -309,19 +309,18 @@ function pushStockSalesTail(
 ) {
   if (extras?.skugrIds) {
     steps.push(
-      ack(
-        "skugr-ids",
-        "skugr-ids",
-        "Обмежити товарними групами?",
-        input.acked,
-      ),
+      ack("skugr-ids", "skugr-ids", "Обмежити товарними групами?", input.acked),
     );
   }
   pushPeriod(steps, input, "range");
   if (measure === "stock") {
-    steps.push(ack("stock-metrics", "stock-metrics", "Які метрики?", input.acked));
+    steps.push(
+      ack("stock-metrics", "stock-metrics", "Які метрики?", input.acked),
+    );
   } else {
-    steps.push(ack("sales-metrics", "sales-metrics", "Які метрики?", input.acked));
+    steps.push(
+      ack("sales-metrics", "sales-metrics", "Які метрики?", input.acked),
+    );
     if (extras?.salesSort) {
       steps.push(
         ack("sales-sort", "sales-sort", "Як сортувати товари?", input.acked),
@@ -371,7 +370,10 @@ export function resolveExcelJourney(
       choice("btrade-report", "Який звіт?", BTRADE_REPORTS, input.btradeReport),
     );
     if (!input.btradeReport) return steps;
-    if (input.btradeReport === "art-stock" || input.btradeReport === "art-sales") {
+    if (
+      input.btradeReport === "art-stock" ||
+      input.btradeReport === "art-sales"
+    ) {
       steps.push(entityStep(input, "art", "Який артикул?", ""));
       if (!input.artikul) return steps;
       pushPeriod(steps, input, "range");
@@ -508,7 +510,9 @@ export function findActiveJourneyIndex(
     const editingIndex = steps.findIndex((step) => step.id === editingStepId);
     if (editingIndex >= 0) return editingIndex;
   }
-  const incomplete = steps.findIndex((step) => !isExcelJourneyStepComplete(step));
+  const incomplete = steps.findIndex(
+    (step) => !isExcelJourneyStepComplete(step),
+  );
   return incomplete === -1 ? Math.max(steps.length - 1, 0) : incomplete;
 }
 
@@ -584,7 +588,10 @@ export function resolveJourneyLeaf(
     }
     return null;
   }
-  if (input.scope === "sku" && (input.measure === "stock" || input.measure === "sales")) {
+  if (
+    input.scope === "sku" &&
+    (input.measure === "stock" || input.measure === "sales")
+  ) {
     return { objectId: "sku", fileId: input.measure };
   }
   if (
@@ -708,10 +715,7 @@ export function writeJourneyChoice(
     case "entry":
       return {
         ...input,
-        entry:
-          value === "search-skus" || value === "pick-konk"
-            ? value
-            : "",
+        entry: value === "search-skus" || value === "pick-konk" ? value : "",
       };
     case "scope":
       return { ...input, scope: value };

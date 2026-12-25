@@ -27,7 +27,9 @@ export function useUpdateSegmentMutation() {
       }
       if (segmentId) {
         queryClient.invalidateQueries({ queryKey: ["segs", segmentId] });
-        queryClient.invalidateQueries({ queryKey: ["zones", "seg", segmentId] });
+        queryClient.invalidateQueries({
+          queryKey: ["zones", "seg", segmentId],
+        });
       }
       queryClient.invalidateQueries({ queryKey: ["segs"] });
       queryClient.invalidateQueries({ queryKey: ["zones"] });
@@ -50,9 +52,10 @@ export function useUpdateSegmentMutation() {
       } else if (status === 404) {
         toast.error(errorData?.message || "Сегмент або зони не знайдено");
       } else {
-        toast.error(errorData?.message || error.message || "Помилка оновлення сегмента");
+        toast.error(
+          errorData?.message || error.message || "Помилка оновлення сегмента",
+        );
       }
     },
   });
 }
-

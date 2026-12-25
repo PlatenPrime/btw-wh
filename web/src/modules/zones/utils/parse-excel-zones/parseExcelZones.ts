@@ -23,9 +23,7 @@ export const parseExcelZones = (file: File): Promise<UploadingZone[]> => {
         }) as UploadingZone[];
 
         if (!json.length) {
-          return reject(
-            new ParseExcelZonesError("Файл не содержит данных"),
-          );
+          return reject(new ParseExcelZonesError("Файл не содержит данных"));
         }
 
         const requiredFields = ["title", "bar"];
@@ -81,4 +79,3 @@ export const parseExcelZones = (file: File): Promise<UploadingZone[]> => {
     reader.readAsArrayBuffer(file);
   });
 };
-

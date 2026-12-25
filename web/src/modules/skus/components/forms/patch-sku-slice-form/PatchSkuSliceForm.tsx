@@ -96,18 +96,13 @@ function buildInitialFormData(
   };
 }
 
-function toDateRange(
-  dateFrom: string,
-  dateTo: string,
-): DateRange | undefined {
+function toDateRange(dateFrom: string, dateTo: string): DateRange | undefined {
   if (!dateFrom && !dateTo) return undefined;
   return {
     from: DATE_PATTERN.test(dateFrom)
       ? new Date(`${dateFrom}T00:00:00`)
       : undefined,
-    to: DATE_PATTERN.test(dateTo)
-      ? new Date(`${dateTo}T00:00:00`)
-      : undefined,
+    to: DATE_PATTERN.test(dateTo) ? new Date(`${dateTo}T00:00:00`) : undefined,
   };
 }
 
@@ -296,19 +291,15 @@ export function PatchSkuSliceForm({
     const nextFrom = range?.from ? format(range.from, DATE_API_FORMAT) : "";
     const nextTo = range?.to ? format(range.to, DATE_API_FORMAT) : "";
     const nextPeriods = periods.map((period, periodIndex) =>
-      periodIndex === index
-        ? { dateFrom: nextFrom, dateTo: nextTo }
-        : period,
+      periodIndex === index ? { dateFrom: nextFrom, dateTo: nextTo } : period,
     );
     form.setValue("periods", nextPeriods, { shouldValidate: true });
   };
 
   const handleAddPeriod = () => {
-    form.setValue(
-      "periods",
-      [...periods, { dateFrom: "", dateTo: "" }],
-      { shouldValidate: true },
-    );
+    form.setValue("periods", [...periods, { dateFrom: "", dateTo: "" }], {
+      shouldValidate: true,
+    });
   };
 
   const handleRemovePeriod = (index: number) => {

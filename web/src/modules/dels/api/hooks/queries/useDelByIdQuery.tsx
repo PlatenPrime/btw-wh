@@ -7,10 +7,7 @@ export interface UseDelByIdQueryParams {
   enabled?: boolean;
 }
 
-export function useDelByIdQuery({
-  id,
-  enabled = true,
-}: UseDelByIdQueryParams) {
+export function useDelByIdQuery({ id, enabled = true }: UseDelByIdQueryParams) {
   return useQuery<DelResponse>({
     queryKey: ["dels", id],
     queryFn: ({ signal }) => getDelById({ id, signal }),

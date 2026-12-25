@@ -8,10 +8,12 @@ export const getZonesBySegment = async ({
   segId: string;
   signal?: AbortSignal;
 }): Promise<ZonesBySegmentResponse> => {
-  const res = await apiClient.get<ZonesBySegmentResponse>(`/segs/${segId}/zones`, {
-    signal,
-  });
+  const res = await apiClient.get<ZonesBySegmentResponse>(
+    `/segs/${segId}/zones`,
+    {
+      signal,
+    },
+  );
 
   return res.data;
 };
-

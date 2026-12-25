@@ -20,10 +20,10 @@ function formatPercent(value: number | null): string {
 }
 
 function DiffIndicator({ value }: { value: number | null }) {
-  if (value === null) return <Minus className="size-4 text-muted-foreground" />;
-  if (value > 0) return <ArrowUp className="size-4 text-success" />;
-  if (value < 0) return <ArrowDown className="size-4 text-destructive" />;
-  return <Minus className="size-4 text-muted-foreground" />;
+  if (value === null) return <Minus className="text-muted-foreground size-4" />;
+  if (value > 0) return <ArrowUp className="text-success size-4" />;
+  if (value < 0) return <ArrowDown className="text-destructive size-4" />;
+  return <Minus className="text-muted-foreground size-4" />;
 }
 
 function getDiffColor(value: number | null): string {
@@ -39,11 +39,21 @@ export function ArtStockSummaryView({ summary }: ArtStockSummaryViewProps) {
       <div className="flex items-center gap-2">
         <DiffIndicator value={summary.diffQuantityPct} />
         <div className="grid gap-0.5">
-          <span className={cn(typography.metric, getDiffColor(summary.diffQuantity))}>
+          <span
+            className={cn(
+              typography.metric,
+              getDiffColor(summary.diffQuantity),
+            )}
+          >
             {summary.diffQuantity > 0 ? "+" : ""}
             {formatNumber(summary.diffQuantity)} шт
           </span>
-          <span className={cn(typography.caption, getDiffColor(summary.diffQuantityPct))}>
+          <span
+            className={cn(
+              typography.caption,
+              getDiffColor(summary.diffQuantityPct),
+            )}
+          >
             {formatPercent(summary.diffQuantityPct)}
           </span>
         </div>

@@ -77,7 +77,12 @@ function FactsBody({
   return (
     <div className="grid gap-2">
       <FactRow icon={MapPin} tone="info" label="Зона" state={zone} />
-      <FactRow icon={Warehouse} tone="primary" label="Залишок" state={quantity} />
+      <FactRow
+        icon={Warehouse}
+        tone="primary"
+        label="Залишок"
+        state={quantity}
+      />
       <FactRow icon={Banknote} tone="success" label="Ціна" state={price} />
     </div>
   );
@@ -98,9 +103,9 @@ export function CreateKaskArtFacts({
         disabled={isSubmitting || !canSubmit}
         size="lg"
         className={cn(
-          "mt-auto w-full gap-2 text-primary-foreground",
+          "text-primary-foreground mt-auto w-full gap-2",
           "bg-[linear-gradient(135deg,color-mix(in_oklch,var(--primary)_92%,var(--chart-6)),color-mix(in_oklch,var(--chart-6)_55%,var(--primary)))]",
-          "hover:brightness-[1.06] hover:shadow-md",
+          "hover:shadow-md hover:brightness-[1.06]",
           "disabled:hover:brightness-100",
         )}
       >

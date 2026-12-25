@@ -39,7 +39,7 @@ export function DelArtikulCardView({
       <ArtikulImageLink
         artikul={artikul}
         nameukr={item.nameukr}
-        className="min-w-0 w-full sm:flex-1"
+        className="w-full min-w-0 sm:flex-1"
       />
 
       <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-3">

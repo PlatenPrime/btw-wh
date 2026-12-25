@@ -22,10 +22,22 @@ export function mapClientIngestError(error: unknown): MappedClientIngestError {
     const code = body?.code || "REQUEST_FAILED";
     const message = body?.message || error.message || "Помилка запиту.";
     if (status === 401 || status === 403) {
-      return { status, code: code || "AUTH", message, stopQueue: true, rateLimited: false };
+      return {
+        status,
+        code: code || "AUTH",
+        message,
+        stopQueue: true,
+        rateLimited: false,
+      };
     }
     if (status === 429) {
-      return { status, code: "RATE_LIMITED", message, stopQueue: false, rateLimited: true };
+      return {
+        status,
+        code: "RATE_LIMITED",
+        message,
+        stopQueue: false,
+        rateLimited: true,
+      };
     }
     if (status === 422) {
       return {

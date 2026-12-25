@@ -6,10 +6,7 @@ export interface UseSkuByIdQueryParams {
   enabled?: boolean;
 }
 
-export function useSkuByIdQuery({
-  id,
-  enabled = true,
-}: UseSkuByIdQueryParams) {
+export function useSkuByIdQuery({ id, enabled = true }: UseSkuByIdQueryParams) {
   return useQuery({
     queryKey: ["skus", "id", id],
     queryFn: ({ signal }) => getSkuById(id!, signal),

@@ -19,7 +19,9 @@ export function useCreateSegmentMutation() {
   return useMutation({
     mutationFn: (data: CreateSegmentDto) => createSegment({ data }),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["segs", "block", variables.blockData._id] });
+      queryClient.invalidateQueries({
+        queryKey: ["segs", "block", variables.blockData._id],
+      });
       queryClient.invalidateQueries({ queryKey: ["blocks"] });
       queryClient.invalidateQueries({ queryKey: ["zones"] });
       toast.success("Сегмент успішно створено");
@@ -40,9 +42,10 @@ export function useCreateSegmentMutation() {
       } else if (status === 404) {
         toast.error(errorData?.message || "Блок або зони не знайдено");
       } else {
-        toast.error(errorData?.message || error.message || "Помилка створення сегмента");
+        toast.error(
+          errorData?.message || error.message || "Помилка створення сегмента",
+        );
       }
     },
   });
 }
-

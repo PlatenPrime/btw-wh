@@ -20,25 +20,22 @@ export function VariantsHeaderActions({
 
   const canCreate = hasRole(RoleType.ADMIN);
 
-  const headerActions = useMemo<HeaderAction[]>(
-    () => {
-      const actions: HeaderAction[] = [];
+  const headerActions = useMemo<HeaderAction[]>(() => {
+    const actions: HeaderAction[] = [];
 
-      if (canCreate) {
-        actions.push({
-          id: "create-variant",
-          label: "Створити варіант",
-          icon: Plus,
-          iconColor: "emerald",
-          variant: "default",
-          onClick: openCreateDialog,
-        });
-      }
+    if (canCreate) {
+      actions.push({
+        id: "create-variant",
+        label: "Створити варіант",
+        icon: Plus,
+        iconColor: "emerald",
+        variant: "default",
+        onClick: openCreateDialog,
+      });
+    }
 
-      return actions;
-    },
-    [canCreate, openCreateDialog],
-  );
+    return actions;
+  }, [canCreate, openCreateDialog]);
 
   useRegisterHeaderActions(headerActions);
 
@@ -46,4 +43,3 @@ export function VariantsHeaderActions({
   // Делаем return null как и в аналогах.
   return null;
 }
-

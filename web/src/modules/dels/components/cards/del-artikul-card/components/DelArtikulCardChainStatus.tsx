@@ -11,10 +11,7 @@ export function DelArtikulCardChainStatus({
   return (
     <div className="flex min-w-0 items-center gap-1">
       {chainStep.status === "pending" && (
-        <Clock
-          className="text-muted-foreground size-4 shrink-0"
-          aria-hidden
-        />
+        <Clock className="text-muted-foreground size-4 shrink-0" aria-hidden />
       )}
       {chainStep.status === "running" && (
         <Loader2
@@ -27,7 +24,7 @@ export function DelArtikulCardChainStatus({
       )}
       {chainStep.status === "error" && (
         <>
-          <X className="size-4 shrink-0 text-destructive" aria-hidden />
+          <X className="text-destructive size-4 shrink-0" aria-hidden />
           {chainStep.error ? (
             <span className="text-destructive max-w-[9rem] truncate text-xs sm:max-w-[14rem]">
               {chainStep.error}

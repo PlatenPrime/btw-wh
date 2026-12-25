@@ -45,7 +45,9 @@ export function SkuLiveStockContainer({ sku }: SkuLiveStockContainerProps) {
     const message = error.response?.data?.message;
 
     if (status === 400) {
-      toast.error(message || "Некоректний запит або конкурент без live-залишку");
+      toast.error(
+        message || "Некоректний запит або конкурент без live-залишку",
+      );
     } else if (status === 404) {
       toast.error("Товар не знайдено або дані недоступні");
     } else {

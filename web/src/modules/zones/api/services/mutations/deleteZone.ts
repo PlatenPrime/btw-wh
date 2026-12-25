@@ -5,6 +5,3 @@ export const deleteZone = async (id: string): Promise<DeleteZoneResponse> => {
   const res = await apiClient.delete<DeleteZoneResponse>(`/zones/${id}`);
   return res.data;
 };
-
-
-

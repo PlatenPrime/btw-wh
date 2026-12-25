@@ -18,7 +18,14 @@ import {
 
 interface StatusMeta {
   label: string;
-  variant: "default" | "secondary" | "success" | "warning" | "destructive" | "info" | "outline";
+  variant:
+    | "default"
+    | "secondary"
+    | "success"
+    | "warning"
+    | "destructive"
+    | "info"
+    | "outline";
 }
 
 const STATUS_META: Record<AirClientRowStatus, StatusMeta> = {
@@ -40,8 +47,7 @@ function StatusBadge({ state }: { state: AirClientRowState }) {
     icon = <CheckCircle2 className={iconSize.ui} />;
   else if (state.status === "skipped")
     icon = <MinusCircle className={iconSize.ui} />;
-  else if (state.status === "error")
-    icon = <XCircle className={iconSize.ui} />;
+  else if (state.status === "error") icon = <XCircle className={iconSize.ui} />;
 
   return (
     <Badge variant={meta.variant} className="gap-1">
@@ -102,7 +108,12 @@ export function AirClientPendingList({
                   {state.message}
                 </span>
               ) : (
-                <span className={cn("text-muted-foreground font-mono", typography.caption)}>
+                <span
+                  className={cn(
+                    "text-muted-foreground font-mono",
+                    typography.caption,
+                  )}
+                >
                   {item.productId}
                 </span>
               )}

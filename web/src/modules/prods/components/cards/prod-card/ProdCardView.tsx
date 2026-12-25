@@ -19,7 +19,12 @@ export function ProdCardView({ prod, actions }: ProdCardViewProps) {
   return (
     <ListRowCard>
       <CardContent className="flex items-center gap-2 p-0">
-        <div className={cn("overflow-hidden rounded-lg border border-border/60 bg-muted ring-1 ring-border/40", iconSize.avatarList)}>
+        <div
+          className={cn(
+            "border-border/60 bg-muted ring-border/40 overflow-hidden rounded-lg border ring-1",
+            iconSize.avatarList,
+          )}
+        >
           <Image
             src={prod.imageUrl}
             alt={prod.title}
@@ -31,7 +36,10 @@ export function ProdCardView({ prod, actions }: ProdCardViewProps) {
           <CardTitle size="sm" className="p-0">
             <Link
               to={`/wh/prods/${prod._id}`}
-              className={cn("block hover:underline", typography.listTitleCompact)}
+              className={cn(
+                "block hover:underline",
+                typography.listTitleCompact,
+              )}
             >
               {prod.title}
             </Link>

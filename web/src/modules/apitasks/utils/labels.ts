@@ -101,7 +101,9 @@ export function getApiTaskResultMetricEntries(
   }
 
   const entries: { key: string; value: string }[] = [];
-  for (const [key, value] of Object.entries(result as Record<string, unknown>)) {
+  for (const [key, value] of Object.entries(
+    result as Record<string, unknown>,
+  )) {
     if (
       typeof value === "string" ||
       typeof value === "number" ||

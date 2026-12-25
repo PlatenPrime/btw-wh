@@ -34,16 +34,15 @@ export function BlockControlPanel({
   }
 
   return (
-    <div className="grid md:flex gap-2 ">
+    <div className="grid gap-2 md:flex">
       <Button onClick={onAddZones}>
-        <Plus className=" size-4" />
+        <Plus className="size-4" />
         Додати зони
       </Button>
       <Button onClick={onEdit} variant="outline">
-        <Edit className=" size-4" />
+        <Edit className="size-4" />
         Редагувати
       </Button>
     </div>
   );
 }
-

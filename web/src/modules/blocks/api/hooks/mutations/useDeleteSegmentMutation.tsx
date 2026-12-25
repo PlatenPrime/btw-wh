@@ -20,7 +20,9 @@ export function useDeleteSegmentMutation() {
       }
       if (segmentId) {
         queryClient.invalidateQueries({ queryKey: ["segs", segmentId] });
-        queryClient.invalidateQueries({ queryKey: ["zones", "seg", segmentId] });
+        queryClient.invalidateQueries({
+          queryKey: ["zones", "seg", segmentId],
+        });
       }
       queryClient.invalidateQueries({ queryKey: ["segs"] });
       queryClient.invalidateQueries({ queryKey: ["zones"] });
@@ -36,9 +38,10 @@ export function useDeleteSegmentMutation() {
       } else if (status === 404) {
         toast.error(errorData?.message || "Сегмент не знайдено");
       } else {
-        toast.error(errorData?.message || error.message || "Помилка видалення сегмента");
+        toast.error(
+          errorData?.message || error.message || "Помилка видалення сегмента",
+        );
       }
     },
   });
 }
-

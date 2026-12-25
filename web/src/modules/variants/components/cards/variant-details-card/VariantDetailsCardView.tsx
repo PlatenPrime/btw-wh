@@ -31,7 +31,7 @@ export function VariantDetailsCardView({
           <Image
             src={variant.imageUrl}
             alt={variant.title}
-            className="size-20 shrink-0 rounded-lg border bg-muted object-cover"
+            className="bg-muted size-20 shrink-0 rounded-lg border object-cover"
           />
           <div className="flex min-w-0 flex-col gap-2">
             <h2 className={cn("truncate", typography.detailTitle)}>

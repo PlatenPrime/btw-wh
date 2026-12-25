@@ -1,2 +1,1 @@
 export { ArtFetcher } from "./ArtFetcher";
-

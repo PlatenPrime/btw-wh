@@ -24,7 +24,10 @@ export function useEventsQuery({
   const debouncedDate = useDebounce(date, 500);
 
   return useQuery<EventsListResponse>({
-    queryKey: ["events", { date: debouncedDate, page, limit, department, type }],
+    queryKey: [
+      "events",
+      { date: debouncedDate, page, limit, department, type },
+    ],
     queryFn: ({ signal }) => {
       const selectedDate = new Date(`${debouncedDate}T00:00:00`);
 

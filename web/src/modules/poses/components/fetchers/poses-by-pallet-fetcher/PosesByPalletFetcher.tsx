@@ -19,10 +19,7 @@ export function PosesByPalletFetcher({
   SkeletonComponent,
   sortParams,
 }: PosesByPalletFetcherProps) {
-  const posesQuery = usePosesByPalletQuery(
-    palletId,
-    sortParams,
-  );
+  const posesQuery = usePosesByPalletQuery(palletId, sortParams);
   const poses = posesQuery.data;
 
   if (posesQuery.isLoading) return <SkeletonComponent />;

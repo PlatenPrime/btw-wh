@@ -27,7 +27,9 @@ export function EntityLabel({
 
   if (imageUrl) {
     return (
-      <span className={cn("flex min-w-0 items-center truncate", gap, className)}>
+      <span
+        className={cn("flex min-w-0 items-center truncate", gap, className)}
+      >
         <Image
           src={imageUrl}
           alt=""

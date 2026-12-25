@@ -3,15 +3,16 @@ import { InputNumeric } from "@/components/ui/input-numeric";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { CreateKaskFormData } from "@/modules/kasks/components/forms/create-kask-form/schema";
-import type {
-  Control,
-  FieldErrors,
-  UseFormRegister,
-} from "react-hook-form";
+import type { Control, FieldErrors, UseFormRegister } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { typography } from "@/lib/typography";
 import { cn } from "@/lib/utils";
-import { Hash, MessageCircle, ScanBarcode, type LucideIcon } from "lucide-react";
+import {
+  Hash,
+  MessageCircle,
+  ScanBarcode,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 interface CreateKaskFormFieldsProps {

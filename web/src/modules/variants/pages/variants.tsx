@@ -1,7 +1,10 @@
 import { SidebarInsetLayout } from "@/components/layout/sidebar-inset-layout/SidebarInsetLayout";
 import type { VariantDto } from "@/modules/variants/api/types";
 import { VariantsHeaderActions } from "@/modules/variants/components/actions/variants-header-actions";
-import { VariantsContainer, VariantsContainerSkeleton } from "@/modules/variants/components/containers/variants-container";
+import {
+  VariantsContainer,
+  VariantsContainerSkeleton,
+} from "@/modules/variants/components/containers/variants-container";
 import { VariantsFetcher } from "@/modules/variants/components/fetchers/variants-fetcher/VariantsFetcher";
 import { CreateVariantDialog } from "@/modules/variants/components/dialogs/create-variant-dialog";
 import { DeleteVariantDialog } from "@/modules/variants/components/dialogs/delete-variant-dialog";
@@ -42,9 +45,7 @@ export function Variants() {
   return (
     <SidebarInsetLayout headerText="Варіанти">
       <div className="grid gap-2 p-2">
-        <VariantsHeaderActions
-          onCreateDialogOpenChange={setCreateDialogOpen}
-        />
+        <VariantsHeaderActions onCreateDialogOpenChange={setCreateDialogOpen} />
 
         <VariantsControls />
 
@@ -93,4 +94,3 @@ export function Variants() {
     </SidebarInsetLayout>
   );
 }
-

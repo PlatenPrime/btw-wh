@@ -27,8 +27,9 @@ export function DeleteProdDialogView({
       </DialogHeader>
       <div className="grid gap-4">
         <p className={typography.pageDescription}>
-          Ви впевнені, що хочете видалити виробника <strong>{prod.title}</strong> (
-          {prod.name})? Цю дію неможливо скасувати.
+          Ви впевнені, що хочете видалити виробника{" "}
+          <strong>{prod.title}</strong> ({prod.name})? Цю дію неможливо
+          скасувати.
         </p>
         <DialogActions
           onCancel={onCancel}

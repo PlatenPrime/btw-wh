@@ -12,7 +12,7 @@ export function ApiTasksListContainerView({
 }: ApiTasksListContainerViewProps) {
   if (tasks.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border/70 bg-card/40 px-6 py-16 text-center">
+      <div className="border-border/70 bg-card/40 flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-16 text-center">
         <ListTodo className="text-muted-foreground size-8" />
         <div className="flex flex-col gap-1">
           <p className={typography.sectionTitle}>Немає задач</p>

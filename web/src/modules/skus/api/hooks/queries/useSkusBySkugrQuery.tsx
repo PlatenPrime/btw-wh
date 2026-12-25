@@ -1,10 +1,15 @@
 import { getSkusBySkugr } from "@/modules/skus/api/services/queries/getSkusBySkugr";
-import type { GetSkusBySkugrParams, SkusResponseDto } from "@/modules/skus/api/types";
+import type {
+  GetSkusBySkugrParams,
+  SkusResponseDto,
+} from "@/modules/skus/api/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
 
-export interface UseSkusBySkugrQueryParams
-  extends Omit<GetSkusBySkugrParams, "skugrId" | "signal"> {
+export interface UseSkusBySkugrQueryParams extends Omit<
+  GetSkusBySkugrParams,
+  "skugrId" | "signal"
+> {
   skugrId: string;
   enabled?: boolean;
 }

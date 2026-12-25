@@ -5,22 +5,26 @@ import { iconSize, typography } from "@/lib/typography";
 import {
   ClientScrapeKonkCard,
   type ClientScrapeKonkCardProps,
+  type ClientScrapeSliceDayChoice,
 } from "@/modules/sku-analytics/components/cards/client-scrape-konk-card";
+import { ClientScrapeErrorsDialog } from "@/modules/sku-analytics/components/dialogs/client-scrape-errors-dialog";
 import { ClientScrapeExtensionStatus } from "@/modules/sku-analytics/components/elements/client-scrape-extension-status";
-import type { ClientScrapeRunState } from "@/modules/sku-analytics/hooks/useClientScrapeSession";
+import type {
+  ClientScrapeErrorItem,
+  ClientScrapeRunState,
+} from "@/modules/sku-analytics/hooks/useClientScrapeSession";
 import { RefreshCw, StopCircle } from "lucide-react";
 
-export interface ClientScrapeQueueCardModel
-  extends Omit<
-    ClientScrapeKonkCardProps,
-    | "onStart"
-    | "onStop"
-    | "onRefresh"
-    | "onRetryItem"
-    | "onRetryErrors"
-    | "run"
-    | "pauseLabel"
-  > {
+export interface ClientScrapeQueueCardModel extends Omit<
+  ClientScrapeKonkCardProps,
+  | "onStart"
+  | "onStop"
+  | "onRefresh"
+  | "onOpenErrors"
+  | "onSliceDayChoiceChange"
+  | "run"
+  | "pauseLabel"
+> {
   konkName: ClientScrapeKonkName;
 }
 
@@ -32,16 +36,25 @@ interface ClientScrapeContainerViewProps {
   pauseLabels: Partial<Record<ClientScrapeKonkName, string | null>>;
   anyRunning: boolean;
   queuesRefreshing: boolean;
+  errorsDialogOpen: boolean;
+  errorsDialogTitle: string;
+  errorsDialogItems: ClientScrapeErrorItem[];
+  errorsDialogDisabled: boolean;
   onRecheckExtension: () => void;
   onRefreshQueues: () => void;
   onStopAll: () => void;
   onStartCompensate: (konkName: ClientScrapeKonkName) => void;
   onStartFill: (konkName: ClientScrapeKonkName) => void;
   onStopKonk: (konkName: ClientScrapeKonkName) => void;
-  onRetryCompensateItem: (konkName: ClientScrapeKonkName, id: string) => void;
-  onRetryFillItem: (konkName: ClientScrapeKonkName, id: string) => void;
-  onRetryCompensateErrors: (konkName: ClientScrapeKonkName) => void;
-  onRetryFillErrors: (konkName: ClientScrapeKonkName) => void;
+  onOpenCompensateErrors: (konkName: ClientScrapeKonkName) => void;
+  onOpenFillErrors: (konkName: ClientScrapeKonkName) => void;
+  onErrorsDialogOpenChange: (open: boolean) => void;
+  onRetryDialogItem: (id: string) => void;
+  onRetryDialogErrors: () => void;
+  onSliceDayChoiceChange: (
+    konkName: ClientScrapeKonkName,
+    choice: ClientScrapeSliceDayChoice,
+  ) => void;
   onRefreshCompensate: (konkName: ClientScrapeKonkName) => void;
   onRefreshFill: (konkName: ClientScrapeKonkName) => void;
 }
@@ -54,16 +67,22 @@ export function ClientScrapeContainerView({
   pauseLabels,
   anyRunning,
   queuesRefreshing,
+  errorsDialogOpen,
+  errorsDialogTitle,
+  errorsDialogItems,
+  errorsDialogDisabled,
   onRecheckExtension,
   onRefreshQueues,
   onStopAll,
   onStartCompensate,
   onStartFill,
   onStopKonk,
-  onRetryCompensateItem,
-  onRetryFillItem,
-  onRetryCompensateErrors,
-  onRetryFillErrors,
+  onOpenCompensateErrors,
+  onOpenFillErrors,
+  onErrorsDialogOpenChange,
+  onRetryDialogItem,
+  onRetryDialogErrors,
+  onSliceDayChoiceChange,
   onRefreshCompensate,
   onRefreshFill,
 }: ClientScrapeContainerViewProps) {
@@ -110,8 +129,10 @@ export function ClientScrapeContainerView({
                 onStart={() => onStartCompensate(card.konkName)}
                 onStop={() => onStopKonk(card.konkName)}
                 onRefresh={() => onRefreshCompensate(card.konkName)}
-                onRetryItem={(id) => onRetryCompensateItem(card.konkName, id)}
-                onRetryErrors={() => onRetryCompensateErrors(card.konkName)}
+                onOpenErrors={() => onOpenCompensateErrors(card.konkName)}
+                onSliceDayChoiceChange={(choice) =>
+                  onSliceDayChoiceChange(card.konkName, choice)
+                }
               />
             </div>
           ))}
@@ -130,13 +151,22 @@ export function ClientScrapeContainerView({
                 onStart={() => onStartFill(card.konkName)}
                 onStop={() => onStopKonk(card.konkName)}
                 onRefresh={() => onRefreshFill(card.konkName)}
-                onRetryItem={(id) => onRetryFillItem(card.konkName, id)}
-                onRetryErrors={() => onRetryFillErrors(card.konkName)}
+                onOpenErrors={() => onOpenFillErrors(card.konkName)}
               />
             </div>
           ))}
         </div>
       </section>
+
+      <ClientScrapeErrorsDialog
+        open={errorsDialogOpen}
+        title={errorsDialogTitle}
+        errors={errorsDialogItems}
+        disabled={errorsDialogDisabled}
+        onOpenChange={onErrorsDialogOpenChange}
+        onRetryItem={onRetryDialogItem}
+        onRetryAll={onRetryDialogErrors}
+      />
     </div>
   );
 }

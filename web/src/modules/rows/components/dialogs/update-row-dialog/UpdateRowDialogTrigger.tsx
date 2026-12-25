@@ -12,4 +12,3 @@ export function UpdateRowDialogTrigger({
 }: UpdateRowDialogTriggerProps) {
   return <DialogTrigger asChild>{trigger || defaultTrigger}</DialogTrigger>;
 }
-

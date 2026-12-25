@@ -10,7 +10,7 @@ export function AskEventsSkeleton() {
             <MetricChipSkeleton key={index} className="w-full" />
           ))}
         </div>
-        <footer className="border-t border-border pt-2">
+        <footer className="border-border border-t pt-2">
           <MetricChipSkeleton className="w-full" />
         </footer>
       </CardContent>

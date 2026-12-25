@@ -26,8 +26,4 @@ export type { SkuSalesExcelMetric } from "./types/sku-sales-excel-metrics";
 export { SKU_SALES_EXCEL_METRICS } from "./types/sku-sales-excel-metrics";
 export type { SkuStockExcelMetric } from "./types/sku-stock-excel-metrics";
 export { SKU_STOCK_EXCEL_METRICS } from "./types/sku-stock-excel-metrics";
-export {
-  ExcelJobsProvider,
-  useExcelJobs,
-  useStartExcelJob,
-} from "./providers";
+export { ExcelJobsProvider, useExcelJobs, useStartExcelJob } from "./providers";

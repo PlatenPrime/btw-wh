@@ -17,7 +17,8 @@ import { useNavigate } from "react-router";
 
 export function Skugrs() {
   const navigate = useNavigate();
-  const { page, limit, konkName, prodName, search, isSliced, setPage } = useSkugrsParams();
+  const { page, limit, konkName, prodName, search, isSliced, setPage } =
+    useSkugrsParams();
   const konksQuery = useKonksQuery();
   const prodsQuery = useProdsQuery();
   const konks = konksQuery.data?.data ?? [];

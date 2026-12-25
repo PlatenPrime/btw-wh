@@ -25,11 +25,11 @@ export function DeletePalletEmptyPosesDialogView({
     <DialogContent>
       <DialogHeader>
         <DialogTitle>
-         Очистити порожні позиції палети "{pallet.title}"?
+          Очистити порожні позиції палети "{pallet.title}"?
         </DialogTitle>
         <DialogDescription>
-          Ви впевнені, що хочете очистити порожні позиції палети "{pallet.title}"? Цю дію
-          неможливо скасувати.
+          Ви впевнені, що хочете очистити порожні позиції палети "{pallet.title}
+          "? Цю дію неможливо скасувати.
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>

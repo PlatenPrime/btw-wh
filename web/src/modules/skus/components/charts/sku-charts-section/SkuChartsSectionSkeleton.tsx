@@ -7,7 +7,7 @@ export function SkuChartsSectionSkeleton() {
       <div className="grid gap-2 rounded-lg border p-2 sm:grid-cols-3">
         <Skeleton className="h-9 w-full" />
         <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-9 w-full sm:justify-self-end sm:w-24" />
+        <Skeleton className="h-9 w-full sm:w-24 sm:justify-self-end" />
       </div>
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
         <ChartSection title="Динаміка залишків та ціни">

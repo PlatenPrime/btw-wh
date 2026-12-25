@@ -46,9 +46,7 @@ export function BtradeArtDataPanelContainerView({
 
   if (!data) {
     return (
-      <p className="text-muted-foreground text-xs">
-        Дані тимчасово недоступні
-      </p>
+      <p className="text-muted-foreground text-xs">Дані тимчасово недоступні</p>
     );
   }
 

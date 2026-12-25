@@ -20,11 +20,13 @@ export function SkuSalesChartContainer({
   const [showSales, setShowSales] = useState(true);
   const [showRevenue, setShowRevenue] = useState(true);
 
-  const { data, isLoading, isFetching, error, refetch } = useSkuSalesRangeQuery({
-    skuId,
-    dateFrom,
-    dateTo,
-  });
+  const { data, isLoading, isFetching, error, refetch } = useSkuSalesRangeQuery(
+    {
+      skuId,
+      dateFrom,
+      dateTo,
+    },
+  );
 
   if (!skuId) {
     return (

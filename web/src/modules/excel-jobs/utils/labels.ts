@@ -51,7 +51,8 @@ export function getExcelJobStatusLabel(input: {
   }
 
   if (phase === "loading") return "Завантаження даних";
-  if (phase === "building") return `Формування Excel · ${Math.round(progress)}%`;
+  if (phase === "building")
+    return `Формування Excel · ${Math.round(progress)}%`;
   if (phase === "finalizing") return "Збереження файлу";
 
   return "Обробка…";

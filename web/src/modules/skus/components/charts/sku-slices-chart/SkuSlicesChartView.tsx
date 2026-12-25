@@ -46,7 +46,7 @@ export function SkuSlicesChartView({
           />
           <Label
             htmlFor="sku-chart-show-stock"
-            className="cursor-pointer text-sm text-muted-foreground"
+            className="text-muted-foreground cursor-pointer text-sm"
           >
             Залишок
           </Label>
@@ -60,13 +60,18 @@ export function SkuSlicesChartView({
           />
           <Label
             htmlFor="sku-chart-show-price"
-            className="cursor-pointer text-sm text-muted-foreground"
+            className="text-muted-foreground cursor-pointer text-sm"
           >
             Ціна
           </Label>
         </div>
         {canPatchSlice && onPatchSlice ? (
-          <Button type="button" variant="outline" size="sm" onClick={onPatchSlice}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onPatchSlice}
+          >
             Виправити зріз
           </Button>
         ) : null}
@@ -89,7 +94,7 @@ export function SkuSlicesChartView({
             showPrice={showPrice}
           />
         ) : (
-          <div className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
+          <div className="text-muted-foreground rounded-md border border-dashed p-4 text-center text-sm">
             Увімкніть хоча б одну серію: Залишок або Ціна.
           </div>
         )}

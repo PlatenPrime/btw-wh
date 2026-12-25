@@ -28,7 +28,7 @@ export function SalesChartContainerView({
   return (
     <div className="grid gap-4">
       {!hasAny && (
-        <div className="rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+        <div className="border-border text-muted-foreground rounded-md border border-dashed p-4 text-center text-sm">
           Увімкніть хоча б одну серію для відображення графіків.
         </div>
       )}
@@ -62,7 +62,10 @@ export function SalesChartToolbar({
   onShowBtradeChange,
 }: Pick<
   SalesChartContainerViewProps,
-  "showCompetitor" | "showBtrade" | "onShowCompetitorChange" | "onShowBtradeChange"
+  | "showCompetitor"
+  | "showBtrade"
+  | "onShowCompetitorChange"
+  | "onShowBtradeChange"
 >) {
   return (
     <div className="flex flex-wrap items-center gap-4">
@@ -75,7 +78,7 @@ export function SalesChartToolbar({
         />
         <Label
           htmlFor="sales-show-competitor"
-          className="cursor-pointer text-sm text-muted-foreground"
+          className="text-muted-foreground cursor-pointer text-sm"
         >
           Конкурент
         </Label>
@@ -89,7 +92,7 @@ export function SalesChartToolbar({
         />
         <Label
           htmlFor="sales-show-btrade"
-          className="cursor-pointer text-sm text-muted-foreground"
+          className="text-muted-foreground cursor-pointer text-sm"
         >
           Btrade
         </Label>

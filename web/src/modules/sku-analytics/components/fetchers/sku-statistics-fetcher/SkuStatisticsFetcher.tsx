@@ -53,7 +53,9 @@ export function SkuStatisticsFetcher({
   }
 
   if (!statisticsQuery.data?.data) {
-    return <LoadingNoData description="Немає даних про продажі виробників за обраний період" />;
+    return (
+      <LoadingNoData description="Немає даних про продажі виробників за обраний період" />
+    );
   }
 
   const hasRows = Object.keys(statisticsQuery.data.data).length > 0;

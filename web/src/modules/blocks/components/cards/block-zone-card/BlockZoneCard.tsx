@@ -35,17 +35,17 @@ export function BlockZoneCard({
       </CardHeader>
       <CardContent className="grid gap-2 p-0">
         <div className="flex items-center justify-start border-b">
-          <span className="text-xs text-muted-foreground">Штрих-код:</span>
-          <span className="text-xs text-muted-foreground">{zone.bar}</span>
+          <span className="text-muted-foreground text-xs">Штрих-код:</span>
+          <span className="text-muted-foreground text-xs">{zone.bar}</span>
         </div>
         <div className="flex items-center justify-start border-b">
-          <span className="text-xs text-muted-foreground">Сектор:</span>
-          <span className="text-xs text-muted-foreground">{zone.sector}</span>
+          <span className="text-muted-foreground text-xs">Сектор:</span>
+          <span className="text-muted-foreground text-xs">{zone.sector}</span>
         </div>
         {zone.order !== undefined ? (
           <div className="flex items-center justify-start border-b">
-            <span className="text-xs text-muted-foreground">Порядок:</span>
-            <span className="text-xs text-muted-foreground">{zone.order}</span>
+            <span className="text-muted-foreground text-xs">Порядок:</span>
+            <span className="text-muted-foreground text-xs">{zone.order}</span>
           </div>
         ) : null}
       </CardContent>

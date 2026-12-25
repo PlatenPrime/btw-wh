@@ -90,7 +90,6 @@ const Rows = lazyWithRetry(() =>
   })),
 );
 
-
 const Zones = lazyWithRetry(() =>
   import("./modules/zones/pages/zones").then((module) => ({
     default: module.Zones,
@@ -258,9 +257,11 @@ const SkuSelectionComparison = lazyWithRetry(() =>
   ),
 );
 const SkuStatisticsProd = lazyWithRetry(() =>
-  import("./modules/sku-analytics/pages/sku-statistics-prod").then((module) => ({
-    default: module.SkuStatisticsProd,
-  })),
+  import("./modules/sku-analytics/pages/sku-statistics-prod").then(
+    (module) => ({
+      default: module.SkuStatisticsProd,
+    }),
+  ),
 );
 const SkuStatisticsSkugr = lazyWithRetry(() =>
   import("./modules/sku-analytics/pages/sku-statistics-skugr").then(

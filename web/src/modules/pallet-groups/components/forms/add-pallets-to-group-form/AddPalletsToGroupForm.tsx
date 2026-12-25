@@ -26,8 +26,7 @@ export function AddPalletsToGroupForm({
   const setPalletsMutation = useSetPalletsForGroupMutation();
 
   const filteredPallets = useMemo(() => {
-    const ungroupedPallets: PalletShortDto[] =
-      palletsQuery.data?.data ?? [];
+    const ungroupedPallets: PalletShortDto[] = palletsQuery.data?.data ?? [];
     const term = debouncedSearch.trim().toLowerCase();
     if (!term) return ungroupedPallets;
     return ungroupedPallets.filter((p) => p.title.toLowerCase().includes(term));

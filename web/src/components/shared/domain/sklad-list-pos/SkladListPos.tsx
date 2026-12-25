@@ -15,7 +15,7 @@ export function SkladListPos({ pos, onClick }: SkladListPosProps) {
   return (
     <Card
       className={cn(
-        "block cursor-pointer rounded-md border border-border/60 p-2 shadow-elevation-1 transition-colors hover:bg-muted/40 hover:shadow-elevation-2",
+        "border-border/60 shadow-elevation-1 hover:bg-muted/40 hover:shadow-elevation-2 block cursor-pointer rounded-md border p-2 transition-colors",
       )}
       onClick={onClick}
     >

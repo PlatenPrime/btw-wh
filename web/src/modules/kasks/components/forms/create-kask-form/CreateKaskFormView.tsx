@@ -46,8 +46,7 @@ export function CreateKaskFormView({
         style={{
           background:
             "linear-gradient(135deg, color-mix(in oklch, var(--chart-6) 28%, transparent) 0%, color-mix(in oklch, var(--primary) 20%, transparent) 55%, color-mix(in oklch, var(--chart-6) 12%, transparent) 100%)",
-          borderColor:
-            "color-mix(in oklch, var(--chart-6) 32%, var(--border))",
+          borderColor: "color-mix(in oklch, var(--chart-6) 32%, var(--border))",
         }}
       >
         <span

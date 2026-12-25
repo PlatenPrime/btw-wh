@@ -35,9 +35,7 @@ export function MovePalletPosesFormView({
             <Skeleton className="h-8 w-full" />
           </div>
         ) : pallets.length === 0 ? (
-          <div className={typography.pageDescription}>
-            Нічого не знайдено
-          </div>
+          <div className={typography.pageDescription}>Нічого не знайдено</div>
         ) : (
           pallets.map((p) => {
             const isEmpty = Array.isArray(p.poses)

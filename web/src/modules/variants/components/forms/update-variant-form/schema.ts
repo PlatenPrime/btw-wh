@@ -9,4 +9,3 @@ export const updateVariantFormSchema = z.object({
 });
 
 export type UpdateVariantFormData = z.infer<typeof updateVariantFormSchema>;
-

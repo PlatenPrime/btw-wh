@@ -92,8 +92,7 @@ const iconColorClasses: Record<SidebarIconName, string> = {
   Building2: "text-[oklch(0.56_0.1_235)] dark:text-[oklch(0.7_0.11_235)]",
   Bookmark: "text-[oklch(0.64_0.13_70)] dark:text-[oklch(0.78_0.15_70)]",
   Projector: "text-[oklch(0.58_0.16_325)] dark:text-[oklch(0.72_0.18_325)]",
-  ArrowLeftRight:
-    "text-[oklch(0.65_0.16_45)] dark:text-[oklch(0.78_0.16_45)]",
+  ArrowLeftRight: "text-[oklch(0.65_0.16_45)] dark:text-[oklch(0.78_0.16_45)]",
   ShoppingCart: "text-[oklch(0.6_0.15_145)] dark:text-[oklch(0.74_0.16_145)]",
   PieChart: "text-[oklch(0.62_0.17_180)] dark:text-[oklch(0.76_0.18_180)]",
   GitCompare: "text-[oklch(0.6_0.16_210)] dark:text-[oklch(0.74_0.17_210)]",

@@ -35,7 +35,7 @@ export function SkuStatisticsProdContainerView({
       {pieRows.length > 0 ? (
         <SkuKonkProdSkugrGroupsPie rows={pieRows} metric={metric} />
       ) : (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           Немає ненульових продажів для діаграми; див. таблицю нижче.
         </p>
       )}

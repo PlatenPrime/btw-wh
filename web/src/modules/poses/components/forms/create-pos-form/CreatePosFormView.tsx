@@ -97,9 +97,7 @@ export function CreatePosFormView({
               className={errors.artikul ? "border-destructive" : ""}
             />
             {errors.artikul && (
-              <p className={typography.formError}>
-                {errors.artikul.message}
-              </p>
+              <p className={typography.formError}>{errors.artikul.message}</p>
             )}
             {isArtLoading && (
               <p className={typography.formHint}>Пошук артикула...</p>

@@ -1,3 +1,6 @@
 export { ClientScrapeKonkCard } from "./ClientScrapeKonkCard";
 export { ClientScrapeKonkCardSkeleton } from "./ClientScrapeKonkCardSkeleton";
-export type { ClientScrapeKonkCardProps } from "./ClientScrapeKonkCard";
+export type {
+  ClientScrapeKonkCardProps,
+  ClientScrapeSliceDayChoice,
+} from "./ClientScrapeKonkCard";

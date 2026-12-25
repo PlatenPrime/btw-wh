@@ -47,57 +47,62 @@ export function ProdContainerView({
       <ProdDetailsCard prod={prod} />
 
       {showCompetitorSkusSection ? (
-      <SurfaceSection className="grid gap-2">
-        <h2 className="text-lg font-semibold text-center">Товари виробника</h2>
-        <SearchFiltersLayout
-          searchSlot={
-            <div className="grid gap-1">
-              <SearchPanel
-                search={search}
-                onSearchChange={onSearchChange}
-                placeholder="Пошук за назвою..."
-              />
-            </div>
-          }
-          filtersSlot={
-            <div className="flex flex-wrap items-center gap-2">
-              <Select
-                value={konkName || "all"}
-                onValueChange={(value) =>
-                  onKonkNameChange(value === "all" ? "" : value)
-                }
-              >
-                <SelectTrigger className="min-w-[160px]" aria-label="Конкурент">
-                  <SelectValue
-                    placeholder={
-                      isKonksLoading ? "Завантаження..." : "Усі конкуренти"
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Усі конкуренти</SelectItem>
-                  {konks.map((konk) => (
-                    <SelectItem key={konk._id} value={konk.name}>
-                      <EntityLabel
-                        imageUrl={konk.imageUrl}
-                        title={konk.title}
-                        fallbackLabel={konk.name}
-                        imageSize="xs"
-                      />
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <SelectLimit
-                limitOptions={[10, 20, 50, 100]}
-                limit={limit}
-                setLimit={setLimit}
-              />
-            </div>
-          }
-        />
-        {children}
-      </SurfaceSection>
+        <SurfaceSection className="grid gap-2">
+          <h2 className="text-center text-lg font-semibold">
+            Товари виробника
+          </h2>
+          <SearchFiltersLayout
+            searchSlot={
+              <div className="grid gap-1">
+                <SearchPanel
+                  search={search}
+                  onSearchChange={onSearchChange}
+                  placeholder="Пошук за назвою..."
+                />
+              </div>
+            }
+            filtersSlot={
+              <div className="flex flex-wrap items-center gap-2">
+                <Select
+                  value={konkName || "all"}
+                  onValueChange={(value) =>
+                    onKonkNameChange(value === "all" ? "" : value)
+                  }
+                >
+                  <SelectTrigger
+                    className="min-w-[160px]"
+                    aria-label="Конкурент"
+                  >
+                    <SelectValue
+                      placeholder={
+                        isKonksLoading ? "Завантаження..." : "Усі конкуренти"
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Усі конкуренти</SelectItem>
+                    {konks.map((konk) => (
+                      <SelectItem key={konk._id} value={konk.name}>
+                        <EntityLabel
+                          imageUrl={konk.imageUrl}
+                          title={konk.title}
+                          fallbackLabel={konk.name}
+                          imageSize="xs"
+                        />
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <SelectLimit
+                  limitOptions={[10, 20, 50, 100]}
+                  limit={limit}
+                  setLimit={setLimit}
+                />
+              </div>
+            }
+          />
+          {children}
+        </SurfaceSection>
       ) : null}
     </div>
   );

@@ -67,9 +67,7 @@ export function SkuSliceDayStatusContainerView({
         <StatItem
           label="Due total"
           value={
-            stats?.dueTotal != null
-              ? numberFormat.format(stats.dueTotal)
-              : "—"
+            stats?.dueTotal != null ? numberFormat.format(stats.dueTotal) : "—"
           }
         />
       </div>

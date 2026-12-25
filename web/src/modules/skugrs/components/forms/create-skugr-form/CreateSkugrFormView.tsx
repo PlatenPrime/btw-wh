@@ -13,7 +13,12 @@ import { Switch } from "@/components/ui/switch";
 import { EntityLabel } from "@/components/shared/entities/entity-label";
 import type { KonkDto } from "@/modules/konks/api/types";
 import type { ProdDto } from "@/modules/prods/api/types";
-import type { FieldValues, Path, PathValue, UseFormReturn } from "react-hook-form";
+import type {
+  FieldValues,
+  Path,
+  PathValue,
+  UseFormReturn,
+} from "react-hook-form";
 import { typography } from "@/lib/typography";
 
 type BaseSkugrFormData = FieldValues & {
@@ -95,7 +100,9 @@ export function CreateSkugrFormView<TFormData extends BaseSkugrFormData>({
                 ))}
               </SelectContent>
             </Select>
-            {konkNameError && <p className={typography.formError}>{konkNameError}</p>}
+            {konkNameError && (
+              <p className={typography.formError}>{konkNameError}</p>
+            )}
           </div>
 
           <div className="grid gap-2">
@@ -130,7 +137,9 @@ export function CreateSkugrFormView<TFormData extends BaseSkugrFormData>({
                 ))}
               </SelectContent>
             </Select>
-            {prodNameError && <p className={typography.formError}>{prodNameError}</p>}
+            {prodNameError && (
+              <p className={typography.formError}>{prodNameError}</p>
+            )}
           </div>
 
           <div className="grid gap-2">

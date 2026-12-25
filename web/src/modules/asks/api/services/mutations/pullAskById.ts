@@ -21,4 +21,3 @@ export const pullAskById = async (
   const res = await apiClient.patch<AskDto>(`/asks/${id}/pull`, payload);
   return res.data;
 };
-

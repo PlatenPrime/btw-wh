@@ -15,7 +15,7 @@ export function KonkDetailsCardView({ konk }: KonkDetailsCardViewProps) {
   return (
     <DetailPanelCard className="group overflow-hidden">
       <CardContent className="grid grid-cols-[auto_1fr] items-start gap-3 p-0">
-        <div className="aspect-square w-16 shrink-0 overflow-hidden rounded-xl border border-border/60 bg-muted/70 ring-1 ring-border/60 transition-all duration-300 group-hover:scale-[1.02] group-hover:shadow-elevation-2">
+        <div className="border-border/60 bg-muted/70 ring-border/60 group-hover:shadow-elevation-2 aspect-square w-16 shrink-0 overflow-hidden rounded-xl border ring-1 transition-all duration-300 group-hover:scale-[1.02]">
           <Image
             src={konk.imageUrl}
             alt={konk.title}
@@ -34,7 +34,7 @@ export function KonkDetailsCardView({ konk }: KonkDetailsCardViewProps) {
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                "text-primary/90 inline-flex max-w-full items-center truncate transition-colors duration-200 hover:text-primary hover:underline",
+                "text-primary/90 hover:text-primary inline-flex max-w-full items-center truncate transition-colors duration-200 hover:underline",
                 typography.body,
               )}
             >

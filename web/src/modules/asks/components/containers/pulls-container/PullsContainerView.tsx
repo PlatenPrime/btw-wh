@@ -30,7 +30,7 @@ export function PullsContainerView({
       </div>
 
       {allPositions.length === 0 ? (
-        <div className="text-muted-foreground text-center py-8">
+        <div className="text-muted-foreground py-8 text-center">
           Немає позицій для зняття
         </div>
       ) : (
@@ -51,4 +51,3 @@ export function PullsContainerView({
     </SurfaceSection>
   );
 }
-

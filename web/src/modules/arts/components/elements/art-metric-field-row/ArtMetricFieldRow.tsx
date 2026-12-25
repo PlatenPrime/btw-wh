@@ -1,7 +1,4 @@
-import {
-  MetricChip,
-  type IconWellTone,
-} from "@/components/shared/elements";
+import { MetricChip, type IconWellTone } from "@/components/shared/elements";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 

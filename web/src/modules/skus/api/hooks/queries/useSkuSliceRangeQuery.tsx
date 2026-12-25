@@ -16,8 +16,7 @@ export function useSkuSliceRangeQuery({
 }: UseSkuSliceRangeQueryParams) {
   return useQuery({
     queryKey: ["sku-slices", "range", skuId, dateFrom, dateTo],
-    queryFn: ({ signal }) =>
-      getSkuSliceRange(skuId!, dateFrom, dateTo, signal),
+    queryFn: ({ signal }) => getSkuSliceRange(skuId!, dateFrom, dateTo, signal),
     enabled: !!skuId && !!dateFrom && !!dateTo && enabled,
     staleTime: 2 * 60 * 1000,
     placeholderData: keepPreviousData,

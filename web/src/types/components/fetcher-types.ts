@@ -70,8 +70,10 @@ export interface FetcherEmptyConfig {
  * @template TData - тип данных
  * @template TParams - тип параметров
  */
-export interface CustomFetcherProps<TData, TParams = void>
-  extends BaseFetcherProps<TData, TParams> {
+export interface CustomFetcherProps<
+  TData,
+  TParams = void,
+> extends BaseFetcherProps<TData, TParams> {
   /** Конфигурация обработки ошибок */
   errorConfig?: FetcherErrorConfig;
   /** Конфигурация пустого состояния */
@@ -79,4 +81,3 @@ export interface CustomFetcherProps<TData, TParams = void>
   /** Дополнительные пропсы для ContainerComponent */
   containerProps?: Record<string, unknown>;
 }
-

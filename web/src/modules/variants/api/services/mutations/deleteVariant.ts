@@ -12,4 +12,3 @@ export const deleteVariant = async (
   );
   return res.data;
 };
-

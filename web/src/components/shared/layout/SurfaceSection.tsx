@@ -22,7 +22,8 @@ const surfaceSectionVariants = cva(
 );
 
 interface SurfaceSectionProps
-  extends React.ComponentProps<"div">,
+  extends
+    React.ComponentProps<"div">,
     VariantProps<typeof surfaceSectionVariants> {
   children: React.ReactNode;
   /** Override shell (border, padding) without affecting content layout */
@@ -55,7 +56,7 @@ export function SurfaceSection({
             aria-hidden
           />
           <div
-            className="pointer-events-none absolute -bottom-40 -right-20 h-72 w-72 rounded-full opacity-70 blur-3xl motion-reduce:opacity-30"
+            className="pointer-events-none absolute -right-20 -bottom-40 h-72 w-72 rounded-full opacity-70 blur-3xl motion-reduce:opacity-30"
             style={{
               background:
                 "radial-gradient(circle at 100% 100%, color-mix(in oklch, var(--accent) 30%, transparent) 0%, transparent 60%)",

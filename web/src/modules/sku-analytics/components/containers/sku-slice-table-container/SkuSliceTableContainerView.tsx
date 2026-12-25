@@ -38,14 +38,14 @@ export function SkuSliceTableContainerView({
         <TableHeader>
           <TableRow>
             <TableHead className="min-w-[220px]">Товар</TableHead>
-            <TableHead className="w-[1%] whitespace-nowrap text-right">
+            <TableHead className="w-[1%] text-right whitespace-nowrap">
               Залишок
             </TableHead>
-            <TableHead className="w-[1%] whitespace-nowrap text-right">
+            <TableHead className="w-[1%] text-right whitespace-nowrap">
               Ціна
             </TableHead>
             {showActions ? (
-              <TableHead className="w-[1%] whitespace-nowrap text-right">
+              <TableHead className="w-[1%] text-right whitespace-nowrap">
                 Дія
               </TableHead>
             ) : null}

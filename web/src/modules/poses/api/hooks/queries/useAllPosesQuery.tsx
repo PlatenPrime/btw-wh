@@ -15,4 +15,4 @@ export function useAllPosesQuery(
     queryKey: ["poses", params],
     queryFn: ({ signal }) => getAllPoses(params, signal),
   });
-} 
+}

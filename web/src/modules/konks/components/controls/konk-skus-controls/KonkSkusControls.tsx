@@ -26,8 +26,14 @@ export function KonkSkusControls({
 }: KonkSkusControlsProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-      <Select value={prodName || "all"} onValueChange={(v) => setProdName(v === "all" ? "" : v)}>
-        <SelectTrigger aria-label="Виробник" className="min-w-[140px] sm:min-w-[160px]">
+      <Select
+        value={prodName || "all"}
+        onValueChange={(v) => setProdName(v === "all" ? "" : v)}
+      >
+        <SelectTrigger
+          aria-label="Виробник"
+          className="min-w-[140px] sm:min-w-[160px]"
+        >
           <SelectValue placeholder="Усі виробники" />
         </SelectTrigger>
         <SelectContent>
@@ -44,7 +50,11 @@ export function KonkSkusControls({
           ))}
         </SelectContent>
       </Select>
-      <SelectLimit limitOptions={[10, 20, 50, 100]} limit={limit} setLimit={setLimit} />
+      <SelectLimit
+        limitOptions={[10, 20, 50, 100]}
+        limit={limit}
+        setLimit={setLimit}
+      />
     </div>
   );
 }

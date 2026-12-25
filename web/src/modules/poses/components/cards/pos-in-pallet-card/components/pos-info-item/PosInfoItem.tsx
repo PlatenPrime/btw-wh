@@ -1,7 +1,4 @@
-import {
-  IconWell,
-  type IconWellTone,
-} from "@/components/shared/elements";
+import { IconWell, type IconWellTone } from "@/components/shared/elements";
 import { cn } from "@/lib/utils";
 import { typography } from "@/lib/typography";
 import { type LucideIcon } from "lucide-react";

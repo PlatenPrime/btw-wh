@@ -1,6 +1,4 @@
-import {
-  useSortable,
-} from "@dnd-kit/sortable";
+import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import type { ZoneWithBlockDto } from "@/modules/blocks/api/types";
@@ -12,7 +10,11 @@ interface SortableZoneItemProps {
   onRemove?: () => void;
 }
 
-export function SortableZoneItem({ zone, isEditMode = false, onRemove }: SortableZoneItemProps) {
+export function SortableZoneItem({
+  zone,
+  isEditMode = false,
+  onRemove,
+}: SortableZoneItemProps) {
   const {
     attributes,
     listeners,
@@ -33,15 +35,18 @@ export function SortableZoneItem({ zone, isEditMode = false, onRemove }: Sortabl
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing flex items-center justify-center p-1 text-muted-foreground hover:text-foreground transition-colors"
+        className="text-muted-foreground hover:text-foreground flex cursor-grab items-center justify-center p-1 transition-colors active:cursor-grabbing"
         title="Перетягнути для зміни порядку"
       >
         <GripVertical className="size-5" />
       </div>
       <div className="flex-1">
-        <BlockZoneCard zone={zone} isEditMode={isEditMode} onRemove={onRemove} />
+        <BlockZoneCard
+          zone={zone}
+          isEditMode={isEditMode}
+          onRemove={onRemove}
+        />
       </div>
     </div>
   );
 }
-

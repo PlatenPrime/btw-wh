@@ -96,6 +96,7 @@ export async function getClientScrapeStatus(
 export interface ClientScrapeCaptureResult<T> {
   ok: boolean;
   rateLimited?: boolean;
+  captchaRequired?: boolean;
   data?: T;
   errorCode?: string;
   errorMessage?: string;
@@ -107,10 +108,22 @@ async function capture<T>(
     | typeof BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_LISTING,
   konk: ClientScrapeKonkName,
   url: string,
+  reuseTab = false,
+  prefetchUrl?: string,
 ): Promise<ClientScrapeCaptureResult<T>> {
   const requestId = createRequestId();
+  const outbound: Record<string, unknown> = {
+    type,
+    requestId,
+    konk,
+    url,
+    reuseTab,
+  };
+  if (prefetchUrl) {
+    outbound.prefetchUrl = prefetchUrl;
+  }
   const result = await postAndAwait<ClientScrapeCaptureResultMessage>(
-    { type, requestId, konk, url },
+    outbound,
     BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_RESULT,
     requestId,
     CAPTURE_TIMEOUT_MS,
@@ -122,6 +135,9 @@ async function capture<T>(
       errorCode: "TIMEOUT",
       errorMessage: "Розширення не відповіло вчасно",
     };
+  }
+  if (result.captchaRequired) {
+    return { ok: true, captchaRequired: true };
   }
   if (result.rateLimited) {
     return { ok: true, rateLimited: true };
@@ -139,15 +155,29 @@ async function capture<T>(
 export function captureClientScrapeProduct(
   konk: ClientScrapeKonkName,
   url: string,
+  reuseTab = false,
+  prefetchUrl?: string,
 ): Promise<ClientScrapeCaptureResult<ClientScrapeProductCapture>> {
-  return capture(BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_PRODUCT, konk, url);
+  return capture(
+    BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_PRODUCT,
+    konk,
+    url,
+    reuseTab,
+    prefetchUrl,
+  );
 }
 
 export function captureClientScrapeListing(
   konk: ClientScrapeKonkName,
   url: string,
+  reuseTab = false,
 ): Promise<ClientScrapeCaptureResult<ClientScrapeListingCapture>> {
-  return capture(BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_LISTING, konk, url);
+  return capture(
+    BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_LISTING,
+    konk,
+    url,
+    reuseTab,
+  );
 }
 
 export async function closeClientScrapeKonk(

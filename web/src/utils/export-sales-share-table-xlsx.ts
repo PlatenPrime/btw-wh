@@ -3,11 +3,26 @@ import type { WorkSheet } from "xlsx";
 
 export type SalesShareMetric = "salesUah" | "salesPcs";
 
-const WINDOWS_INVALID_FILENAME_CHARS = /[<>:"/\\|?*\u0000-\u001f]/g;
+const WINDOWS_INVALID_FILENAME_CHARS = /[<>:"/\\|?*]/g;
+const CONTROL_CHAR_MAX_CODE = 0x1f;
+
+function replaceControlChars(value: string): string {
+  let result = "";
+
+  for (const char of value) {
+    result += char.charCodeAt(0) <= CONTROL_CHAR_MAX_CODE ? "_" : char;
+  }
+
+  return result;
+}
 
 export function sanitizeFilenamePart(value: string): string {
-  const trimmed = value.trim().replace(WINDOWS_INVALID_FILENAME_CHARS, "_");
-  const collapsed = trimmed.replace(/\s+/g, "_");
+  const withoutControls = replaceControlChars(value.trim());
+  const withoutInvalidChars = withoutControls.replace(
+    WINDOWS_INVALID_FILENAME_CHARS,
+    "_",
+  );
+  const collapsed = withoutInvalidChars.replace(/\s+/g, "_");
   return collapsed.length > 0 ? collapsed : "export";
 }
 
@@ -85,7 +100,10 @@ export function exportSalesShareTableToXlsx({
   applyPercentColumnNumberFormat(worksheet);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, "Дані");
-  XLSX.writeFile(workbook, filename.endsWith(".xlsx") ? filename : `${filename}.xlsx`);
+  XLSX.writeFile(
+    workbook,
+    filename.endsWith(".xlsx") ? filename : `${filename}.xlsx`,
+  );
 }
 
 export function buildSkuStatisticsManufacturersExportFilename(

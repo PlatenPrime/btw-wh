@@ -87,9 +87,7 @@ export function UpdatePosFormView({
                 </SelectContent>
               </Select>
               {errors.sklad && (
-                <p className={typography.formError}>
-                  {errors.sklad.message}
-                </p>
+                <p className={typography.formError}>{errors.sklad.message}</p>
               )}
             </div>
           </div>

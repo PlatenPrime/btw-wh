@@ -31,11 +31,13 @@ export function SkuSlicesChartContainer({
   const [patchDialogOpen, setPatchDialogOpen] = useState(false);
   const [bandSpikeDialogOpen, setBandSpikeDialogOpen] = useState(false);
 
-  const { data, isLoading, isFetching, error, refetch } = useSkuSliceRangeQuery({
-    skuId,
-    dateFrom,
-    dateTo,
-  });
+  const { data, isLoading, isFetching, error, refetch } = useSkuSliceRangeQuery(
+    {
+      skuId,
+      dateFrom,
+      dateTo,
+    },
+  );
 
   const patchInitialValues = useMemo(
     () => ({

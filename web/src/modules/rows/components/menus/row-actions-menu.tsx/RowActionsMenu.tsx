@@ -24,11 +24,7 @@ export function RowActionsMenu({ row }: RowActionsMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="info-soft"
-          size="icon-sm"
-          aria-label="Дії з рядом"
-        >
+        <Button variant="info-soft" size="icon-sm" aria-label="Дії з рядом">
           <Menu className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>

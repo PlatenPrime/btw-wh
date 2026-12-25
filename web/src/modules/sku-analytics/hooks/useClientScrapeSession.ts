@@ -6,6 +6,7 @@ import {
   waitAdaptiveCycle,
   delayWhile,
   jitterMs,
+  CLIENT_SCRAPE_CAPTCHA_POLL_MS,
   CLIENT_SCRAPE_LISTING_RETRY_MS,
   CLIENT_SCRAPE_RATE_LIMIT_PAUSE_MS,
   type ClientScrapeKonkName,
@@ -13,12 +14,17 @@ import {
 } from "@/lib/client-scrape";
 import { useFillClientSkugrPageMutation } from "@/modules/sku-analytics/api/hooks/mutations/useFillClientSkugrPageMutation";
 import { usePutClientSkuSliceMutation } from "@/modules/sku-analytics/api/hooks/mutations/usePutClientSkuSliceMutation";
+import { sendTelegramMessage } from "@/modules/sku-analytics/api/services/mutations/sendTelegramMessage";
 import type {
   ClientSlicePendingItemDto,
   ClientSkugrPendingItemDto,
   FillClientSkugrPageBodyDto,
 } from "@/modules/sku-analytics/api/types";
 import { CLIENT_SCRAPE_KONKS } from "@/modules/sku-analytics/constants/client-scrape";
+import {
+  formatClientScrapeRateLimitTelegram,
+  type ClientScrapeRateLimitSource,
+} from "@/modules/sku-analytics/utils/format-client-scrape-rate-limit-telegram";
 import { mapClientIngestError } from "@/modules/sku-analytics/utils/map-client-ingest-error";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -44,12 +50,16 @@ export interface ClientScrapeRunState {
   currentTitle: string;
   currentId: string;
   pauseUntil: number | null;
+  captchaWaiting: boolean;
   pageIndex: number;
   errors: ClientScrapeErrorItem[];
+  sliceDate?: string;
+  workMs: number;
 }
 
 export interface ClientScrapeSessionQueues {
   sliceItems: Record<ClientScrapeKonkName, ClientSlicePendingItemDto[]>;
+  sliceDates: Record<ClientScrapeKonkName, string | undefined>;
   fillItems: Record<ClientScrapeKonkName, ClientSkugrPendingItemDto[]>;
 }
 
@@ -70,13 +80,39 @@ function emptyRun(
     currentTitle: "",
     currentId: "",
     pauseUntil: null,
+    captchaWaiting: false,
     pageIndex: 0,
     errors: [],
+    workMs: 0,
   };
 }
 
 function remainingOf(run: ClientScrapeRunState): number {
   return Math.max(0, run.total - run.saved - run.skipped - run.error);
+}
+
+interface ClientScrapeRateLimitContext {
+  mode: ClientScrapeMode;
+  title: string;
+  url: string;
+  source: ClientScrapeRateLimitSource;
+}
+
+function notifyClientScrapeRateLimit(
+  konk: ClientScrapeKonkName,
+  remaining: number,
+  context: ClientScrapeRateLimitContext,
+): void {
+  void sendTelegramMessage({
+    destination: "analytics",
+    message: formatClientScrapeRateLimitTelegram({
+      konk,
+      remaining,
+      ...context,
+    }),
+  }).catch(() => {
+    toast.error("Не вдалося надіслати алерт 429 у Telegram");
+  });
 }
 
 export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
@@ -95,9 +131,11 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
   const stopRef = useRef<Partial<Record<ClientScrapeKonkName, boolean>>>({});
   const runsRef = useRef(runs);
   const sliceItemsRef = useRef(queues.sliceItems);
+  const sliceDatesRef = useRef(queues.sliceDates);
   const fillItemsRef = useRef(queues.fillItems);
   runsRef.current = runs;
   sliceItemsRef.current = queues.sliceItems;
+  sliceDatesRef.current = queues.sliceDates;
   fillItemsRef.current = queues.fillItems;
 
   const patchRun = useCallback(
@@ -142,14 +180,40 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
   }, [anyPaused]);
 
   const pauseOnRateLimit = useCallback(
-    async (konk: ClientScrapeKonkName) => {
+    async (
+      konk: ClientScrapeKonkName,
+      context: ClientScrapeRateLimitContext,
+    ) => {
       const waitMs = jitterMs(
         CLIENT_SCRAPE_RATE_LIMIT_PAUSE_MS.min,
         CLIENT_SCRAPE_RATE_LIMIT_PAUSE_MS.max,
       );
-      patchRun(konk, { pauseUntil: Date.now() + waitMs });
+      const remaining = remainingOf(
+        runsRef.current[konk] ?? emptyRun(konk, context.mode),
+      );
+      patchRun(konk, {
+        pauseUntil: Date.now() + waitMs,
+        captchaWaiting: false,
+      });
+      notifyClientScrapeRateLimit(konk, remaining, context);
       await delayWhile(waitMs, () => Boolean(stopRef.current[konk]));
       patchRun(konk, { pauseUntil: null });
+    },
+    [patchRun],
+  );
+
+  const pauseOnCaptcha = useCallback(
+    async (konk: ClientScrapeKonkName) => {
+      if (!runsRef.current[konk]?.captchaWaiting) {
+        toast.message("Розв’яжіть капчу у вкладці конкурента", {
+          description:
+            "Черга цього конкурента чекає, поки сторінка знову відкриється.",
+        });
+      }
+      patchRun(konk, { captchaWaiting: true, pauseUntil: null });
+      await delayWhile(CLIENT_SCRAPE_CAPTCHA_POLL_MS, () =>
+        Boolean(stopRef.current[konk]),
+      );
     },
     [patchRun],
   );
@@ -158,12 +222,33 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
     async (
       konk: ClientScrapeKonkName,
       item: ClientSlicePendingItemDto,
+      prefetchUrl?: string,
     ): Promise<"saved" | "skipped" | "error" | "auth" | "stopped"> => {
+      let reuseTab = false;
       while (!stopRef.current[konk]) {
-        const capture = await captureClientScrapeProduct(konk, item.url);
+        const capture = await captureClientScrapeProduct(
+          konk,
+          item.url,
+          reuseTab,
+          reuseTab ? undefined : prefetchUrl,
+        );
         if (stopRef.current[konk]) return "stopped";
+        if (capture.captchaRequired) {
+          reuseTab = true;
+          await pauseOnCaptcha(konk);
+          continue;
+        }
+        reuseTab = false;
+        if (runsRef.current[konk]?.captchaWaiting) {
+          patchRun(konk, { captchaWaiting: false });
+        }
         if (capture.rateLimited) {
-          await pauseOnRateLimit(konk);
+          await pauseOnRateLimit(konk, {
+            mode: "compensate",
+            title: item.title,
+            url: item.url,
+            source: "storefront",
+          });
           continue;
         }
         if (!capture.ok || !capture.data?.html) {
@@ -184,10 +269,12 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         }
 
         try {
+          const sliceDate = sliceDatesRef.current[konk];
           const body = {
             sourceUrl: item.url,
             html: capture.data.html,
             ...(capture.data.cart ? { cart: capture.data.cart } : {}),
+            ...(sliceDate ? { date: sliceDate } : {}),
           };
           const res = await putMutation.mutateAsync({
             konkName: konk,
@@ -204,7 +291,12 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         } catch (error) {
           const mapped = mapClientIngestError(error);
           if (mapped.rateLimited) {
-            await pauseOnRateLimit(konk);
+            await pauseOnRateLimit(konk, {
+              mode: "compensate",
+              title: item.title,
+              url: item.url,
+              source: "api",
+            });
             continue;
           }
           patchRun(konk, (curr) => ({
@@ -225,7 +317,7 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
       }
       return "stopped";
     },
-    [patchRun, pauseOnRateLimit, putMutation],
+    [patchRun, pauseOnCaptcha, pauseOnRateLimit, putMutation],
   );
 
   const fillGroup = useCallback(
@@ -236,19 +328,39 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
       let pageUrl: string | null = group.url;
       let pageIndex = 0;
 
+      let reuseTab = false;
       while (pageUrl && !stopRef.current[konk]) {
         const currentPageUrl = pageUrl;
         const startedAt = Date.now();
         pageIndex += 1;
-        patchRun(konk, { pageIndex, currentTitle: group.title, currentId: group.skugrId });
+        patchRun(konk, {
+          pageIndex,
+          currentTitle: group.title,
+          currentId: group.skugrId,
+        });
 
         const captureOnce = async () =>
-          captureClientScrapeListing(konk, currentPageUrl);
+          captureClientScrapeListing(konk, currentPageUrl, reuseTab);
 
         let capture = await captureOnce();
         if (stopRef.current[konk]) return "stopped";
+        if (capture.captchaRequired) {
+          reuseTab = true;
+          await pauseOnCaptcha(konk);
+          pageIndex -= 1;
+          continue;
+        }
+        reuseTab = false;
+        if (runsRef.current[konk]?.captchaWaiting) {
+          patchRun(konk, { captchaWaiting: false });
+        }
         if (capture.rateLimited) {
-          await pauseOnRateLimit(konk);
+          await pauseOnRateLimit(konk, {
+            mode: "fill",
+            title: group.title,
+            url: currentPageUrl,
+            source: "storefront",
+          });
           pageIndex -= 1;
           continue;
         }
@@ -271,8 +383,19 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
           capture = await captureOnce();
         }
 
+        if (capture.captchaRequired) {
+          reuseTab = true;
+          await pauseOnCaptcha(konk);
+          pageIndex -= 1;
+          continue;
+        }
         if (capture.rateLimited) {
-          await pauseOnRateLimit(konk);
+          await pauseOnRateLimit(konk, {
+            mode: "fill",
+            title: group.title,
+            url: currentPageUrl,
+            source: "storefront",
+          });
           pageIndex -= 1;
           continue;
         }
@@ -323,7 +446,12 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         } catch (error) {
           const mapped = mapClientIngestError(error);
           if (mapped.rateLimited) {
-            await pauseOnRateLimit(konk);
+            await pauseOnRateLimit(konk, {
+              mode: "fill",
+              title: group.title,
+              url: currentPageUrl,
+              source: "api",
+            });
             pageIndex -= 1;
             continue;
           }
@@ -337,8 +465,19 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
             );
             if (stopRef.current[konk]) return "stopped";
             const retryCapture = await captureOnce();
+            if (retryCapture.captchaRequired) {
+              reuseTab = true;
+              await pauseOnCaptcha(konk);
+              pageIndex -= 1;
+              continue;
+            }
             if (retryCapture.rateLimited) {
-              await pauseOnRateLimit(konk);
+              await pauseOnRateLimit(konk, {
+                mode: "fill",
+                title: group.title,
+                url: currentPageUrl,
+                source: "storefront",
+              });
               pageIndex -= 1;
               continue;
             }
@@ -372,6 +511,16 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
                 continue;
               } catch (retryError) {
                 const retryMapped = mapClientIngestError(retryError);
+                if (retryMapped.rateLimited) {
+                  await pauseOnRateLimit(konk, {
+                    mode: "fill",
+                    title: group.title,
+                    url: currentPageUrl,
+                    source: "api",
+                  });
+                  pageIndex -= 1;
+                  continue;
+                }
                 patchRun(konk, (curr) => ({
                   ...curr,
                   error: curr.error + 1,
@@ -414,7 +563,7 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
       patchRun(konk, (curr) => ({ ...curr, saved: curr.saved + 1 }));
       return "done";
     },
-    [fillMutation, patchRun, pauseOnRateLimit],
+    [fillMutation, patchRun, pauseOnCaptcha, pauseOnRateLimit],
   );
 
   const finishRun = useCallback(
@@ -424,6 +573,7 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         running: false,
         starting: false,
         pauseUntil: null,
+        captchaWaiting: false,
         currentTitle: "",
         currentId: "",
       });
@@ -482,23 +632,29 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         total: items.length,
         remaining: items.length,
         errors: preservedErrors,
+        sliceDate: sliceDatesRef.current[konkName],
       });
 
       for (let i = 0; i < items.length; i += 1) {
         if (stopRef.current[konkName]) break;
         const startedAt = Date.now();
         const item = items[i];
+        const prefetchUrl = konkName === "air" ? undefined : items[i + 1]?.url;
         patchRun(konkName, {
           currentTitle: item.title,
           currentId: item.skuId,
         });
-        const outcome = await processSliceItem(konkName, item);
+        const outcome = await processSliceItem(konkName, item, prefetchUrl);
         if (outcome === "auth" || outcome === "stopped") break;
         if (i < items.length - 1) {
           await waitAdaptiveCycle(startedAt, () =>
             Boolean(stopRef.current[konkName]),
           );
         }
+        patchRun(konkName, (curr) => ({
+          ...curr,
+          workMs: curr.workMs + (Date.now() - startedAt),
+        }));
       }
 
       await finishRun(konkName, "compensate");

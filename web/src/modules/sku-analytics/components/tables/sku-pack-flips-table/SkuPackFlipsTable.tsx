@@ -43,7 +43,9 @@ function PackFlipProductCell({ item }: { item: PackFlipFindingDto }) {
         {imageUrl ? (
           <AvatarImage src={imageUrl} alt="" className="object-contain" />
         ) : null}
-        <AvatarFallback className="rounded-md text-xs">{fallback}</AvatarFallback>
+        <AvatarFallback className="rounded-md text-xs">
+          {fallback}
+        </AvatarFallback>
       </Avatar>
       <div className="grid min-w-0 gap-1">
         {skuId ? (
@@ -95,17 +97,17 @@ export function SkuPackFlipsTable({
             <TableHead>Товар</TableHead>
             <TableHead className="whitespace-nowrap">Дата</TableHead>
             <TableHead className="whitespace-nowrap">Порівняно з</TableHead>
-            <TableHead className="w-[1%] whitespace-nowrap text-right">
+            <TableHead className="w-[1%] text-right whitespace-nowrap">
               ×
             </TableHead>
-            <TableHead className="whitespace-nowrap text-right">Було</TableHead>
+            <TableHead className="text-right whitespace-nowrap">Було</TableHead>
             {showPatched ? (
-              <TableHead className="whitespace-nowrap text-right">
+              <TableHead className="text-right whitespace-nowrap">
                 Як має бути
               </TableHead>
             ) : null}
             {showActions ? (
-              <TableHead className="w-[1%] whitespace-nowrap text-right">
+              <TableHead className="w-[1%] text-right whitespace-nowrap">
                 Дія
               </TableHead>
             ) : null}
@@ -142,11 +144,11 @@ export function SkuPackFlipsTable({
                   <TableCell className="text-right tabular-nums">
                     ×{item.factor}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-right tabular-nums">
+                  <TableCell className="text-right whitespace-nowrap tabular-nums">
                     {formatPoint(item.from.stock, item.from.price)}
                   </TableCell>
                   {showPatched ? (
-                    <TableCell className="whitespace-nowrap text-right tabular-nums">
+                    <TableCell className="text-right whitespace-nowrap tabular-nums">
                       {item.patched
                         ? formatPoint(item.patched.stock, item.patched.price)
                         : "—"}

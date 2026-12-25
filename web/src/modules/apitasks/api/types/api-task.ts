@@ -27,11 +27,7 @@ export type ApiTaskStatus =
   | "cancelled"
   | "expired";
 
-export type ApiTaskPhase =
-  | "queued"
-  | "preparing"
-  | "running"
-  | "finalizing";
+export type ApiTaskPhase = "queued" | "preparing" | "running" | "finalizing";
 
 export type ApiTaskParams = Record<string, unknown>;
 

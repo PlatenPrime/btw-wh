@@ -1,11 +1,7 @@
 import { ChartDateRangeToolbar } from "@/components/shared/charts/chart-date-range-toolbar/ChartDateRangeToolbar";
 import { ChartSection } from "@/components/shared/charts/chart-section/ChartSection";
-import {
-  SalesRangeChartView,
-} from "@/components/shared/charts/sales-range-chart";
-import {
-  SliceRangeChartView,
-} from "@/components/shared/charts/slice-range-chart";
+import { SalesRangeChartView } from "@/components/shared/charts/sales-range-chart";
+import { SliceRangeChartView } from "@/components/shared/charts/slice-range-chart";
 import { DataRefetchOverlay } from "@/components/shared/feedback/data-refetch-overlay/DataRefetchOverlay";
 import { ErrorDisplay } from "@/components/shared/errors";
 import { LoadingNoData } from "@/components/shared/feedback/loading-states";
@@ -97,7 +93,7 @@ export function SkugrChartsSectionView(props: SkugrChartsSectionViewProps) {
                     />
                     <Label
                       htmlFor="skugr-sales-chart-show-sales"
-                      className="cursor-pointer text-sm text-muted-foreground"
+                      className="text-muted-foreground cursor-pointer text-sm"
                     >
                       Продажі (шт)
                     </Label>
@@ -111,7 +107,7 @@ export function SkugrChartsSectionView(props: SkugrChartsSectionViewProps) {
                     />
                     <Label
                       htmlFor="skugr-sales-chart-show-revenue"
-                      className="cursor-pointer text-sm text-muted-foreground"
+                      className="text-muted-foreground cursor-pointer text-sm"
                     >
                       Виручка (грн)
                     </Label>
@@ -126,7 +122,7 @@ export function SkugrChartsSectionView(props: SkugrChartsSectionViewProps) {
                   showRevenue={props.showRevenue}
                 />
               ) : (
-                <div className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
+                <div className="text-muted-foreground rounded-md border border-dashed p-4 text-center text-sm">
                   Увімкніть хоча б одну серію: Продажі або Виручка.
                 </div>
               )}

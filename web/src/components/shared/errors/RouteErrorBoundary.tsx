@@ -5,10 +5,7 @@ import {
 } from "react-router-dom";
 import { useEffect } from "react";
 import { ErrorDisplay } from "@/components/shared/errors";
-import {
-  isChunkLoadError,
-  reloadOnStaleChunk,
-} from "@/lib/chunk-load";
+import { isChunkLoadError, reloadOnStaleChunk } from "@/lib/chunk-load";
 
 export function RouteErrorBoundary() {
   const error = useRouteError();

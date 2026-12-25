@@ -52,10 +52,10 @@ export function DeleteOrphanSkusDialog({
   const hasPageFilters = useMemo(() => {
     return Boolean(
       filters.konkName?.trim() ||
-        filters.prodName?.trim() ||
-        filters.search?.trim() ||
-        filters.isInvalid === true ||
-        filters.createdFrom?.trim(),
+      filters.prodName?.trim() ||
+      filters.search?.trim() ||
+      filters.isInvalid === true ||
+      filters.createdFrom?.trim(),
     );
   }, [filters]);
 

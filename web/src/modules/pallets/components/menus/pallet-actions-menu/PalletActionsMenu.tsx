@@ -23,11 +23,7 @@ export function PalletActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="info-soft"
-          size="icon-sm"
-          aria-label="Дії з паллетою"
-        >
+        <Button variant="info-soft" size="icon-sm" aria-label="Дії з паллетою">
           <Menu className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>

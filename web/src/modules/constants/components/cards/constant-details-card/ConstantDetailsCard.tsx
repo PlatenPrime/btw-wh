@@ -17,7 +17,9 @@ export function ConstantDetailsCard({
   canEdit,
 }: ConstantDetailsCardProps) {
   const [editingEntry, setEditingEntry] = useState<ConstantEntry | null>(null);
-  const [deletingEntry, setDeletingEntry] = useState<ConstantEntry | null>(null);
+  const [deletingEntry, setDeletingEntry] = useState<ConstantEntry | null>(
+    null,
+  );
 
   const handleEditEntry = (entry: ConstantEntry) => {
     setEditingEntry(entry);
@@ -77,4 +79,3 @@ export function ConstantDetailsCard({
     </>
   );
 }
-

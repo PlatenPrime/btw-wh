@@ -33,8 +33,7 @@ export function SkuSliceExcelDialogView({
 }: SkuSliceExcelDialogViewProps) {
   const from = dateRange?.from;
   const to = dateRange?.to;
-  const isRangeValid =
-    from !== undefined && to !== undefined && from <= to;
+  const isRangeValid = from !== undefined && to !== undefined && from <= to;
   const hasMetrics = selectedMetrics.length > 0;
 
   return (
@@ -44,8 +43,8 @@ export function SkuSliceExcelDialogView({
       </DialogHeader>
       <div className="flex flex-col gap-4">
         <p className={typography.pageDescription}>
-          Файл готується на сервері за обраний
-          період. Рядки метрик — згідно з вибраними.
+          Файл готується на сервері за обраний період. Рядки метрик — згідно з
+          вибраними.
         </p>
         <SkuStockExcelMetricsControl
           value={selectedMetrics}

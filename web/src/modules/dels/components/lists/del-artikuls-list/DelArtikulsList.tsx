@@ -37,10 +37,7 @@ export function DelArtikulsList({
       artikul,
       item,
       onRefresh: () => {
-        patchMutation.mutate(
-          { artikul },
-          { onSettled: () => onRefetch?.() },
-        );
+        patchMutation.mutate({ artikul }, { onSettled: () => onRefetch?.() });
       },
       isUpdating,
       disabled: patchMutation.isPending || chainRunning,
@@ -49,10 +46,5 @@ export function DelArtikulsList({
     };
   });
 
-  return (
-    <DelArtikulsListView
-      empty={items.length === 0}
-      items={items}
-    />
-  );
+  return <DelArtikulsListView empty={items.length === 0} items={items} />;
 }

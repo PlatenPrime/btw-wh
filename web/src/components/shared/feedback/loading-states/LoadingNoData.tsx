@@ -1,4 +1,4 @@
-export const LoadingNoData = ({description}: {description: string}) => {
+export const LoadingNoData = ({ description }: { description: string }) => {
   return (
     <div className="flex items-center justify-center py-8">
       <div className="text-center">

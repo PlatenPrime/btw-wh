@@ -26,4 +26,3 @@ export function useUpdateRowDialog({
     handleCancel,
   };
 }
-

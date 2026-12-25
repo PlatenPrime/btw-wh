@@ -8,7 +8,11 @@ export function useZonesParams() {
   const page = Number(getParam(params, "page", "1"));
   const search = getParam(params, "search", "");
   const limit = Number(getParam(params, "limit", "20"));
-  const sortBy = getParam(params, "sortBy", "title") as "title" | "bar" | "sector" | "createdAt";
+  const sortBy = getParam(params, "sortBy", "title") as
+    | "title"
+    | "bar"
+    | "sector"
+    | "createdAt";
   const sortOrder = getParam(params, "sortOrder", "asc") as "asc" | "desc";
 
   const setPage = (newPage: number) =>
@@ -28,7 +32,11 @@ export function useZonesParams() {
     updateSearchParams(params, { sortBy: newSortBy, page: "1" }, setParams);
 
   const setSortOrder = (newSortOrder: "asc" | "desc") =>
-    updateSearchParams(params, { sortOrder: newSortOrder, page: "1" }, setParams);
+    updateSearchParams(
+      params,
+      { sortOrder: newSortOrder, page: "1" },
+      setParams,
+    );
 
   return {
     page,
@@ -43,6 +51,3 @@ export function useZonesParams() {
     setSortOrder,
   };
 }
-
-
-

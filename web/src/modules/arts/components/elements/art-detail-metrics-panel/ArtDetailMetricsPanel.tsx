@@ -1,11 +1,6 @@
 import type { ArtDto } from "@/modules/arts/api/types/dto";
 import { ArtMetricFieldRow } from "@/modules/arts/components/elements/art-metric-field-row";
-import {
-  Barcode,
-  Box,
-  ChevronsLeftRightEllipsis,
-  MapPin,
-} from "lucide-react";
+import { Barcode, Box, ChevronsLeftRightEllipsis, MapPin } from "lucide-react";
 
 interface ArtDetailMetricsPanelProps {
   artData: ArtDto;

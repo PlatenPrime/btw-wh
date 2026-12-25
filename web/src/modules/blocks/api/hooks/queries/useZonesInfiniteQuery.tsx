@@ -36,4 +36,3 @@ export function useZonesInfiniteQuery({
     placeholderData: keepPreviousData,
   });
 }
-

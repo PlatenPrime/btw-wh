@@ -14,10 +14,7 @@ interface PosInPalletCardProps {
   onSuccess?: () => void;
 }
 
-export function PosInPalletCardView({
-  pos,
-  onSuccess,
-}: PosInPalletCardProps) {
+export function PosInPalletCardView({ pos, onSuccess }: PosInPalletCardProps) {
   return (
     <GridTileCard className="flex h-full w-full flex-col justify-between gap-2 overflow-hidden p-2">
       <CardHeader className="flex min-h-0 shrink-0 items-start gap-3 p-0">

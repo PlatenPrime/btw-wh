@@ -48,9 +48,10 @@ export function useCreateBlockMutation() {
         }
       } else {
         // Другие ошибки (500, network и т.д.)
-        toast.error(errorData?.message || error.message || "Помилка створення блоку");
+        toast.error(
+          errorData?.message || error.message || "Помилка створення блоку",
+        );
       }
     },
   });
 }
-

@@ -12,4 +12,3 @@ export function DeletePosDialogTrigger({
   }
   return <DialogTrigger asChild>{trigger}</DialogTrigger>;
 }
-

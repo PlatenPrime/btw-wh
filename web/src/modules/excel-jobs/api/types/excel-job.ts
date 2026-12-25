@@ -30,11 +30,7 @@ export type ExcelJobStatus =
   | "cancelled"
   | "expired";
 
-export type ExcelJobPhase =
-  | "queued"
-  | "loading"
-  | "building"
-  | "finalizing";
+export type ExcelJobPhase = "queued" | "loading" | "building" | "finalizing";
 
 export type ExcelJobParams = Record<string, unknown>;
 

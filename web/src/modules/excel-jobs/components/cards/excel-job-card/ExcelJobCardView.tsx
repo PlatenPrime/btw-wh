@@ -49,7 +49,7 @@ export function ExcelJobCardView({
         isReady && downloaded && "border-success/40",
       )}
     >
-      <div className="min-w-0 flex flex-1 flex-col gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className={cn(typography.listTitleEmphasized, "truncate")}>
             {title}
@@ -98,7 +98,12 @@ export function ExcelJobCardView({
           </Button>
         ) : null}
         {isReady ? (
-          <Button type="button" variant="success" size="sm" onClick={onDownload}>
+          <Button
+            type="button"
+            variant="success"
+            size="sm"
+            onClick={onDownload}
+          >
             {downloaded ? "Завантажити ще" : "Завантажити"}
           </Button>
         ) : null}

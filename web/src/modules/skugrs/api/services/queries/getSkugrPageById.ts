@@ -5,9 +5,8 @@ export const getSkugrPageById = async (
   id: string,
   signal?: AbortSignal,
 ): Promise<SkugrPageResponseDto> => {
-  const res = await apiClient.get<SkugrPageResponseDto>(
-    `/skugrs/id/${id}`,
-    { signal },
-  );
+  const res = await apiClient.get<SkugrPageResponseDto>(`/skugrs/id/${id}`, {
+    signal,
+  });
   return res.data;
 };

@@ -21,7 +21,13 @@ export function FormErrorDisplay({
 
   if (variant === "compact") {
     return (
-      <div className={cn("flex items-center gap-2", typography.formError, className)}>
+      <div
+        className={cn(
+          "flex items-center gap-2",
+          typography.formError,
+          className,
+        )}
+      >
         <AlertCircle className={iconSize.ui} />
         <span>{error}</span>
         {onDismiss ? (
@@ -47,7 +53,7 @@ export function FormErrorDisplay({
           variant="ghost"
           size="sm"
           onClick={onDismiss}
-          className="text-destructive hover:bg-destructive/10 absolute right-2 top-2 h-auto p-1"
+          className="text-destructive hover:bg-destructive/10 absolute top-2 right-2 h-auto p-1"
         >
           <X className={iconSize.inline} />
         </Button>
@@ -69,7 +75,11 @@ export function FieldErrorDisplay({
 
   return (
     <div
-      className={cn("flex items-center gap-1.5", typography.formError, className)}
+      className={cn(
+        "flex items-center gap-1.5",
+        typography.formError,
+        className,
+      )}
     >
       <AlertCircle className={iconSize.inline} />
       <span>{error}</span>

@@ -451,7 +451,9 @@ export function ApiTasksProvider({ children }: ApiTasksProviderProps) {
   );
 
   return (
-    <ApiTasksContext.Provider value={value}>{children}</ApiTasksContext.Provider>
+    <ApiTasksContext.Provider value={value}>
+      {children}
+    </ApiTasksContext.Provider>
   );
 }
 

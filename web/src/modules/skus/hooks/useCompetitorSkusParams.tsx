@@ -7,7 +7,8 @@ import { useSearchParams } from "react-router";
 export type CompetitorSkusScope = "all" | "invalid" | "new_since" | "no_skugr";
 
 function parseScope(raw: string): CompetitorSkusScope {
-  if (raw === "invalid" || raw === "new_since" || raw === "no_skugr") return raw;
+  if (raw === "invalid" || raw === "new_since" || raw === "no_skugr")
+    return raw;
   return "all";
 }
 
@@ -36,7 +37,11 @@ export function useCompetitorSkusParams() {
     updateSearchParams(params, { page: String(newPage) }, setParams);
 
   const setLimit = (newLimit: number) =>
-    updateSearchParams(params, { limit: String(newLimit), page: "1" }, setParams);
+    updateSearchParams(
+      params,
+      { limit: String(newLimit), page: "1" },
+      setParams,
+    );
 
   const setSearch = (newSearch: string) =>
     updateSearchParams(params, { search: newSearch, page: "1" }, setParams);
@@ -73,8 +78,7 @@ export function useCompetitorSkusParams() {
         );
         return;
       }
-      const from =
-        getParam(params, "createdFrom", "") || defaultCreatedFrom();
+      const from = getParam(params, "createdFrom", "") || defaultCreatedFrom();
       updateSearchParams(
         params,
         { scope: "new_since", createdFrom: from, page: "1" },

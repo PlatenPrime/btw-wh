@@ -65,4 +65,3 @@ export interface UpdateVariantDto {
   imageUrl?: string;
   varGroup?: VariantGroupDto;
 }
-

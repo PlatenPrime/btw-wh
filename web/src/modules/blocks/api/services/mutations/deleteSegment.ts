@@ -14,4 +14,3 @@ export const deleteSegment = async ({
 
   return res.data;
 };
-

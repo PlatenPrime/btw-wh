@@ -226,8 +226,8 @@ export function CorrectBandSpikeDialogView({
               </div>
             ) : (
               <p className="text-muted-foreground text-sm">
-                Змін немає — у періоді немає коректного сплеску або всі
-                вікна пропущені.
+                Змін немає — у періоді немає коректного сплеску або всі вікна
+                пропущені.
               </p>
             )}
 
@@ -236,9 +236,7 @@ export function CorrectBandSpikeDialogView({
                 <p className="text-sm font-medium">Пропущено</p>
                 <ul className="text-muted-foreground grid gap-1 text-sm">
                   {preview.skipped.map((item) => (
-                    <li
-                      key={`${item.dateFrom}-${item.dateTo}-${item.reason}`}
-                    >
+                    <li key={`${item.dateFrom}-${item.dateTo}-${item.reason}`}>
                       {toUaDate(item.dateFrom)} — {toUaDate(item.dateTo)}:{" "}
                       {SKIP_REASON_LABELS[item.reason] ?? item.reason}
                     </li>

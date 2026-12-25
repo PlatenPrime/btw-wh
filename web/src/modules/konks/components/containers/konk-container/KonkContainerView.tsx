@@ -59,46 +59,48 @@ export function KonkContainerView({
         {showAirClientSkugrFill ? <AirClientSkugrFillContainer /> : null}
 
         {showSkuCatalogSection ? (
-        <SurfaceSection className="grid gap-2">
-          <SearchFiltersLayout
-            searchSlot={
-              <div className="grid gap-1">
-                <SearchPanel
-                  search={search}
-                  onSearchChange={(event) => onSearchChange(event.target.value)}
-                  placeholder="Пошук за назвою товару..."
+          <SurfaceSection className="grid gap-2">
+            <SearchFiltersLayout
+              searchSlot={
+                <div className="grid gap-1">
+                  <SearchPanel
+                    search={search}
+                    onSearchChange={(event) =>
+                      onSearchChange(event.target.value)
+                    }
+                    placeholder="Пошук за назвою товару..."
+                  />
+                </div>
+              }
+              filtersSlot={
+                <KonkSkusControls
+                  prods={prods}
+                  prodName={skuProdName}
+                  setProdName={onSkuProdNameChange}
+                  limit={skuLimit}
+                  setLimit={onSkuLimitChange}
                 />
-              </div>
-            }
-            filtersSlot={
-              <KonkSkusControls
-                prods={prods}
-                prodName={skuProdName}
-                setProdName={onSkuProdNameChange}
-                limit={skuLimit}
-                setLimit={onSkuLimitChange}
-              />
-            }
-          />
-          <SkusByKonkFetcher
-            konkName={konk.name}
-            params={{
-              page: skuPage,
-              limit: skuLimit,
-              prodName: skuProdName || undefined,
-              search: search || undefined,
-            }}
-            ContainerComponent={({ data }) => (
-              <SkusByKonkContainer
-                data={data}
-                konk={konk}
-                prods={prods}
-                onPageChange={onSkuPageChange}
-              />
-            )}
-            SkeletonComponent={SkusContainerSkeleton}
-          />
-        </SurfaceSection>
+              }
+            />
+            <SkusByKonkFetcher
+              konkName={konk.name}
+              params={{
+                page: skuPage,
+                limit: skuLimit,
+                prodName: skuProdName || undefined,
+                search: search || undefined,
+              }}
+              ContainerComponent={({ data }) => (
+                <SkusByKonkContainer
+                  data={data}
+                  konk={konk}
+                  prods={prods}
+                  onPageChange={onSkuPageChange}
+                />
+              )}
+              SkeletonComponent={SkusContainerSkeleton}
+            />
+          </SurfaceSection>
         ) : null}
       </PageSection>
     </>

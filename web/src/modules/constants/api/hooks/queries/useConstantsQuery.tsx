@@ -5,7 +5,9 @@ export interface UseConstantsQueryParams {
   enabled?: boolean;
 }
 
-export function useConstantsQuery({ enabled = true }: UseConstantsQueryParams = {}) {
+export function useConstantsQuery({
+  enabled = true,
+}: UseConstantsQueryParams = {}) {
   return useQuery({
     queryKey: ["constants"],
     queryFn: ({ signal }) => getConstants(signal),

@@ -31,7 +31,11 @@ export function AskPullPositionsFetcher({
       />
     );
 
-  if (!askPullQuery.data || !askPullQuery.data.exists || !askPullQuery.data.data) {
+  if (
+    !askPullQuery.data ||
+    !askPullQuery.data.exists ||
+    !askPullQuery.data.data
+  ) {
     return null; // Не показываем контейнер если ask не найден
   }
 

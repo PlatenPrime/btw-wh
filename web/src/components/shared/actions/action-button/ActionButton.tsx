@@ -10,8 +10,10 @@ import {
   type ActionType,
 } from "@/components/shared/actions/action-button/action-button-variants";
 
-interface ActionButtonProps
-  extends Omit<React.ComponentProps<typeof Button>, "variant"> {
+interface ActionButtonProps extends Omit<
+  React.ComponentProps<typeof Button>,
+  "variant"
+> {
   action: ActionType;
   iconOnly?: boolean;
   variant?: VariantProps<typeof buttonVariants>["variant"];
@@ -27,7 +29,9 @@ export function ActionButton({
 }: ActionButtonProps) {
   const resolvedVariant =
     variant ??
-    (iconOnly ? actionTypeToIconVariant[action] : actionTypeToButtonVariant[action]);
+    (iconOnly
+      ? actionTypeToIconVariant[action]
+      : actionTypeToButtonVariant[action]);
 
   return (
     <Button

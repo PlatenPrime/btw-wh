@@ -3,10 +3,7 @@ import {
   URL_DIALOG_IMAGE_FALLBACK,
   UrlDialogImage,
 } from "@/components/shared/dialogs";
-import {
-  MetricChip,
-  type IconWellTone,
-} from "@/components/shared/elements";
+import { MetricChip, type IconWellTone } from "@/components/shared/elements";
 import { Image } from "@/components/shared/media/image/Image";
 import { Badge } from "@/components/ui/badge";
 import { CardHeader, CardTitle } from "@/components/ui/card";
