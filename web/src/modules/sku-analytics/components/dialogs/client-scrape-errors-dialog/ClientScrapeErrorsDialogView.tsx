@@ -9,6 +9,7 @@ import { iconSize, typography } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import { CLIENT_SCRAPE_ERROR_LIST_LIMIT } from "@/modules/sku-analytics/constants/client-scrape";
 import type { ClientScrapeErrorItem } from "@/modules/sku-analytics/hooks/useClientScrapeSession";
+import { formatClientScrapeErrorText } from "@/modules/sku-analytics/utils/client-scrape-format";
 import { RotateCw } from "lucide-react";
 
 interface ClientScrapeErrorsDialogViewProps {
@@ -66,8 +67,7 @@ export function ClientScrapeErrorsDialogView({
               {entry.title}
             </span>
             <span className={cn(typography.caption, "text-destructive")}>
-              {entry.code ? `${entry.code}: ` : ""}
-              {entry.message}
+              {formatClientScrapeErrorText(entry.code, entry.message)}
             </span>
             <Button
               variant="outline"

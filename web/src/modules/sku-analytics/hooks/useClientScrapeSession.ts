@@ -25,6 +25,7 @@ import {
   formatClientScrapeRateLimitTelegram,
   type ClientScrapeRateLimitSource,
 } from "@/modules/sku-analytics/utils/format-client-scrape-rate-limit-telegram";
+import { systemicClientScrapeErrorKey } from "@/modules/sku-analytics/utils/client-scrape-format";
 import { mapClientIngestError } from "@/modules/sku-analytics/utils/map-client-ingest-error";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -129,6 +130,9 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
   const [now, setNow] = useState(() => Date.now());
 
   const stopRef = useRef<Partial<Record<ClientScrapeKonkName, boolean>>>({});
+  const lastCaptureErrorRef = useRef<
+    Partial<Record<ClientScrapeKonkName, { code?: string; message: string }>>
+  >({});
   const runsRef = useRef(runs);
   const sliceItemsRef = useRef(queues.sliceItems);
   const sliceDatesRef = useRef(queues.sliceDates);
@@ -252,6 +256,9 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
           continue;
         }
         if (!capture.ok || !capture.data?.html) {
+          const code = capture.errorCode;
+          const message = capture.errorMessage || "Не вдалося зняти картку.";
+          lastCaptureErrorRef.current[konk] = { code, message };
           patchRun(konk, (curr) => ({
             ...curr,
             error: curr.error + 1,
@@ -260,8 +267,8 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
               {
                 id: item.skuId,
                 title: item.title,
-                code: capture.errorCode,
-                message: capture.errorMessage || "Не вдалося зняти картку.",
+                code,
+                message,
               },
             ],
           }));
@@ -299,6 +306,10 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
             });
             continue;
           }
+          lastCaptureErrorRef.current[konk] = {
+            code: mapped.code,
+            message: mapped.message,
+          };
           patchRun(konk, (curr) => ({
             ...curr,
             error: curr.error + 1,
@@ -625,6 +636,7 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
       }
 
       stopRef.current[konkName] = false;
+      delete lastCaptureErrorRef.current[konkName];
       patchRun(konkName, {
         ...emptyRun(konkName, "compensate"),
         running: true,
@@ -634,6 +646,9 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         errors: preservedErrors,
         sliceDate: sliceDatesRef.current[konkName],
       });
+
+      let systemicStreakKey: string | null = null;
+      let systemicStreakCount = 0;
 
       for (let i = 0; i < items.length; i += 1) {
         if (stopRef.current[konkName]) break;
@@ -646,6 +661,29 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         });
         const outcome = await processSliceItem(konkName, item, prefetchUrl);
         if (outcome === "auth" || outcome === "stopped") break;
+        if (outcome === "error") {
+          const lastError = lastCaptureErrorRef.current[konkName];
+          const streakKey = systemicClientScrapeErrorKey(
+            lastError?.code,
+            lastError?.message,
+          );
+          if (streakKey && streakKey === systemicStreakKey) {
+            systemicStreakCount += 1;
+          } else {
+            systemicStreakKey = streakKey;
+            systemicStreakCount = streakKey ? 1 : 0;
+          }
+          if (systemicStreakCount >= 3) {
+            toast.error("Чергу зупинено: повторювана системна помилка", {
+              description:
+                "Перевір розширення, Reload unpacked і повтори помилки після зупинки.",
+            });
+            break;
+          }
+        } else {
+          systemicStreakKey = null;
+          systemicStreakCount = 0;
+        }
         if (i < items.length - 1) {
           await waitAdaptiveCycle(startedAt, () =>
             Boolean(stopRef.current[konkName]),

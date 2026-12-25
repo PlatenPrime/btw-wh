@@ -83,6 +83,10 @@ export function parsePromUaAddProductResponse(body, productId) {
   return { kind: "error" };
 }
 
+function isEmptyCartList(cartList) {
+  return cartList == null;
+}
+
 function readCarts(body) {
   const data = unwrapData(body);
   if (!data) return [];
@@ -103,8 +107,14 @@ function readCarts(body) {
 export function hasPromUaCartListPayload(body) {
   const data = unwrapData(body);
   if (!data) return false;
+  if (isEmptyCartList(data.cartList)) {
+    return Object.prototype.hasOwnProperty.call(data, "cartList");
+  }
   if (isRecord(data.cartList) && Array.isArray(data.cartList.carts)) {
     return true;
+  }
+  if (isRecord(data.context) && isEmptyCartList(data.context.cartList)) {
+    return Object.prototype.hasOwnProperty.call(data.context, "cartList");
   }
   return Boolean(
     isRecord(data.context) &&

@@ -23,6 +23,13 @@ const KONK_ORIGINS = {
   dojdevik: "https://dojdevik.com.ua/",
 };
 
+const PROM_CART_URLS = {
+  balun: "https://balun.com.ua/ua/",
+  dojdevik: "https://dojdevik.com.ua/ua/",
+};
+
+const CART_TAB_STABLE_MS = 250;
+
 const mainFrameStatusByTab = new Map();
 
 chrome.webRequest.onCompleted.addListener(
@@ -138,6 +145,34 @@ function waitTabComplete(tabId) {
       }
     });
   });
+}
+
+async function waitTabStable(tabId) {
+  const started = Date.now();
+  while (Date.now() - started < LOAD_TIMEOUT_MS) {
+    await waitTabComplete(tabId);
+    const before = await chrome.tabs.get(tabId);
+    const urlBefore = String(before.url || "");
+    await delay(CART_TAB_STABLE_MS);
+    const after = await chrome.tabs.get(tabId);
+    if (
+      after.status === "complete" &&
+      String(after.url || "") === urlBefore
+    ) {
+      return;
+    }
+  }
+  throw new Error("LOAD_TIMEOUT");
+}
+
+function isIpsUrl(url) {
+  return /\/_ips\//i.test(String(url || ""));
+}
+
+function canKeepPromCartTab(currentUrl, konk, reuseTab) {
+  if (!urlMatchesKonk(currentUrl, konk)) return false;
+  if (isIpsUrl(currentUrl)) return Boolean(reuseTab);
+  return true;
 }
 
 async function openOrNavigate(tabId, url, reuseTab = false, settleMs = SETTLE_DELAY_MS) {
@@ -373,9 +408,39 @@ async function ensurePromHtmlTab(slot, konk, url, reuseTab) {
 }
 
 async function ensurePromCartTab(slot, konk, reuseTab) {
-  const origin = KONK_ORIGINS[konk];
-  slot.cartTabId = await openOrNavigate(slot.cartTabId, origin, reuseTab, 0);
+  const cartUrl = PROM_CART_URLS[konk];
+  if (slot.cartTabId != null) {
+    try {
+      const tab = await chrome.tabs.get(slot.cartTabId);
+      if (canKeepPromCartTab(String(tab.url || ""), konk, reuseTab)) {
+        if (tab.status !== "complete") {
+          await waitTabComplete(slot.cartTabId);
+        }
+        await waitTabStable(slot.cartTabId);
+        return slot.cartTabId;
+      }
+    } catch {
+      slot.cartTabId = null;
+    }
+  }
+
+  slot.cartTabId = await openOrNavigate(slot.cartTabId, cartUrl, reuseTab, 0);
+  await waitTabStable(slot.cartTabId);
   return slot.cartTabId;
+}
+
+function captureProbeError(error) {
+  const message = String(error || "CAPTURE_FAILED");
+  if (message === "Failed to fetch") {
+    return captureError("FETCH_FAILED", message);
+  }
+  if (message === "csrf_missing") {
+    return captureError("csrf_missing", message);
+  }
+  if (message.startsWith("cart_list_failed")) {
+    return captureError("cart_list_failed", message);
+  }
+  return captureError(message, message);
 }
 
 async function captureProduct(konk, url, reuseTab = false, prefetchUrl) {
@@ -467,7 +532,7 @@ async function captureProduct(konk, url, reuseTab = false, prefetchUrl) {
         return { ok: true, rateLimited: true };
       }
       if (probe.error) {
-        return captureError(probe.error, probe.error);
+        return captureProbeError(probe.error);
       }
       return {
         ok: true,

@@ -27,6 +27,7 @@ const CSRF_WAIT_MS = 3_000;
 const PRESENCE_WAIT_MS = 4_000;
 const POLL_MS = 200;
 const CART_SWEEP_PASSES = 3;
+const FETCH_RETRY_DELAY_MS = 300;
 
 let cartKnownEmpty = false;
 
@@ -91,6 +92,30 @@ async function waitForPresenceNode() {
   }
 }
 
+function isFailedToFetch(error) {
+  const message = error instanceof Error ? error.message : String(error || "");
+  return /failed to fetch|networkerror|load failed/i.test(message);
+}
+
+async function waitForDocumentReady() {
+  if (document.readyState === "complete") return;
+  const started = Date.now();
+  while (document.readyState !== "complete" && Date.now() - started < 2_000) {
+    await delay(POLL_MS);
+  }
+}
+
+async function fetchWithRetry(url, init) {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    if (!isFailedToFetch(error)) throw error;
+    await waitForDocumentReady();
+    await delay(FETCH_RETRY_DELAY_MS);
+    return fetch(url, init);
+  }
+}
+
 async function postGraphql(operationName, query, variables, csrfToken) {
   const origin = location.origin;
   const headers = {
@@ -105,7 +130,7 @@ async function postGraphql(operationName, query, variables, csrfToken) {
     headers["x-csrftoken"] = csrfToken;
     headers["X-CSRFToken"] = csrfToken;
   }
-  const res = await fetch(buildPromUaGraphqlUrl(origin, operationName), {
+  const res = await fetchWithRetry(buildPromUaGraphqlUrl(origin, operationName), {
     method: "POST",
     credentials: "include",
     headers,
@@ -139,7 +164,7 @@ async function removeCartItem({ productId, cartId, cartItemId, csrfToken }) {
     headers["x-csrftoken"] = csrfToken;
   }
 
-  const res = await fetch("/remote/shopping_cart/remove_item", {
+  const res = await fetchWithRetry("/remote/shopping_cart/remove_item", {
     method: "DELETE",
     credentials: "include",
     headers,
@@ -179,12 +204,25 @@ function isGraphqlFailed(resp) {
   );
 }
 
+function cartListFailureDetail(resp) {
+  if (!resp) return "cart_list_failed";
+  const details = graphqlErrorText(resp.body);
+  if (details) {
+    return `cart_list_failed: ${resp.status} ${details}`;
+  }
+  if (typeof resp.body === "string" && resp.body.trim()) {
+    return `cart_list_failed: ${resp.status} non-json`;
+  }
+  return `cart_list_failed: ${resp.status}`;
+}
+
 async function listCartItems(csrfToken) {
   const attempts = [
     { name: "CompanySiteCartList", query: CART_LIST_QUERY },
     { name: "CompanySiteCartListContext", query: CART_LIST_CONTEXT_QUERY },
   ];
 
+  let lastFailure = null;
   for (const attempt of attempts) {
     const resp = await postGraphql(
       attempt.name,
@@ -196,6 +234,7 @@ async function listCartItems(csrfToken) {
       return { rateLimited: true, failed: false, items: [] };
     }
     if (isGraphqlFailed(resp) || !hasPromUaCartListPayload(resp.body)) {
+      lastFailure = resp;
       continue;
     }
     return {
@@ -205,7 +244,12 @@ async function listCartItems(csrfToken) {
     };
   }
 
-  return { rateLimited: false, failed: true, items: [] };
+  return {
+    rateLimited: false,
+    failed: true,
+    items: [],
+    error: cartListFailureDetail(lastFailure),
+  };
 }
 
 async function removeCartEntries(items, csrfToken) {
@@ -237,7 +281,7 @@ async function ensureCartEmpty(csrfToken) {
       return { ok: false, rateLimited: true };
     }
     if (listed.failed) {
-      return { ok: false, error: "cart_list_failed" };
+      return { ok: false, error: listed.error || "cart_list_failed" };
     }
     if (listed.items.length === 0) {
       cartKnownEmpty = true;
@@ -251,7 +295,7 @@ async function ensureCartEmpty(csrfToken) {
       return { ok: false, rateLimited: true };
     }
     if (afterDelete.failed) {
-      return { ok: false, error: "cart_list_failed" };
+      return { ok: false, error: afterDelete.error || "cart_list_failed" };
     }
     if (afterDelete.items.length === 0) {
       cartKnownEmpty = true;
@@ -266,7 +310,7 @@ async function ensureCartEmpty(csrfToken) {
     return { ok: false, rateLimited: true };
   }
   if (leftover.failed) {
-    return { ok: false, error: "cart_list_failed" };
+    return { ok: false, error: leftover.error || "cart_list_failed" };
   }
   if (leftover.items.length === 0) {
     cartKnownEmpty = true;
@@ -455,6 +499,9 @@ async function probePromCart(productId) {
       html: document.documentElement.outerHTML,
       sourceUrl: location.href,
     };
+  }
+  if (!csrfToken) {
+    return { error: "csrf_missing" };
   }
   const probe = await probeCart(productId, csrfToken);
   if (probe.rateLimited) {

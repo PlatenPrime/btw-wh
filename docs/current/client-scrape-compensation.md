@@ -17,7 +17,7 @@
 - Start проверяет расширение и крутит очередь в SPA. JWT расширению не передаётся.
 - Прогресс: остаток уменьшается по ходу, текущий товар, saved / skipped / errors, пауза 429.
 - Ошибки не раскрывают карточку списком: кнопка «Помилки (N)» открывает диалог с «Повторити» / «Повторити помилки».
-- 401/403 останавливают очередь этого konk. Остальное — ошибка позиции, очередь едет дальше.
+- 401/403 останавливают очередь этого konk. Три одинаковые системные ошибки Prom подряд (`cart_list_failed`, `Failed to fetch` / `FETCH_FAILED`, `csrf_missing`, `CAPTURE_FAILED`) тоже останавливают этот konk, remaining не сгорает. Остальное — ошибка позиции, очередь едет дальше.
 
 Если расширения нет — unpacked Chrome extension (`extensions/btw-client-scrape`, после обновления Reload). Content scripts витрин — classic entry (`contentAir.entry.js` / `contentProm.entry.js`) с dynamic `import()`.
 
@@ -29,7 +29,7 @@
 
 Три konk параллельно: каждый целится в свои ~1000/час. Клиентский Prom идёт с домашнего IP; 429 остаётся стоп-краном на 15–30 мин.
 
-Prom in-stock: HTML-вкладка отдаёт карточку, cart-вкладка снимает остаток по `productId` (CSRF из cookie, без повторной навигации на карточку). Пока cart текущего SKU, HTML-вкладка уже грузит следующий (`prefetchUrl`). Корзина origin одна, probe строго последовательный. Цикл SKU ≈ `max(HTML следующего, cart+PUT текущего)`. OOS cart не вызывает.
+Prom in-stock: HTML-вкладка отдаёт карточку, cart-вкладка снимает остаток по `productId` (CSRF из cookie, без повторной навигации на карточку). Cart-вкладка открывается на канонический storefront `/ua/` (`https://balun.com.ua/ua/`, `https://dojdevik.com.ua/ua/`). Если вкладка уже на том же origin, `complete` и это не `/_ips/` / captcha, повторной навигации нет: редирект `/` ↔ `/ua/` не повод для `tabs.update`. После первой загрузки ждём стабильный URL. Пока cart текущего SKU, HTML-вкладка уже грузит следующий (`prefetchUrl`). Корзина origin одна, probe строго последовательный. Цикл SKU ≈ `max(HTML следующего, cart+PUT текущего)`. OOS cart не вызывает.
 
 Sweep корзины: пачка `DELETE`, leftover qty `0`, один list на проход. После успешного cleanup следующий SKU не делает стартовый list, пока корзина считается пустой. Инвариант тот же: после SKU корзина пустая, иначе `cart_not_empty`.
 
@@ -47,7 +47,7 @@ PUT body:
 
 In-stock Prom без `cart` — 422 `CART_REQUIRED`. Сервер остаток не выдумывает.
 
-Prom cart в расширении: `x-web-device: desktop`, CSRF из cookie, перед add и после probe корзина читается и чистится до пустой (`DELETE remove_item` пачкой, leftover qty `0`, один list на проход). `CartItemsLimitReachedError` → полный sweep и один retry. Dojdevik пачки нормализует сервер на PUT.
+Prom cart в расширении: `x-web-device: desktop`, CSRF из cookie (нет токена — `csrf_missing`, list не уходит), перед add и после probe корзина читается и чистится до пустой (`DELETE remove_item` пачкой, leftover qty `0`, один list на проход). Пустой `carts: []` и `cartList: null` считаются пустой корзиной. `Failed to fetch` на GraphQL — один retry после готовности документа. `CartItemsLimitReachedError` → полный sweep и один retry. Dojdevik пачки нормализует сервер на PUT.
 
 ## Fill групп
 

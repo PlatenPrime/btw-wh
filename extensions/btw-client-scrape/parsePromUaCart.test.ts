@@ -106,6 +106,20 @@ describe("parsePromUaCart", () => {
     expect(hasPromUaCartListPayload({ data: {} })).toBe(false);
   });
 
+  it("treats empty carts and null cartList as a valid empty cart", () => {
+    expect(
+      hasPromUaCartListPayload({ data: { cartList: { carts: [] } } }),
+    ).toBe(true);
+    expect(parsePromUaCartList({ data: { cartList: { carts: [] } } }).items).toEqual(
+      [],
+    );
+    expect(hasPromUaCartListPayload({ data: { cartList: null } })).toBe(true);
+    expect(parsePromUaCartList({ data: { cartList: null } }).items).toEqual([]);
+    expect(
+      hasPromUaCartListPayload({ data: { context: { cartList: null } } }),
+    ).toBe(true);
+  });
+
   it("parses JSON string body and missing selling price", () => {
     expect(
       parsePromUaAddProductResponse(

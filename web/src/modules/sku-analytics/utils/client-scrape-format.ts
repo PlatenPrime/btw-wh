@@ -53,6 +53,55 @@ export function formatClientScrapeEta(
   })} год`;
 }
 
+const CLIENT_SCRAPE_ERROR_LABEL: Record<string, string> = {
+  cart_list_failed: "Не вдалося прочитати кошик Prom",
+  FETCH_FAILED: "Запит до вітрини обірвався",
+  "Failed to fetch": "Запит до вітрини обірвався",
+  csrf_missing: "Немає CSRF токена на вкладці кошика",
+  CAPTURE_FAILED: "Не вдалося зняти сторінку",
+};
+
+export function formatClientScrapeErrorText(
+  code?: string,
+  message?: string,
+): string {
+  const normalizedCode = code?.trim() || "";
+  const normalizedMessage = message?.trim() || "";
+  const label = CLIENT_SCRAPE_ERROR_LABEL[normalizedCode];
+
+  if (label) {
+    if (
+      !normalizedMessage ||
+      normalizedMessage === normalizedCode ||
+      normalizedMessage === "Failed to fetch"
+    ) {
+      return label;
+    }
+    return `${label}: ${normalizedMessage}`;
+  }
+
+  if (!normalizedCode) return normalizedMessage;
+  if (!normalizedMessage || normalizedMessage === normalizedCode) {
+    return normalizedCode;
+  }
+  if (normalizedMessage.startsWith(`${normalizedCode}:`)) {
+    return normalizedMessage;
+  }
+  return `${normalizedCode}: ${normalizedMessage}`;
+}
+
+export function systemicClientScrapeErrorKey(
+  code?: string,
+  message?: string,
+): string | null {
+  const blob = `${code ?? ""} ${message ?? ""}`;
+  if (/cart_list_failed/i.test(blob)) return "cart_list_failed";
+  if (/csrf_missing/i.test(blob)) return "csrf_missing";
+  if (/FETCH_FAILED|Failed to fetch/i.test(blob)) return "FETCH_FAILED";
+  if (/\bCAPTURE_FAILED\b/i.test(blob)) return "CAPTURE_FAILED";
+  return null;
+}
+
 export function formatPauseRemaining(
   pauseUntil: number | null,
   now: number,
