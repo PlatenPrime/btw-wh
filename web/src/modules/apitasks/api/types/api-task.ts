@@ -41,6 +41,7 @@ export interface CreateApiTaskBody {
 export interface ApiTaskDto {
   taskId: string;
   kind: ApiTaskKind;
+  params: ApiTaskParams;
   status: ApiTaskStatus;
   phase: ApiTaskPhase;
   progress: number;

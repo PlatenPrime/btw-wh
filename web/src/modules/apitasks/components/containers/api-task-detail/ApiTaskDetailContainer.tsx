@@ -1,5 +1,6 @@
 import type { ApiTaskDto } from "@/modules/apitasks/api/types";
 import { useApiTasks } from "@/modules/apitasks/providers/api-tasks-provider";
+import { resolveApiTaskParams } from "@/modules/apitasks/utils/resolve-api-task-params";
 import { useCallback, useState } from "react";
 import { ApiTaskDetailContainerView } from "./ApiTaskDetailContainerView";
 
@@ -30,14 +31,14 @@ export function ApiTaskDetailContainer({ task }: ApiTaskDetailContainerProps) {
     }
     void startTask({
       kind: task.kind,
-      params: {},
+      params: resolveApiTaskParams(task),
     });
-  }, [retryTask, startTask, task.kind, task.taskId, tracked]);
+  }, [retryTask, startTask, task, tracked]);
 
   return (
     <ApiTaskDetailContainerView
       task={task}
-      trackedParams={tracked?.params}
+      trackedParams={resolveApiTaskParams(task, tracked?.params)}
       onCancel={handleCancel}
       onRetry={handleRetry}
       isCancelling={isCancelling}

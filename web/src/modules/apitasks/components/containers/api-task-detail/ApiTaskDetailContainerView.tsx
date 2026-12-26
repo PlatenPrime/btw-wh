@@ -74,9 +74,11 @@ export function ApiTaskDetailContainerView({
   const isCompleted = task.status === "completed";
   const showProgress = isActive && task.progress > 0;
   const paramsToShow =
-    trackedParams && Object.keys(trackedParams).length > 0
-      ? trackedParams
-      : null;
+    task.params && Object.keys(task.params).length > 0
+      ? task.params
+      : trackedParams && Object.keys(trackedParams).length > 0
+        ? trackedParams
+        : null;
   const resultMetrics =
     isCompleted && task.result != null
       ? getApiTaskResultMetricEntries(task.result)

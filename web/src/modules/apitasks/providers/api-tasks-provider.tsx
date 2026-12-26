@@ -18,6 +18,7 @@ import type {
 } from "@/modules/apitasks/types/tracked-task";
 import { getInvalidateQueryKeys } from "@/modules/apitasks/utils/invalidate-on-complete";
 import { getApiTaskKindLabel } from "@/modules/apitasks/utils/labels";
+import { resolveApiTaskParams } from "@/modules/apitasks/utils/resolve-api-task-params";
 import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import {
@@ -50,7 +51,7 @@ function toTracked(
     task,
     kind: task.kind,
     title: opts?.title ?? getApiTaskKindLabel(task.kind),
-    params: opts?.params ?? {},
+    params: resolveApiTaskParams(task, opts?.params),
     pollIntervalMs:
       opts?.pollIntervalMs ?? task.pollIntervalMs ?? DEFAULT_POLL_MS,
   };
@@ -206,6 +207,7 @@ export function ApiTasksProvider({ children }: ApiTasksProviderProps) {
           const next: TrackedApiTask = {
             ...current,
             task,
+            params: resolveApiTaskParams(task, current.params),
             pollIntervalMs:
               task.pollIntervalMs ?? current.pollIntervalMs ?? DEFAULT_POLL_MS,
           };
@@ -307,7 +309,7 @@ export function ApiTasksProvider({ children }: ApiTasksProviderProps) {
               );
               const tracked = toTracked(task, {
                 title: existing?.title,
-                params: existing?.params,
+                params: resolveApiTaskParams(task, existing?.params),
                 pollIntervalMs: existing?.pollIntervalMs,
               });
               upsertTask(tracked);
@@ -356,7 +358,7 @@ export function ApiTasksProvider({ children }: ApiTasksProviderProps) {
         upsertTask(
           toTracked(task, {
             title: existing?.title,
-            params: existing?.params,
+            params: resolveApiTaskParams(task, existing?.params),
           }),
         );
         invalidateApiTasksQueries(taskId);
@@ -382,7 +384,7 @@ export function ApiTasksProvider({ children }: ApiTasksProviderProps) {
       removeTask(taskId);
       await startTask({
         kind: existing.kind,
-        params: existing.params,
+        params: resolveApiTaskParams(existing.task, existing.params),
         title: existing.title,
       });
     },
