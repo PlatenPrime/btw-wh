@@ -38,6 +38,7 @@ export interface ClientScrapeProductCapture {
   sourceUrl: string;
   cart?: ClientScrapeCartOutcome;
   oos?: boolean;
+  httpStatus?: number;
 }
 
 export interface ClientScrapeListingCapture {

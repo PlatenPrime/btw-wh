@@ -39,13 +39,14 @@ Pending item: `{ skuId, productId, title, url }`.
 
 PUT body:
 
-- Air: `{ sourceUrl, html }` — quantity, цена, kod
-- Prom OOS: `{ sourceUrl, html }` — цена, presence, artikul, для Dojdevik ещё фасовка
-- Prom in-stock: `{ sourceUrl, html, cart: { quantity, graphqlPrice } }`
+- Air: `{ sourceUrl, html, httpStatus? }` — quantity, цена, kod
+- Prom OOS: `{ sourceUrl, html, httpStatus? }` — цена, presence, artikul, для Dojdevik ещё фасовка
+- Prom in-stock: `{ sourceUrl, html, cart: { quantity, graphqlPrice }, httpStatus? }`
+- 404/410 карточки: `{ sourceUrl, html, httpStatus: 404|410 }` — сервер пишет `stock: -1`, `price: -1`, cart не нужен
 
 `sourceUrl` = `Sku.url`. Ответ PUT: `{ status, date, productId, stock, price }`.
 
-In-stock Prom без `cart` — 422 `CART_REQUIRED`. Сервер остаток не выдумывает.
+In-stock Prom без `cart` — 422 `CART_REQUIRED`. Сервер остаток не выдумывает. HTTP 404/410 витрины — штатный негативный исход `-1/-1`, не `PARSE_FAILED`.
 
 Prom cart в расширении: `x-web-device: desktop`, CSRF из cookie (нет токена — `csrf_missing`, list не уходит). List корзины — `GET /midas/koshykUi/cartList/view?source=company_site` (`carts[].products[]`); GraphQL `Query.cartList` / `context` на витрине больше нет. Add и clamp остаются GraphQL. Перед add и после probe корзина читается и чистится до пустой (`DELETE remove_item` пачкой, leftover qty `0`, один list на проход). Пустой `carts: []` считается пустой корзиной. `Failed to fetch` — один retry после готовности документа. `CartItemsLimitReachedError` → полный sweep и один retry. Dojdevik пачки нормализует сервер на PUT.
 

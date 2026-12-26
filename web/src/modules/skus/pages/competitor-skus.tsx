@@ -5,6 +5,7 @@ import { CompetitorSkusContainerSkeleton } from "@/modules/skus/components/conta
 import { CompetitorSkusControls } from "@/modules/skus/components/controls/competitor-skus-controls/CompetitorSkusControls";
 import { DeleteInvalidSkusDialog } from "@/modules/skus/components/dialogs/delete-invalid-skus-dialog/DeleteInvalidSkusDialog";
 import { DeleteOrphanSkusDialog } from "@/modules/skus/components/dialogs/delete-orphan-skus-dialog/DeleteOrphanSkusDialog";
+import { RunSkuInvalidCheckDialog } from "@/modules/skus/components/dialogs/run-sku-invalid-check-dialog";
 import { SkuSelectionSalesExcelDialog } from "@/modules/skus/components/dialogs/sku-selection-sales-excel-dialog";
 import { SkuSelectionStockExcelDialog } from "@/modules/skus/components/dialogs/sku-selection-stock-excel-dialog";
 import { SkusInvalidExcelDialog } from "@/modules/skus/components/dialogs/skus-invalid-excel-dialog/SkusInvalidExcelDialog";
@@ -45,6 +46,7 @@ export function CompetitorSkus() {
   const [selectionSalesOpen, setSelectionSalesOpen] = useState(false);
   const [deleteInvalidOpen, setDeleteInvalidOpen] = useState(false);
   const [deleteOrphansOpen, setDeleteOrphansOpen] = useState(false);
+  const [invalidCheckOpen, setInvalidCheckOpen] = useState(false);
 
   const openDeleteDialog = useCallback(() => {
     setDeleteInvalidOpen(true);
@@ -52,6 +54,10 @@ export function CompetitorSkus() {
 
   const openDeleteOrphansDialog = useCallback(() => {
     setDeleteOrphansOpen(true);
+  }, []);
+
+  const openInvalidCheckDialog = useCallback(() => {
+    setInvalidCheckOpen(true);
   }, []);
 
   return (
@@ -63,6 +69,7 @@ export function CompetitorSkus() {
         onOpenSelectionSalesExcel={() => setSelectionSalesOpen(true)}
         onOpenDeleteInvalid={openDeleteDialog}
         onOpenDeleteOrphans={openDeleteOrphansDialog}
+        onOpenInvalidCheck={openInvalidCheckDialog}
       />
       <div className="grid gap-2 p-2">
         <CompetitorSkusControls
@@ -122,6 +129,12 @@ export function CompetitorSkus() {
         filterKonkName={konkName}
         open={invalidExcelOpen}
         onOpenChange={setInvalidExcelOpen}
+      />
+      <RunSkuInvalidCheckDialog
+        konks={konks ?? []}
+        filterKonkName={konkName}
+        open={invalidCheckOpen}
+        onOpenChange={setInvalidCheckOpen}
       />
       <DeleteInvalidSkusDialog
         konks={konks ?? []}

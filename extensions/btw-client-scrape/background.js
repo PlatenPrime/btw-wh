@@ -1,3 +1,4 @@
+import { isHttpNotFound } from "./detectClientNotFound.js";
 import { isHttpRateLimited } from "./detectClientRateLimit.js";
 import { isAirListingPayload } from "./parseAirListing.js";
 
@@ -163,6 +164,7 @@ async function openOrNavigate(tabId, url, reuseTab = false, settleMs = SETTLE_DE
   }
 
   const done = waitTabComplete(tabId);
+  mainFrameStatusByTab.delete(tabId);
   await chrome.tabs.update(tabId, { url });
   await done;
   return settle(tabId);
@@ -177,6 +179,23 @@ function tabLooksRateLimited(tabId, payload) {
 
 function tabLooksCaptcha(payload) {
   return Boolean(payload && payload.captchaRequired);
+}
+
+function readTabHttpStatus(tabId) {
+  return mainFrameStatusByTab.get(tabId);
+}
+
+function resolveCaptureHttpStatus(tabId, scraped) {
+  const frameStatus = readTabHttpStatus(tabId);
+  if (isHttpNotFound(frameStatus) || (scraped && scraped.notFound)) {
+    return isHttpNotFound(frameStatus) ? Number(frameStatus) : 404;
+  }
+  const numeric = Number(frameStatus);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : 200;
+}
+
+function captureLooksNotFound(tabId, scraped) {
+  return isHttpNotFound(readTabHttpStatus(tabId)) || Boolean(scraped && scraped.notFound);
 }
 
 async function focusKonkTab(tabId) {
@@ -364,6 +383,7 @@ async function captureProduct(konk, url, reuseTab = false) {
           data: {
             html: scraped.html,
             sourceUrl: scraped.sourceUrl || url,
+            httpStatus: resolveCaptureHttpStatus(slot.tabId, scraped),
           },
         };
       }
@@ -380,19 +400,25 @@ async function captureProduct(konk, url, reuseTab = false) {
           rateLimited: tabLooksRateLimited(slot.tabId, scraped),
         });
       }
-      if (scraped.error) {
+      if (scraped.error && !captureLooksNotFound(slot.tabId, scraped)) {
         return captureProbeError(scraped.error);
       }
       if (!scraped.html || typeof scraped.html !== "string") {
         return captureError("EMPTY_HTML", "Порожній HTML картки");
       }
+      const notFound = captureLooksNotFound(slot.tabId, scraped);
       return {
         ok: true,
         data: {
           html: scraped.html,
           sourceUrl: scraped.sourceUrl || url,
-          cart: scraped.cart || undefined,
-          oos: Boolean(scraped.oos),
+          httpStatus: resolveCaptureHttpStatus(slot.tabId, scraped),
+          ...(notFound
+            ? {}
+            : {
+                cart: scraped.cart || undefined,
+                oos: Boolean(scraped.oos),
+              }),
         },
       };
     } catch (err) {

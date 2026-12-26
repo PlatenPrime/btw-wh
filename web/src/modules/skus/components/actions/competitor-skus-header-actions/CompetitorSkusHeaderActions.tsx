@@ -2,7 +2,7 @@ import type { HeaderAction } from "@/components/layout/header-actions";
 import { useRegisterHeaderActions } from "@/components/layout/header-actions";
 import { RoleType } from "@/constants/roles";
 import { useRole } from "@/modules/auth/hooks/useRole";
-import { Eraser, FileSpreadsheet, Trash2 } from "lucide-react";
+import { Eraser, FileSpreadsheet, ScanSearch, Trash2 } from "lucide-react";
 import { useMemo } from "react";
 
 interface CompetitorSkusHeaderActionsProps {
@@ -12,6 +12,7 @@ interface CompetitorSkusHeaderActionsProps {
   onOpenSelectionSalesExcel: () => void;
   onOpenDeleteInvalid: () => void;
   onOpenDeleteOrphans: () => void;
+  onOpenInvalidCheck: () => void;
 }
 
 export function CompetitorSkusHeaderActions({
@@ -21,6 +22,7 @@ export function CompetitorSkusHeaderActions({
   onOpenSelectionSalesExcel,
   onOpenDeleteInvalid,
   onOpenDeleteOrphans,
+  onOpenInvalidCheck,
 }: CompetitorSkusHeaderActionsProps) {
   const { hasRole } = useRole();
   const canPrime = hasRole(RoleType.PRIME);
@@ -46,6 +48,14 @@ export function CompetitorSkusHeaderActions({
           iconColor: "emerald",
           variant: "default",
           onClick: onOpenSelectionSalesExcel,
+        },
+        {
+          id: "comp-skus-invalid-check",
+          label: "Перевірити невалідні",
+          icon: ScanSearch,
+          iconColor: "amber",
+          variant: "default",
+          onClick: onOpenInvalidCheck,
         },
       );
     }
@@ -99,6 +109,7 @@ export function CompetitorSkusHeaderActions({
     onOpenSelectionStockExcel,
     onOpenDeleteInvalid,
     onOpenDeleteOrphans,
+    onOpenInvalidCheck,
   ]);
 
   useRegisterHeaderActions(headerActions);

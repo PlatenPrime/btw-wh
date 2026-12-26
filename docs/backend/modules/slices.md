@@ -25,6 +25,7 @@
 | [`utils/mapSliceDocsToRangeItems.ts`](../../src/modules/slices/utils/mapSliceDocsToRangeItems.ts)   | Документы срезов → `{ date, stock, price }[]` (sparse или dense с forward-fill)          |
 | [`utils/salesComparisonUtils.ts`](../../src/modules/slices/utils/salesComparisonUtils.ts)           | Продажи/выручка из рядов остатков, дни поставки                                          |
 | [`utils/detectPackFlipSpike.ts`](../../src/modules/slices/utils/detectPackFlipSpike.ts)             | Детектор кратной инверсии `stock`/`price` (pack-flip) без привязки к конкуренту          |
+| [`utils/detectPackFlipPlateau.ts`](../../src/modules/slices/utils/detectPackFlipPlateau.ts)         | Детектор плато pack-flip: stock-led фактор, скидка поверх фасовки, preview по якорям     |
 
 ## Концепции и принятые решения
 
@@ -33,6 +34,8 @@
 Конфиг `excludedCompetitors` задаёт списки для **primary cron** срезов:
 
 - `skuSlices` — `yumi`.
+
+Air, Balun и Dojdevik в primary cron не исключаются: при idle ночной прогон пишет `-1/-1` без сети, хвост дозаполняет client-ingestion. Yumi-skip здесь не используется — иначе точки дня не появятся.
 
 Отдельно `compensationExcludedCompetitors` + `getCompensationExcludedCompetitorSet` — union с cron-списком **только для компенсации**. Сейчас туда входят `air`, `balun`, `dojdevik`: серверный idle, повторный опрос с Railway писал бы `-1`; хвост дозаполняется через client-ingestion.
 
@@ -63,13 +66,15 @@ Per-konk цикл в `sliceRotationByKonk` (сейчас пусто: Air без 
 
 `competitorScrapeProfiles` + `competitorScrapeThrottle` — единый источник jitter/pause для SKU-срезов, weekly skugr fill и group-pages pagination. Per-konk override в config map; runner'ы вызывают resolver, не hardcode `if (air)`.
 
-Prom company site (`balun`, `dojdevik`) сидит на одном Railway IP. HTTP к Prom идёт через process-wide serial gate. Между SKU runner вызывает `delayAfterSkuFetch`: каждый цикл берётся из джиттера 4.5–6 с (коридор 600–800 SKU/час, ориентир среднего 700). Ночной sku-slices cron гоняет эти два konk последовательно. Первый HTTP 429 обрывает run, хвост не пишется `-1`.
+Prom company site (`balun`, `dojdevik`) сидит на одном Railway IP. HTTP к Prom идёт через process-wide serial gate. Между SKU runner вызывает `delayAfterSkuFetch`: каждый цикл берётся из джиттера 4.5–6 с (коридор 600–800 SKU/час, ориентир среднего 700). При `PROMUA_IDLE_MODE` паузы нет: pending точки быстро получают `-1/-1`, filled не затираются. Ночной sku-slices cron гоняет эти два konk последовательно. Первый HTTP 429 обрывает run, хвост не пишется `-1`.
 
 ### Pack-flip
 
-Детектор `detectPackFlipSpike` ищет кратную инверсию остатка и цены: произведение почти константа, скачки в противоположные стороны, целочисленный фактор ≥ 2. Множители остатка и цены могут разъехаться на округлении копеек — канонический фактор берётся с остатка, с цены только если у остатка нет целого. Это сбой единицы (фасовка vs штука), не продажа. Скачок только цены при остатке в пределах ±10% помечается отдельно без патча. Неоднозначные серии без возврата к одному масштабу не трогают.
+Детектор `detectPackFlipSpike` ищет классическую кратную инверсию остатка и цены: произведение почти константа, скачки в противоположные стороны, целочисленный фактор ≥ 2. Множители остатка и цены могут разъехаться на округлении копеек — канонический фактор берётся с остатка, с цены только если у остатка нет целого. Это сбой единицы (фасовка vs штука), не продажа. Скачок только цены при остатке в пределах ±10% помечается отдельно без патча. Неоднозначные серии без возврата к одному масштабу не трогают. Этот детектор остаётся у ночного auto-apply.
 
-Конфиг `packFlipAutoApplyKonks` — кто получает авто-рескейл после ночных sku-срезов. Сейчас там `perfect`. Новый конкурент — строка в массиве, не копия runner'а. I/O точек `SkuSliceMonth` живёт в sku-slices (`reviewPackFlipsUtil`); HTTP-проверка не пишет в Mongo.
+`detectPackFlipPlateau` ищет плато на несколько дней: фактор ведётся по остатку с более широким допуском (продажи на краю сдвигают ratio), цена нужна только как встречный скачок. Скидка поверх фасовки не ломает детект. Рескейл дня — `stock × k` и `price / k`, поэтому скидочная цена за штуку сохраняется. Плато без возврата к соседнему масштабу помечается `ambiguous`, пока оператор не подтвердит якорь. Preview по якорям не копирует якорные stock/price на весь сегмент.
+
+Конфиг `packFlipAutoApplyKonks` — кто получает авто-рескейл после ночных sku-срезов. Сейчас там `perfect`. Новый конкурент — строка в массиве, не копия runner'а. I/O точек `SkuSliceMonth` живёт в sku-slices (`reviewPackFlipsUtil` для cron, plateau-review для HTTP); HTTP-проверка не пишет в Mongo.
 
 ## Связи между модулями
 

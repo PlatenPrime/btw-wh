@@ -3,6 +3,8 @@ export const API_TASK_KINDS = [
   "sku-slices.post-corrections.run",
   "sku-slices.stock-band.batch-correct",
   "sku-slices.patch-by-date",
+  "sku-slices.pack-flip.correct",
+  "sku-slices.fill-holes.run",
   "slice-compensation.run",
   "skugrs.fill-skus",
   "grabo-skus.sync",

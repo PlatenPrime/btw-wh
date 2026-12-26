@@ -2,6 +2,11 @@ import { parseAirListingFromDocument } from "./parseAirListing.js";
 import { isClientCaptchaDocument } from "./detectClientCaptcha.js";
 import { isClientRateLimitedDocument } from "./detectClientRateLimit.js";
 import { slimAirProductHtml } from "./slimClientScrapeHtml.js";
+import {
+  isAirNotFoundDocument,
+  isHttpNotFound,
+  readNavigationHttpStatus,
+} from "./detectClientNotFound.js";
 
 function readPageBlock() {
   return {
@@ -34,7 +39,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     sendResponse({
       html: slimAirProductHtml(document),
       sourceUrl: location.href,
-      httpStatus: 200,
+      notFound:
+        isHttpNotFound(readNavigationHttpStatus()) || isAirNotFoundDocument(document),
     });
     return false;
   }

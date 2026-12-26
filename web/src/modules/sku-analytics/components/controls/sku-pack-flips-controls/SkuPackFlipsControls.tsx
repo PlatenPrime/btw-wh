@@ -15,9 +15,14 @@ export function SkuPackFlipsControls({
   dateTo,
   isSubmitReady,
   isFetching,
+  hasResults,
+  kindFilter,
+  search,
   onKonkChange,
   onDateRangeChange,
   onSubmit,
+  onKindFilterChange,
+  onSearchChange,
 }: SkuPackFlipsControlsProps) {
   const konksQuery = useKonksQuery();
   const konks = konksQuery.data?.data ?? [];
@@ -30,9 +35,14 @@ export function SkuPackFlipsControls({
       konks={konks}
       isSubmitReady={isSubmitReady}
       isFetching={isFetching}
+      hasResults={hasResults}
+      kindFilter={kindFilter}
+      search={search}
       onKonkChange={onKonkChange}
       onDateRangeChange={onDateRangeChange}
       onSubmit={onSubmit}
+      onKindFilterChange={onKindFilterChange}
+      onSearchChange={onSearchChange}
     />
   );
 }

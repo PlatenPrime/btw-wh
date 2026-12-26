@@ -22,6 +22,12 @@ import {
   buildPromUaGraphqlUrl,
 } from "./promUaGraphql.js";
 import { slimPromListingHtml, slimPromProductHtml } from "./slimClientScrapeHtml.js";
+import {
+  hasPromProductCard,
+  isHttpNotFound,
+  isPromNotFoundDocument,
+  readNavigationHttpStatus,
+} from "./detectClientNotFound.js";
 
 const CSRF_WAIT_MS = 3_000;
 const PRESENCE_WAIT_MS = 4_000;
@@ -74,10 +80,14 @@ async function waitForCsrfToken() {
   );
 }
 
+function isPromPageNotFound() {
+  return isHttpNotFound(readNavigationHttpStatus()) || isPromNotFoundDocument(document);
+}
+
 function isPromProductMarkupReady() {
   return Boolean(
-    document.querySelector('[data-qaid="presence_data"]') ||
-      document.querySelector('button[data-qaid="buy-button"]') ||
+    hasPromProductCard(document) ||
+      isPromPageNotFound() ||
       isClientCaptchaDocument(document, location.href),
   );
 }
@@ -476,6 +486,9 @@ async function readPromProductHtml() {
   if (captchaRequired || rateLimited) {
     return { captchaRequired, rateLimited, html, sourceUrl };
   }
+  if (isPromPageNotFound()) {
+    return { html, sourceUrl, notFound: true };
+  }
   const productId = extractPromUaProductId(sourceUrl);
   if (!productId) {
     return { error: "missing_product_id", html, sourceUrl };
@@ -528,7 +541,7 @@ async function scrapePromProduct() {
   if (htmlResult.captchaRequired || htmlResult.rateLimited || htmlResult.error) {
     return htmlResult;
   }
-  if (htmlResult.oos) {
+  if (htmlResult.notFound || htmlResult.oos) {
     return htmlResult;
   }
   const probe = await probePromCart(htmlResult.productId);

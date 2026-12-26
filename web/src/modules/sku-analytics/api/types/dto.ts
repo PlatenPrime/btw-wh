@@ -198,6 +198,7 @@ export interface AirClientPendingResponseDto {
 export interface PutAirClientSkuSliceBodyDto {
   sourceUrl: string;
   html: string;
+  httpStatus?: number;
 }
 
 export type AirClientSkuSliceStatus = "saved" | "skipped";
@@ -267,6 +268,7 @@ export interface PutClientSkuSliceBodyDto {
   html: string;
   cart?: PutClientSkuSliceCartDto;
   date?: string;
+  httpStatus?: number;
 }
 
 export interface PutClientSkuSliceParams {
@@ -355,6 +357,9 @@ export interface PackFlipFindingDto {
   factor: number;
   from: PackFlipPointDto;
   patched?: PackFlipPointDto;
+  segmentDateFrom?: string;
+  segmentDateTo?: string;
+  suggestedAnchorDates?: string[];
 }
 
 export interface PackFlipsPayload {
@@ -375,6 +380,52 @@ export interface GetPackFlipsParams {
   dateFrom: string;
   dateTo: string;
   signal?: AbortSignal;
+}
+
+export type PackFlipDayAction = "keep" | "rescale" | "anchor" | "skip";
+export type PackFlipSegmentKind = "inverse" | "ambiguous";
+
+export interface PackFlipPreviewDayDto {
+  date: string;
+  from: PackFlipPointDto | null;
+  to: PackFlipPointDto | null;
+  action: PackFlipDayAction;
+  inWindow: boolean;
+}
+
+export interface PackFlipPreviewSegmentDto {
+  kind: PackFlipSegmentKind;
+  dateFrom: string;
+  dateTo: string;
+  factor: number;
+  suggestedAnchorDates: string[];
+}
+
+export interface PackFlipPreviewPayload {
+  skuId: string;
+  konkName: string;
+  productId: string;
+  suggestedAnchorDates: string[];
+  confirmedAnchorDates: string[];
+  segments: PackFlipPreviewSegmentDto[];
+  days: PackFlipPreviewDayDto[];
+}
+
+export interface PackFlipPreviewResponseDto {
+  message: string;
+  data: PackFlipPreviewPayload;
+}
+
+export interface GetPackFlipPreviewParams {
+  skuId: string;
+  dateFrom?: string;
+  dateTo?: string;
+  anchorDates?: string[];
+  signal?: AbortSignal;
+}
+
+export interface CorrectPackFlipBodyDto {
+  anchorDates: string[];
 }
 
 export interface DiscoverBandSpikeBodyDto {

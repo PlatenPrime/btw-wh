@@ -589,6 +589,9 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
             html: capture.data.html,
             ...(capture.data.cart ? { cart: capture.data.cart } : {}),
             ...(sliceDate ? { date: sliceDate } : {}),
+            ...(typeof capture.data.httpStatus === "number"
+              ? { httpStatus: capture.data.httpStatus }
+              : {}),
           },
         });
         patchRun(konk, (curr) => ({

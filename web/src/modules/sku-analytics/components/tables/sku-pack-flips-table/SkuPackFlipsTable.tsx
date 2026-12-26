@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -8,32 +9,52 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { iconSize } from "@/lib/typography";
-import type { PackFlipFindingDto } from "@/modules/sku-analytics/api/types";
+import { iconSize, typography } from "@/lib/typography";
+import type { PackFlipFindingKind } from "@/modules/sku-analytics/api/types";
+import {
+  formatPackFlipDate,
+  formatPackFlipDateRange,
+} from "@/modules/sku-analytics/utils/format-pack-flip-date";
+import type { PackFlipPlateauGroup } from "@/modules/sku-analytics/utils/group-pack-flip-findings";
 import { ExternalLink } from "lucide-react";
 import { Link } from "react-router";
 
-export type SkuPackFlipsTableVariant = "patched" | "priceOnly" | "ambiguous";
+export interface SkuPackFlipCorrectTarget {
+  skuId: string;
+  title: string;
+  suggestedAnchorDates: string[];
+}
 
 interface SkuPackFlipsTableProps {
-  variant: SkuPackFlipsTableVariant;
-  items: PackFlipFindingDto[];
-  canPatchSlice?: boolean;
-  onPatchSlice?: (item: PackFlipFindingDto) => void;
+  items: PackFlipPlateauGroup[];
+  canCorrect: boolean;
+  onCorrect: (target: SkuPackFlipCorrectTarget) => void;
 }
 
 const numberFormat = new Intl.NumberFormat("uk-UA", {
   maximumFractionDigits: 2,
 });
 
+const KIND_LABEL: Record<PackFlipFindingKind, string> = {
+  inverse: "Кратний",
+  "price-only": "Лише ціна",
+  ambiguous: "Дивний",
+};
+
+const KIND_BADGE: Record<PackFlipFindingKind, "warning" | "info" | "edit"> = {
+  inverse: "warning",
+  "price-only": "info",
+  ambiguous: "edit",
+};
+
 function formatPoint(stock: number, price: number): string {
   return `${numberFormat.format(stock)} / ${numberFormat.format(price)}`;
 }
 
-function PackFlipProductCell({ item }: { item: PackFlipFindingDto }) {
-  const skuId = item.skuId?.trim() ?? "";
-  const imageUrl = item.imageUrl?.trim() ?? "";
-  const competitorUrl = item.url?.trim() ?? "";
+function PackFlipProductCell({ item }: { item: PackFlipPlateauGroup }) {
+  const skuId = item.skuId.trim();
+  const imageUrl = item.imageUrl.trim();
+  const competitorUrl = item.url.trim();
   const title = item.title || item.productId;
   const fallback = title.slice(0, 2).toUpperCase();
 
@@ -60,9 +81,7 @@ function PackFlipProductCell({ item }: { item: PackFlipFindingDto }) {
         ) : (
           <span className="truncate font-medium">{title}</span>
         )}
-        <span className="text-muted-foreground truncate font-mono text-xs">
-          {item.productId}
-        </span>
+        <span className={typography.caption}>{item.productId}</span>
         {competitorUrl ? (
           <a
             href={competitorUrl}
@@ -80,14 +99,11 @@ function PackFlipProductCell({ item }: { item: PackFlipFindingDto }) {
 }
 
 export function SkuPackFlipsTable({
-  variant,
   items,
-  canPatchSlice = false,
-  onPatchSlice,
+  canCorrect,
+  onCorrect,
 }: SkuPackFlipsTableProps) {
-  const showPatched = variant === "patched";
-  const showActions = canPatchSlice && Boolean(onPatchSlice);
-  const colSpan = (showPatched ? 6 : 5) + (showActions ? 1 : 0);
+  const colSpan = canCorrect ? 8 : 7;
 
   return (
     <div className="overflow-x-auto">
@@ -95,19 +111,16 @@ export function SkuPackFlipsTable({
         <TableHeader>
           <TableRow>
             <TableHead>Товар</TableHead>
-            <TableHead className="whitespace-nowrap">Дата</TableHead>
-            <TableHead className="whitespace-nowrap">Порівняно з</TableHead>
+            <TableHead className="whitespace-nowrap">Плато</TableHead>
+            <TableHead className="whitespace-nowrap">Дні у вікні</TableHead>
             <TableHead className="w-[1%] text-right whitespace-nowrap">
               ×
             </TableHead>
             <TableHead className="text-right whitespace-nowrap">Було</TableHead>
-            {showPatched ? (
-              <TableHead className="text-right whitespace-nowrap">
-                Як має бути
-              </TableHead>
-            ) : null}
-            {showActions ? (
-              <TableHead className="w-[1%] text-right whitespace-nowrap">
+            <TableHead className="whitespace-nowrap">Якорі</TableHead>
+            <TableHead className="whitespace-nowrap">Тип</TableHead>
+            {canCorrect ? (
+              <TableHead className="w-[1%] text-center whitespace-nowrap">
                 Дія
               </TableHead>
             ) : null}
@@ -125,48 +138,81 @@ export function SkuPackFlipsTable({
             </TableRow>
           ) : (
             items.map((item) => {
-              const skuId = item.skuId?.trim() ?? "";
-              const canPatchItem = showActions && Boolean(skuId);
+              const skuId = item.skuId.trim();
+              const canCorrectItem =
+                canCorrect && Boolean(skuId) && item.kind !== "price-only";
+              const windowDays = item.datesInWindow
+                .map((date) => formatPackFlipDate(date))
+                .join(", ");
+              const anchors =
+                item.suggestedAnchorDates.length > 0
+                  ? item.suggestedAnchorDates
+                      .map((date) => formatPackFlipDate(date))
+                      .join(", ")
+                  : "—";
 
               return (
-                <TableRow
-                  key={`${item.productId}-${item.date}-${item.neighborDate}-${item.kind}`}
-                >
+                <TableRow key={item.id}>
                   <TableCell className="max-w-[360px]">
                     <PackFlipProductCell item={item} />
                   </TableCell>
                   <TableCell className="whitespace-nowrap tabular-nums">
-                    {item.date}
+                    {formatPackFlipDateRange(
+                      item.segmentDateFrom,
+                      item.segmentDateTo,
+                    )}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap tabular-nums">
-                    {item.neighborDate}
+                  <TableCell className="max-w-[220px] tabular-nums">
+                    <span className="line-clamp-2">{windowDays || "—"}</span>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    ×{item.factor}
+                    ×{numberFormat.format(item.factor)}
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">
-                    {formatPoint(item.from.stock, item.from.price)}
+                    {formatPoint(item.sampleFrom.stock, item.sampleFrom.price)}
                   </TableCell>
-                  {showPatched ? (
-                    <TableCell className="text-right whitespace-nowrap tabular-nums">
-                      {item.patched
-                        ? formatPoint(item.patched.stock, item.patched.price)
-                        : "—"}
-                    </TableCell>
-                  ) : null}
-                  {showActions ? (
-                    <TableCell className="text-right">
-                      {canPatchItem ? (
+                  <TableCell className="max-w-[180px] tabular-nums">
+                    <span className="line-clamp-2">{anchors}</span>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={KIND_BADGE[item.kind]}>
+                      {KIND_LABEL[item.kind]}
+                    </Badge>
+                  </TableCell>
+                  {canCorrect ? (
+                    <TableCell className="text-center">
+                      {canCorrectItem ? (
+                        <Button
+                          type="button"
+                          variant="edit"
+                          size="sm"
+                          onClick={() =>
+                            onCorrect({
+                              skuId,
+                              title: item.title || item.productId,
+                              suggestedAnchorDates: item.suggestedAnchorDates,
+                            })
+                          }
+                        >
+                          Виправити
+                        </Button>
+                      ) : skuId ? (
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => onPatchSlice?.(item)}
+                          asChild
                         >
-                          Виправити зріз
+                          <Link
+                            to={`/sku/skus/${skuId}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Картка
+                          </Link>
                         </Button>
                       ) : (
-                        <span className="text-muted-foreground text-xs">—</span>
+                        <span className={typography.caption}>—</span>
                       )}
                     </TableCell>
                   ) : null}

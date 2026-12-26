@@ -93,7 +93,7 @@
 
 ### GET `/api/sku-slices/client/air/pending`
 
-Очередь Air SKU для клиентского дозаполнения открытого среза (`toOpenKyivSliceDate`: до 20:00 Europe/Kiev — календарный сегодня, с 20:00 — следующий день). Опциональный query `date=YYYY-MM-DD` разрешает только открытый день или предыдущий ключ среза. В выборку попадают только SKU из групп `Skugr` с `isSliced: true`. Позиция pending, если в `SkuSliceMonth` за выбранный день нет ключа или `stock === -1` / `price === -1`.
+Очередь Air SKU для клиентского дозаполнения сегодняшнего среза (календарный день `Europe/Kiev`). В выборку попадают только SKU из групп `Skugr` с `isSliced: true`. Позиция pending, если в `SkuSliceMonth` за сегодня нет ключа дня или `stock === -1` / `price === -1`.
 
 **Ответ 200:**
 
@@ -112,20 +112,21 @@
 }
 ```
 
-**Ошибки:** 400 (валидация даты / `SLICE_DATE_NOT_ALLOWED`), 401, 403, 500.
+**Ошибки:** 401, 403, 500.
 
 ---
 
 ### PUT `/api/sku-slices/client/air/sku/:skuId`
 
-Идемпотентная запись точки открытого или предыдущего дня Air в `SkuSliceMonth` из HTML first-party страницы товара. Backend парсит HTML тем же контрактом, что `readAirProductFromHtml`. Канал параллелен серверному scrape: сервер к сайту Air при этом PUT не ходит. Optional body `date` — тот же коридор, что у pending.
+Идемпотентная запись точки сегодняшнего Air в `SkuSliceMonth` из HTML first-party страницы товара. Backend парсит HTML тем же контрактом, что `readAirProductFromHtml`. Канал параллелен серверному scrape: сервер к сайту Air при этом PUT не ходит.
 
 **Path:** `skuId` — валидный ObjectId.
 
 **Body:**
 
 - `sourceUrl` (string, URL) — должен совпадать с `Sku.url` (нормализация: без hash, без завершающего `/` у path)
-- `html` (string, 1…2_000_000 символов) — slim HTML карточки: узлы, которые читает серверный парсер
+- `html` (string, 1…2_000_000 символов) — `outerHTML` страницы товара
+- `httpStatus` (опционально) — HTTP код main-frame; `404`/`410` пишут `stock: -1`, `price: -1`
 
 **Ответ 200:**
 
@@ -144,7 +145,7 @@
 
 `saved` — ключ отсутствовал или содержал `-1`; `skipped` — валидное значение уже есть, перезаписи нет.
 
-**Ошибки:** 400 (валидация / не air / не sliced / URL mismatch / `SLICE_DATE_NOT_ALLOWED`), 401, 403, 404 (sku не найден), 422 (HTML без валидных stock/price), 500.
+**Ошибки:** 400 (валидация / не air / не sliced / URL mismatch), 401, 403, 404 (sku не найден), 422 (HTML без валидных stock/price; 404/410 витрины — `saved` с `-1/-1`, не 422), 500.
 
 Алиас generic-канала ниже. Для balun/dojdevik использовать `/client/:konkName/...`.
 
@@ -156,32 +157,30 @@
 
 **Path:** `konkName` — `air`, `balun` или `dojdevik`.
 
-**Query:** optional `date=YYYY-MM-DD` — только открытый день или предыдущий ключ среза.
-
 **Ответ 200:** как у Air pending (`date`, `items`, `rotation`).
 
-**Ошибки:** 400 (неподдерживаемый konk / валидация даты / `SLICE_DATE_NOT_ALLOWED`), 401, 403, 500.
+**Ошибки:** 400 (неподдерживаемый konk), 401, 403, 500.
 
 ---
 
 ### PUT `/api/sku-slices/client/:konkName/sku/:skuId`
 
-Идемпотентная запись точки открытого или предыдущего дня среза из HTML first-party страницы. Сервер к витрине не ходит. Optional body `date` — тот же коридор, что у pending.
+Идемпотентная запись точки открытого среза из HTML first-party страницы. Сервер к витрине не ходит.
 
 **Path:** `konkName`, `skuId` ObjectId.
 
 **Body:**
 
 - `sourceUrl` (string, URL) — совпадает с `Sku.url`
-- `html` (string, 1…2_000_000) — slim HTML карточки: узлы серверного парсера
+- `html` (string, 1…2_000_000)
 - `cart` (опционально) `{ quantity: number ≥ 0, graphqlPrice: number ≥ 0 | null }` — обязателен для in-stock Prom; для Air не используется
-- `date` (опционально, `YYYY-MM-DD`) — открытый день или предыдущий ключ среза; без поля пишется открытый день
+- `httpStatus` (опционально) — HTTP код main-frame; `404`/`410` пишут `stock: -1`, `price: -1`
 
-OOS Prom с ценой в HTML пишется как `stock: 0` без `cart`. In-stock без `cart` — 422 `CART_REQUIRED`. Dojdevik нормализует пачки в штуки тем же парсером, что серверный stock.
+OOS Prom с ценой в HTML пишется как `stock: 0` без `cart`. In-stock без `cart` — 422 `CART_REQUIRED`. Dojdevik нормализует пачки в штуки тем же парсером, что серверный stock. 404/410 витрины — `saved` с `-1/-1`, не 422.
 
 **Ответ 200:** как у Air PUT.
 
-**Ошибки:** 400 (`NOT_CLIENT_INGEST`, `KONK_MISMATCH`, `NOT_SLICED`, `URL_MISMATCH`, `SLICE_DATE_NOT_ALLOWED`, валидация), 401, 403, 404, 422 (`PARSE_FAILED`, `CART_REQUIRED`), 500.
+**Ошибки:** 400 (`NOT_CLIENT_INGEST`, `KONK_MISMATCH`, `NOT_SLICED`, `URL_MISMATCH`, валидация), 401, 403, 404, 422 (`PARSE_FAILED`, `CART_REQUIRED`), 500.
 
 ---
 
@@ -292,6 +291,94 @@ OOS Prom с ценой в HTML пишется как `stock: 0` без `cart`. I
 ### POST `/api/sku-slices/skugr/:skugrId/run-today`
 
 **410** `API_TASKS_MIGRATED`, kind `sku-slices.skugr-run-today`. Запуск: [apitasks](apitasks.md). Params: `{ skugrId }`.
+
+---
+
+### GET `/api/sku-slices/sku/:skuId/pack-flips`
+
+Preview pack-flip коррекции одного SKU. Читает полную историю `SkuSliceMonth` без cap периода; `dateFrom`/`dateTo` только помечают дни окна UI (`inWindow`). Срезы не изменяются.
+
+**Path:** `skuId` — валидный ObjectId.
+
+**Query:**
+
+- `dateFrom`, `dateTo` (YYYY-MM-DD, опционально), если оба заданы — `dateFrom` ≤ `dateTo`
+- `anchorDates` (опционально) — YYYY-MM-DD через запятую или повтор query-параметра. Без якорей — предложенные соседние дни. С якорями — пересчёт `from`/`to` по подтверждённым дням.
+
+**Ответ 200:**
+
+```text
+{
+  message: string,
+  data: {
+    skuId: string,
+    konkName: string,
+    productId: string,
+    suggestedAnchorDates: string[],
+    confirmedAnchorDates: string[],
+    segments: Array<{
+      kind: "inverse" | "ambiguous",
+      dateFrom: string,
+      dateTo: string,
+      factor: number,
+      suggestedAnchorDates: string[]
+    }>,
+    days: Array<{
+      date: string,
+      from: { stock: number, price: number } | null,
+      to: { stock: number, price: number } | null,
+      action: "keep" | "rescale" | "anchor" | "skip",
+      inWindow: boolean
+    }>
+  }
+}
+```
+
+`rescale` — день всё ещё на масштабе пачек: `stock' = stock × k`, `price' = price / k` (или наоборот при обратной инверсии). Движение остатка внутри плато остаётся продажами, движение цены — скидкой. `-1` и дырки: `action: "skip"`. Якоря и дни уже на целевом масштабе не переписываются. Если подтверждённые якоря не совпали с соседями сегмента — сегмент `ambiguous`, `rescale` нет.
+
+**Ошибки:** 400, 401, 403, 404, 500.
+
+---
+
+### POST `/api/sku-slices/sku/:skuId/correct-pack-flip`
+
+Постановка ApiTask `sku-slices.pack-flip.correct`. Сервер заново считает preview от подтверждённых якорей и пишет только дни с `action: "rescale"`. Период не ограничивается окном дат. После записи — rematerialize продаж по `[minPatched, maxPatched+1]`. Ответ **202**. Один активный task этого kind на `skuId`. Поллинг: [apitasks](apitasks.md) / [apitasks-frontend](apitasks-frontend.md).
+
+**Path:** `skuId` — валидный ObjectId.
+
+**Body:**
+
+- `anchorDates` (string[], min 1) — YYYY-MM-DD подтверждённых якорных дней
+
+**Ответ 202:**
+
+```text
+{
+  message: "Api task accepted",
+  data: { taskId, kind: "sku-slices.pack-flip.correct", status, phase, progress, pollIntervalMs, ... }
+}
+```
+
+**Результат задачи (`task.result` при `completed`):**
+
+```text
+{
+  skuId: string,
+  konkName: string,
+  productId: string,
+  confirmedAnchorDates: string[],
+  patches: Array<{
+    date: string,
+    from: { stock: number, price: number },
+    to: { stock: number, price: number }
+  }>,
+  applied: boolean
+}
+```
+
+`applied: false` и пустой `patches`, если по якорям нечего писать. Отсутствие SKU / `konkName` / `productId` — `failed` у задачи.
+
+**Ошибки постановки:** 400 валидация; 401; 403; 409 активная задача на тот же skuId этого kind; 429 лимит активных задач; 500.
 
 ---
 
@@ -452,7 +539,7 @@ Discover кандидатов по сохранённому диапазону (
 
 ### GET `/api/sku-slices/pack-flips`
 
-Проверка кратных инверсий `stock`/`price` по конкуренту за период. Срезы не изменяются. Детектор общий для конкурентов; auto-apply после ночного cron — только konk из конфига `packFlipAutoApplyKonks`.
+Список pack-flip аномалий по конкуренту за период. Срезы не изменяются. Детектор сегментов читает полную историю SKU и расширяет плато за пределы окна; в ответ попадают только дни запрошенного диапазона. Каждый день плато — отдельный finding. Auto-apply после ночного cron — только konk из конфига `packFlipAutoApplyKonks` и старый однодневный inverse-детектор.
 
 **Query:**
 
@@ -478,7 +565,10 @@ Discover кандидатов по сохранённому диапазону (
       neighborDate: string,
       factor: number,
       from: { stock: number, price: number },
-      patched?: { stock: number, price: number }
+      patched?: { stock: number, price: number },
+      segmentDateFrom: string,
+      segmentDateTo: string,
+      suggestedAnchorDates: string[]
     }>,
     priceOnly: Array<{
       productId: string,
@@ -502,13 +592,16 @@ Discover кандидатов по сохранённому диапазону (
       date: string,
       neighborDate: string,
       factor: number,
-      from: { stock: number, price: number }
+      from: { stock: number, price: number },
+      segmentDateFrom: string,
+      segmentDateTo: string,
+      suggestedAnchorDates: string[]
     }>
   }
 }
 ```
 
-`dates` — UTC YYYY-MM-DD, inclusive. Пустые массивы findings — скачков нет, не ошибка. Поле `patched` у finding — предлагаемый рескейл, не записан. `skuId` — Mongo `_id` документа Sku (пустая строка, если Sku нет). `imageUrl` — из документа Sku. `url` — страница конкурента.
+`dates` — UTC YYYY-MM-DD, inclusive. Пустые массивы findings — скачков нет, не ошибка. Поле `patched` у finding — предлагаемый рескейл, не записан. `segmentDateFrom`/`segmentDateTo` — полное плато, даже если query смотрел один день. `suggestedAnchorDates` — соседние якорные дни сегмента. `skuId` — Mongo `_id` документа Sku (пустая строка, если Sku нет). `imageUrl` — из документа Sku. `url` — страница конкурента. `priceOnly` — скачок только цены при почти неизменном остатке, без патча.
 
 **Ошибки:** 400, 401, 403, 500.
 
@@ -534,3 +627,23 @@ Discover кандидатов по сохранённому диапазону (
 **Ответ 202:** как `POST /api/apitasks` (`message`, `data.taskId`, `data.kind`, `data.status`, `data.pollIntervalMs`, …).
 
 **Ошибки:** 400 валидация; 401; 403; 409 параллельная задача на тот же resource key (`konk`+даты); 429 лимит активных задач пользователя; 500.
+
+---
+
+### POST `/api/sku-slices/fill-holes/run`
+
+Постановка фоновой задачи: закрыть внутренние дырки `sku_slice_months` за период по всем SKU (optional `konkName`), пересчитать manufacturer rollup, затем sync `Sku.isInvalid`. Синхронно не выполняется — создаёт ApiTask `sku-slices.fill-holes.run`.
+
+**Тело:**
+
+| Поле     | Тип    | Обязательно | Описание                                    |
+| -------- | ------ | ----------- | ------------------------------------------- |
+| dateFrom | string | да          | YYYY-MM-DD, inclusive                       |
+| dateTo   | string | да          | YYYY-MM-DD, inclusive, не раньше dateFrom   |
+| konkName | string | нет         | trim + lowercase; без поля — все конкуренты |
+
+**Ответ 202:** как `POST /api/apitasks` (`message`, `data.taskId`, `data.kind`, `data.status`, `data.pollIntervalMs`, …).
+
+На `completed` в `result`: `fixedDays`, `fixedMonths`, `konkCount`, `scannedProducts`, `invalidUpdated`, `invalidKonkCount`, `dateFrom`, `dateTo`, optional `konkName`.
+
+**Ошибки:** 400 валидация; 401; 403; 409 параллельная задача на тот же resource key; 429 лимит активных задач пользователя; 500.

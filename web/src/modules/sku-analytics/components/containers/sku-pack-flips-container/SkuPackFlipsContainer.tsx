@@ -1,74 +1,64 @@
 import { RoleType } from "@/constants/roles";
 import { useAuth } from "@/modules/auth/api/hooks/useAuth";
-import type {
-  PackFlipFindingDto,
-  PackFlipsPayload,
-} from "@/modules/sku-analytics/api/types";
+import type { PackFlipsPayload } from "@/modules/sku-analytics/api/types";
 import { SkuPackFlipsContainerView } from "@/modules/sku-analytics/components/containers/sku-pack-flips-container/SkuPackFlipsContainerView";
-import type { SkuPackFlipsTableVariant } from "@/modules/sku-analytics/components/tables/sku-pack-flips-table";
-import { PatchSkuSliceDialog } from "@/modules/skus/components/dialogs/patch-sku-slice-dialog";
-import type { PatchSkuSliceFormInitialValues } from "@/modules/skus/components/forms/patch-sku-slice-form";
+import type { PackFlipKindFilter } from "@/modules/sku-analytics/components/controls/sku-pack-flips-controls";
+import { CorrectPackFlipDialog } from "@/modules/sku-analytics/components/dialogs/correct-pack-flip-dialog";
+import type { SkuPackFlipCorrectTarget } from "@/modules/sku-analytics/components/tables/sku-pack-flips-table";
+import {
+  countPackFlipPlateaus,
+  filterPackFlipPlateaus,
+  groupPackFlipFindings,
+} from "@/modules/sku-analytics/utils/group-pack-flip-findings";
 import { useMemo, useState } from "react";
 
 export interface SkuPackFlipsContainerProps {
   data: PackFlipsPayload;
+  dateFrom: string;
+  dateTo: string;
+  kindFilter: PackFlipKindFilter;
+  search: string;
 }
 
-function buildVisibleSections(data: PackFlipsPayload) {
-  const sections: Array<{
-    variant: SkuPackFlipsTableVariant;
-    items: PackFlipFindingDto[];
-  }> = [
-    { variant: "patched", items: data.patched },
-    { variant: "priceOnly", items: data.priceOnly },
-    { variant: "ambiguous", items: data.ambiguous },
-  ];
-
-  return sections.filter((section) => section.items.length > 0);
-}
-
-function buildPatchInitialValues(
-  item: PackFlipFindingDto,
-): PatchSkuSliceFormInitialValues {
-  const point = item.patched ?? item.from;
-  return {
-    mode: "date",
-    date: item.date,
-    stock: point.stock,
-    price: point.price,
-  };
-}
-
-export function SkuPackFlipsContainer({ data }: SkuPackFlipsContainerProps) {
+export function SkuPackFlipsContainer({
+  data,
+  dateFrom,
+  dateTo,
+  kindFilter,
+  search,
+}: SkuPackFlipsContainerProps) {
   const { hasRole } = useAuth();
-  const canPatchSlice = hasRole(RoleType.ADMIN);
-  const [patchTarget, setPatchTarget] = useState<PackFlipFindingDto | null>(
-    null,
-  );
+  const canCorrect = hasRole(RoleType.ADMIN);
+  const [correctTarget, setCorrectTarget] =
+    useState<SkuPackFlipCorrectTarget | null>(null);
 
-  const sections = useMemo(() => buildVisibleSections(data), [data]);
-  const patchInitialValues = useMemo(
-    () => (patchTarget ? buildPatchInitialValues(patchTarget) : undefined),
-    [patchTarget],
+  const groups = useMemo(() => groupPackFlipFindings(data), [data]);
+  const counts = useMemo(() => countPackFlipPlateaus(groups), [groups]);
+  const visibleGroups = useMemo(
+    () => filterPackFlipPlateaus(groups, kindFilter, search),
+    [groups, kindFilter, search],
   );
 
   return (
     <>
       <SkuPackFlipsContainerView
-        sections={sections}
-        canPatchSlice={canPatchSlice}
-        onPatchSlice={setPatchTarget}
+        groups={visibleGroups}
+        counts={counts}
+        canCorrect={canCorrect}
+        onCorrect={setCorrectTarget}
       />
-      {canPatchSlice && patchTarget?.skuId ? (
-        <PatchSkuSliceDialog
-          key={`${patchTarget.skuId}-${patchTarget.date}-${patchTarget.kind}-${patchTarget.neighborDate}`}
-          skuId={patchTarget.skuId}
-          skuTitle={patchTarget.title || patchTarget.productId}
-          open={Boolean(patchTarget)}
+      {canCorrect && correctTarget ? (
+        <CorrectPackFlipDialog
+          key={`${correctTarget.skuId}-${dateFrom}-${dateTo}`}
+          skuId={correctTarget.skuId}
+          skuTitle={correctTarget.title}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          initialAnchorDates={correctTarget.suggestedAnchorDates}
+          open={Boolean(correctTarget)}
           onOpenChange={(open) => {
-            if (!open) setPatchTarget(null);
+            if (!open) setCorrectTarget(null);
           }}
-          initialValues={patchInitialValues}
         />
       ) : null}
     </>

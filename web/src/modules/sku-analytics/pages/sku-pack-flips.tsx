@@ -1,26 +1,22 @@
 import { SidebarInsetLayout } from "@/components/layout/sidebar-inset-layout/SidebarInsetLayout";
-import { usePackFlipsQuery } from "@/modules/sku-analytics/api/hooks/queries/usePackFlipsQuery";
 import { SkuPackFlipsControls } from "@/modules/sku-analytics/components/controls/sku-pack-flips-controls";
+import type { PackFlipKindFilter } from "@/modules/sku-analytics/components/controls/sku-pack-flips-controls";
 import { SkuPackFlipsFetcher } from "@/modules/sku-analytics/components/fetchers/sku-pack-flips-fetcher";
 import { useSkuPackFlipsParams } from "@/modules/sku-analytics/hooks/useSkuPackFlipsParams";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
 export function SkuPackFlips() {
   const { konk, dateFrom, dateTo, hasRun, setKonk, setDateRange, markRun } =
     useSkuPackFlipsParams();
 
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [isFetching, setIsFetching] = useState(false);
+  const [hasResults, setHasResults] = useState(false);
+  const [kindFilter, setKindFilter] = useState<PackFlipKindFilter>("all");
+  const [search, setSearch] = useState("");
+
   const isFiltersReady = Boolean(konk && dateFrom && dateTo);
   const canFetch = hasRun && isFiltersReady;
-
-  const packFlipsQuery = usePackFlipsQuery({
-    konkName: konk,
-    dateFrom,
-    dateTo,
-    enabled: canFetch,
-  });
-
-  const isFetching = packFlipsQuery.isFetching;
-  const refetchPackFlips = packFlipsQuery.refetch;
 
   const handleSubmit = useCallback(() => {
     if (!isFiltersReady) {
@@ -29,13 +25,37 @@ export function SkuPackFlips() {
 
     if (hasRun) {
       if (!isFetching) {
-        void refetchPackFlips();
+        setRefreshKey((current) => current + 1);
       }
       return;
     }
 
     markRun();
-  }, [isFiltersReady, hasRun, isFetching, refetchPackFlips, markRun]);
+  }, [isFiltersReady, hasRun, isFetching, markRun]);
+
+  const handleKonkChange = useCallback(
+    (value: string) => {
+      setHasResults(false);
+      setKindFilter("all");
+      setSearch("");
+      setIsFetching(false);
+      setRefreshKey(0);
+      setKonk(value);
+    },
+    [setKonk],
+  );
+
+  const handleDateRangeChange = useCallback(
+    (from: string, to: string) => {
+      setHasResults(false);
+      setKindFilter("all");
+      setSearch("");
+      setIsFetching(false);
+      setRefreshKey(0);
+      setDateRange(from, to);
+    },
+    [setDateRange],
+  );
 
   return (
     <SidebarInsetLayout headerText="Скачки фасовки">
@@ -46,9 +66,14 @@ export function SkuPackFlips() {
           dateTo={dateTo}
           isSubmitReady={isFiltersReady}
           isFetching={isFetching}
-          onKonkChange={setKonk}
-          onDateRangeChange={setDateRange}
+          hasResults={canFetch && hasResults}
+          kindFilter={kindFilter}
+          search={search}
+          onKonkChange={handleKonkChange}
+          onDateRangeChange={handleDateRangeChange}
           onSubmit={handleSubmit}
+          onKindFilterChange={setKindFilter}
+          onSearchChange={setSearch}
         />
 
         {!canFetch ? (
@@ -60,6 +85,11 @@ export function SkuPackFlips() {
             konkName={konk}
             dateFrom={dateFrom}
             dateTo={dateTo}
+            refreshKey={refreshKey}
+            kindFilter={kindFilter}
+            search={search}
+            onFetchingChange={setIsFetching}
+            onHasResultsChange={setHasResults}
           />
         )}
       </div>

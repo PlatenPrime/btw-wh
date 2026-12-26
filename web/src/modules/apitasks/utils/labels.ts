@@ -10,6 +10,8 @@ const KIND_LABELS: Record<ApiTaskKind, string> = {
   "sku-slices.post-corrections.run": "Коригування залишків",
   "sku-slices.stock-band.batch-correct": "Пакетне коригування діапазону",
   "sku-slices.patch-by-date": "Ручна правка зрізу",
+  "sku-slices.pack-flip.correct": "Коригування скачка фасовки",
+  "sku-slices.fill-holes.run": "Перевірка невалідних SKU",
   "slice-compensation.run": "Компенсуючий зріз",
   "skugrs.fill-skus": "Заповнення групи SKU",
   "grabo-skus.sync": "Синхронізація Grabo",

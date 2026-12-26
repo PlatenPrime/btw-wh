@@ -25,6 +25,12 @@ export function getInvalidateQueryKeys(
       return keys;
     }
 
+    case "sku-slices.pack-flip.correct":
+      return [["sku-slices"], ["sku-sales-reports"]];
+
+    case "sku-slices.fill-holes.run":
+      return [["skusCatalog"], ["skusByKonk"], ["sku-slices"]];
+
     case "skugrs.fill-skus": {
       const keys: QueryKey[] = [["skugrs"], ["skusBySkugr"]];
       const skugrId = params.skugrId;
