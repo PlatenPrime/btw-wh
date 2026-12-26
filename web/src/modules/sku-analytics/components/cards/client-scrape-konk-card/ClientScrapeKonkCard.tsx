@@ -49,6 +49,46 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
+function LaneProgress({
+  label,
+  done,
+  total,
+  detail,
+  eta,
+}: {
+  label: string;
+  done: number;
+  total: number;
+  detail: string;
+  eta?: string;
+}) {
+  return (
+    <div className="grid min-w-0 gap-1">
+      <div className="flex items-center justify-between gap-2">
+        <span className={typography.label}>{label}</span>
+        <span className={cn(typography.body, "tabular-nums")}>
+          {CLIENT_SCRAPE_NUMBER.format(done)}/
+          {CLIENT_SCRAPE_NUMBER.format(total)}
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className={cn(typography.caption, "block min-h-4 min-w-0 truncate")}
+          title={detail.trim() ? detail : undefined}
+        >
+          {detail.trim() ? detail : "\u00a0"}
+        </span>
+        {eta ? (
+          <span className={cn(typography.caption, "tabular-nums")}>
+            ETA {eta}
+          </span>
+        ) : null}
+      </div>
+      <Progress value={done} max={Math.max(total, 1)} className="h-2" />
+    </div>
+  );
+}
+
 export function ClientScrapeKonkCard({
   title,
   fallbackLabel,
@@ -74,13 +114,51 @@ export function ClientScrapeKonkCard({
 }: ClientScrapeKonkCardProps) {
   const isThisMode = Boolean(run && run.mode === mode);
   const isBusy = Boolean(isThisMode && (run?.running || run?.starting));
-  const remaining = isThisMode && run?.running ? run.remaining : pendingCount;
   const total = isThisMode && run && run.total > 0 ? run.total : pendingCount;
   const done = isThisMode && run ? run.saved + run.skipped + run.error : 0;
   const workMs = isThisMode && run ? run.workMs : 0;
   const saved = isThisMode && run ? run.saved : 0;
   const skipped = isThisMode && run ? run.skipped : 0;
   const errors = isThisMode && run ? run.errors.length : 0;
+  const scraped = isThisMode && run ? run.scraped : 0;
+  const remaining =
+    isThisMode && run?.running
+      ? mode === "compensate"
+        ? Math.max(0, total - scraped)
+        : run.remaining
+      : pendingCount;
+  const scrapeIndex = isThisMode && run ? run.scrapeIndex : 0;
+  const writeDone = saved + skipped;
+  const writePending = isThisMode && run ? run.writePending : 0;
+  const writesCatchingUp = Boolean(
+    isBusy &&
+    mode === "compensate" &&
+    run &&
+    scraped >= total &&
+    (run.writePending > 0 || run.writeInFlight),
+  );
+  const scrapeDetail =
+    isBusy && run
+      ? [
+          scrapeIndex > 0
+            ? `${CLIENT_SCRAPE_NUMBER.format(scrapeIndex)} з ${CLIENT_SCRAPE_NUMBER.format(total)}`
+            : null,
+          run.currentTitle.trim() || null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
+  const writeDetail =
+    isBusy && run
+      ? [
+          run.writeInFlight && run.writeTitle.trim() ? run.writeTitle : null,
+          writePending > 0
+            ? `у черзі ${CLIENT_SCRAPE_NUMBER.format(writePending)}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
   const currentTitle =
     isBusy && run?.currentTitle ? run.currentTitle : "\u00a0";
 
@@ -102,6 +180,10 @@ export function ClientScrapeKonkCard({
         </div>
         {isBusy && run?.captchaWaiting ? (
           <Badge variant="warning">Капча</Badge>
+        ) : isBusy && pauseLabel ? (
+          <Badge variant="warning">Пауза 429</Badge>
+        ) : writesCatchingUp ? (
+          <Badge variant="info">Запис</Badge>
         ) : isBusy ? (
           <Badge variant="info">Йде</Badge>
         ) : pendingCount === 0 && !loadError ? (
@@ -158,35 +240,54 @@ export function ClientScrapeKonkCard({
         <Stat label="Помилки" value={CLIENT_SCRAPE_NUMBER.format(errors)} />
       </div>
 
-      <div className="grid min-w-0 gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className={cn(typography.body, "tabular-nums")}>
-            {CLIENT_SCRAPE_NUMBER.format(done)}/
-            {CLIENT_SCRAPE_NUMBER.format(total)}
-          </span>
-          {mode === "compensate" ? (
-            <span className={cn(typography.caption, "tabular-nums")}>
-              ETA {formatClientScrapeEta(remaining, done, workMs)}
-            </span>
-          ) : null}
+      {mode === "compensate" ? (
+        <div className="grid gap-3">
+          <LaneProgress
+            label="Зняття"
+            done={isBusy || scraped > 0 ? scraped : 0}
+            total={total}
+            detail={scrapeDetail}
+            eta={formatClientScrapeEta(
+              Math.max(0, total - scraped),
+              scraped,
+              workMs,
+            )}
+          />
+          <LaneProgress
+            label="Запис"
+            done={writeDone}
+            total={total}
+            detail={writeDetail}
+          />
         </div>
-        <span
-          className={cn(typography.caption, "block min-h-4 min-w-0 truncate")}
-          title={currentTitle.trim() ? currentTitle : undefined}
-        >
-          {currentTitle}
-        </span>
-        <Progress value={done} max={Math.max(total, 1)} className="h-2" />
-      </div>
+      ) : (
+        <div className="grid min-w-0 gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className={cn(typography.body, "tabular-nums")}>
+              {CLIENT_SCRAPE_NUMBER.format(done)}/
+              {CLIENT_SCRAPE_NUMBER.format(total)}
+            </span>
+          </div>
+          <span
+            className={cn(typography.caption, "block min-h-4 min-w-0 truncate")}
+            title={currentTitle.trim() ? currentTitle : undefined}
+          >
+            {currentTitle}
+          </span>
+          <Progress value={done} max={Math.max(total, 1)} className="h-2" />
+        </div>
+      )}
 
       <p className={cn(typography.caption, "min-h-4")}>
         {isBusy && run?.captchaWaiting
           ? "Розв’яжіть капчу у вкладці конкурента"
           : isBusy && pauseLabel
             ? `Пауза 429: ${pauseLabel}`
-            : startDisabledReason && !isBusy
-              ? startDisabledReason
-              : pendingLabel}
+            : writesCatchingUp
+              ? "Зняття завершено, запис ще доганяє"
+              : startDisabledReason && !isBusy
+                ? startDisabledReason
+                : pendingLabel}
       </p>
 
       <div className="flex flex-wrap gap-2">

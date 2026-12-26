@@ -35,6 +35,6 @@ export function formatClientScrapeRateLimitTelegram(
     `URL: ${input.url}`,
     `Залишилось: ${input.remaining}`,
     `Джерело: ${SOURCE_LABEL[input.source]}`,
-    "Пауза: ~15–30 хв, потім повтор тієї ж позиції",
+    "Пауза: мінімум 10 хв, далі чекаємо капчу",
   ].join("\n");
 }

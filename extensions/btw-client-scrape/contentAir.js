@@ -2,16 +2,27 @@ import { parseAirListingFromDocument } from "./parseAirListing.js";
 import { isClientCaptchaDocument } from "./detectClientCaptcha.js";
 import { isClientRateLimitedDocument } from "./detectClientRateLimit.js";
 
+function readPageBlock() {
+  return {
+    captchaRequired: isClientCaptchaDocument(document, location.href),
+    rateLimited: isClientRateLimitedDocument(document),
+  };
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (isClientCaptchaDocument(document, location.href)) {
+  const block = readPageBlock();
+  if (message && message.type === "GET_PAGE_BLOCK") {
     sendResponse({
-      captchaRequired: true,
+      ...block,
       html: document.documentElement.outerHTML,
     });
     return false;
   }
-  if (isClientRateLimitedDocument(document)) {
-    sendResponse({ rateLimited: true, html: document.documentElement.outerHTML });
+  if (block.captchaRequired || block.rateLimited) {
+    sendResponse({
+      ...block,
+      html: document.documentElement.outerHTML,
+    });
     return false;
   }
   if (message && message.type === "GET_LISTING") {

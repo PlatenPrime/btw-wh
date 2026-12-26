@@ -1,4 +1,3 @@
-import { CLIENT_SCRAPE_PAGES_PER_HOUR } from "@/lib/client-scrape/timing";
 import type { SkuSliceRotationMetaDto } from "@/modules/sku-analytics/api/types";
 import { format, isValid, parseISO } from "date-fns";
 import { uk } from "date-fns/locale";
@@ -19,20 +18,19 @@ export function formatClientScrapeRotation(
   return `ротація ${rotation.dayIndex + 1}/${rotation.cycleDays}`;
 }
 
-const ETA_FALLBACK_PAGES_PER_HOUR = CLIENT_SCRAPE_PAGES_PER_HOUR;
 const ETA_MIN_PROCESSED = 3;
 const ETA_MIN_WORK_MS = 8_000;
 
 export function resolveClientScrapePagesPerHour(
   processed: number,
   workMs: number,
-): number {
+): number | null {
   if (processed < ETA_MIN_PROCESSED || workMs < ETA_MIN_WORK_MS) {
-    return ETA_FALLBACK_PAGES_PER_HOUR;
+    return null;
   }
   const pagesPerHour = (processed / workMs) * 3_600_000;
   if (!Number.isFinite(pagesPerHour) || pagesPerHour <= 0) {
-    return ETA_FALLBACK_PAGES_PER_HOUR;
+    return null;
   }
   return pagesPerHour;
 }
@@ -43,7 +41,9 @@ export function formatClientScrapeEta(
   workMs = 0,
 ): string {
   if (remaining <= 0) return "0 хв";
-  const hours = remaining / resolveClientScrapePagesPerHour(processed, workMs);
+  const pagesPerHour = resolveClientScrapePagesPerHour(processed, workMs);
+  if (pagesPerHour == null) return "—";
+  const hours = remaining / pagesPerHour;
   if (hours < 1) {
     return `${Math.max(1, Math.round(hours * 60))} хв`;
   }
@@ -57,7 +57,7 @@ const CLIENT_SCRAPE_ERROR_LABEL: Record<string, string> = {
   cart_list_failed: "Не вдалося прочитати кошик Prom",
   FETCH_FAILED: "Запит до вітрини обірвався",
   "Failed to fetch": "Запит до вітрини обірвався",
-  csrf_missing: "Немає CSRF токена на вкладці кошика",
+  csrf_missing: "Немає CSRF токена на вкладці конкурента",
   CAPTURE_FAILED: "Не вдалося зняти сторінку",
 };
 

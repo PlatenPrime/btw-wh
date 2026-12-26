@@ -470,11 +470,10 @@ async function readPromProductHtml() {
   await waitForPresenceNode();
   const html = document.documentElement.outerHTML;
   const sourceUrl = location.href;
-  if (isClientCaptchaDocument(document, sourceUrl)) {
-    return { captchaRequired: true, html, sourceUrl };
-  }
-  if (isClientRateLimitedDocument(document)) {
-    return { rateLimited: true, html, sourceUrl };
+  const captchaRequired = isClientCaptchaDocument(document, sourceUrl);
+  const rateLimited = isClientRateLimitedDocument(document);
+  if (captchaRequired || rateLimited) {
+    return { captchaRequired, rateLimited, html, sourceUrl };
   }
   const productId = extractPromUaProductId(sourceUrl);
   if (!productId) {
@@ -492,15 +491,15 @@ async function probePromCart(productId) {
   if (!productId) {
     return { error: "missing_product_id" };
   }
-  if (isClientCaptchaDocument(document, location.href)) {
+  const captchaRequired = isClientCaptchaDocument(document, location.href);
+  const rateLimited = isClientRateLimitedDocument(document);
+  if (captchaRequired || rateLimited) {
     return {
-      captchaRequired: true,
+      captchaRequired,
+      rateLimited,
       html: document.documentElement.outerHTML,
       sourceUrl: location.href,
     };
-  }
-  if (isClientRateLimitedDocument(document)) {
-    return { rateLimited: true, html: document.documentElement.outerHTML };
   }
   const csrfToken = await waitForCsrfToken();
   if (isClientCaptchaDocument(document, location.href)) {
@@ -541,17 +540,29 @@ async function scrapePromProduct() {
   return { html: htmlResult.html, sourceUrl: htmlResult.sourceUrl, cart: probe.cart };
 }
 
+function readPageBlock() {
+  return {
+    captchaRequired: isClientCaptchaDocument(document, location.href),
+    rateLimited: isClientRateLimitedDocument(document),
+  };
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (isClientCaptchaDocument(document, location.href)) {
+  const block = readPageBlock();
+  if (message && message.type === "GET_PAGE_BLOCK") {
     sendResponse({
-      captchaRequired: true,
+      ...block,
       html: document.documentElement.outerHTML,
       sourceUrl: location.href,
     });
     return false;
   }
-  if (isClientRateLimitedDocument(document)) {
-    sendResponse({ rateLimited: true, html: document.documentElement.outerHTML });
+  if (block.captchaRequired || block.rateLimited) {
+    sendResponse({
+      ...block,
+      html: document.documentElement.outerHTML,
+      sourceUrl: location.href,
+    });
     return false;
   }
   if (message && message.type === "GET_LISTING_HTML") {

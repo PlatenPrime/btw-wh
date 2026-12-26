@@ -23,13 +23,6 @@ const KONK_ORIGINS = {
   dojdevik: "https://dojdevik.com.ua/",
 };
 
-const PROM_CART_URLS = {
-  balun: "https://balun.com.ua/ua/",
-  dojdevik: "https://dojdevik.com.ua/ua/",
-};
-
-const CART_TAB_STABLE_MS = 250;
-
 const mainFrameStatusByTab = new Map();
 
 chrome.webRequest.onCompleted.addListener(
@@ -48,23 +41,14 @@ chrome.webRequest.onCompleted.addListener(
 );
 
 /**
- * @type {Map<string, {
- *   tabId: number|null,
- *   cartTabId: number|null,
- *   busy: boolean,
- *   prefetchUrl: string|null,
- *   prefetchPromise: Promise<number>|null,
- * }>}
+ * @type {Map<string, { tabId: number|null, busy: boolean }>}
  */
 const konkTabs = new Map(
   KONKS.map((konk) => [
     konk,
     {
       tabId: null,
-      cartTabId: null,
       busy: false,
-      prefetchUrl: null,
-      prefetchPromise: null,
     },
   ]),
 );
@@ -147,34 +131,6 @@ function waitTabComplete(tabId) {
   });
 }
 
-async function waitTabStable(tabId) {
-  const started = Date.now();
-  while (Date.now() - started < LOAD_TIMEOUT_MS) {
-    await waitTabComplete(tabId);
-    const before = await chrome.tabs.get(tabId);
-    const urlBefore = String(before.url || "");
-    await delay(CART_TAB_STABLE_MS);
-    const after = await chrome.tabs.get(tabId);
-    if (
-      after.status === "complete" &&
-      String(after.url || "") === urlBefore
-    ) {
-      return;
-    }
-  }
-  throw new Error("LOAD_TIMEOUT");
-}
-
-function isIpsUrl(url) {
-  return /\/_ips\//i.test(String(url || ""));
-}
-
-function canKeepPromCartTab(currentUrl, konk, reuseTab) {
-  if (!urlMatchesKonk(currentUrl, konk)) return false;
-  if (isIpsUrl(currentUrl)) return Boolean(reuseTab);
-  return true;
-}
-
 async function openOrNavigate(tabId, url, reuseTab = false, settleMs = SETTLE_DELAY_MS) {
   const settle = async (id) => {
     if (settleMs > 0) {
@@ -236,9 +192,27 @@ async function focusKonkTab(tabId) {
   }
 }
 
-async function captchaResult(tabId) {
+function blockedResult({ rateLimited = false, captchaRequired = false } = {}) {
+  return {
+    ok: true,
+    rateLimited: Boolean(rateLimited),
+    captchaRequired: Boolean(captchaRequired),
+  };
+}
+
+async function inspectHttpRateLimit(tabId) {
+  if (!tabLooksRateLimited(tabId, null)) {
+    return null;
+  }
   await focusKonkTab(tabId);
-  return { ok: true, captchaRequired: true };
+  let captchaRequired = false;
+  try {
+    const payload = await sendTabMessage(tabId, { type: "GET_PAGE_BLOCK" }, 4);
+    captchaRequired = tabLooksCaptcha(payload);
+  } catch {
+    /* page may not answer while challenged */
+  }
+  return blockedResult({ rateLimited: true, captchaRequired });
 }
 
 function isMissingReceiverError(message) {
@@ -316,22 +290,9 @@ async function closeTab(tabId) {
 async function closeKonkTab(konk) {
   const slot = konkTabs.get(konk);
   if (!slot) return;
-  const htmlTabId = slot.tabId;
-  const cartTabId = slot.cartTabId;
-  const prefetch = slot.prefetchPromise;
+  const tabId = slot.tabId;
   slot.tabId = null;
-  slot.cartTabId = null;
-  slot.prefetchUrl = null;
-  slot.prefetchPromise = null;
-  await closeTab(htmlTabId);
-  await closeTab(cartTabId);
-  if (prefetch) {
-    try {
-      await prefetch;
-    } catch {
-      /* tab closed */
-    }
-  }
+  await closeTab(tabId);
 }
 
 async function withKonkLock(konk, run) {
@@ -350,85 +311,6 @@ async function withKonkLock(konk, run) {
   }
 }
 
-function startPromPrefetch(slot, konk, currentUrl, prefetchUrl) {
-  if (
-    !prefetchUrl ||
-    !urlMatchesKonk(prefetchUrl, konk) ||
-    normalizeTabUrl(prefetchUrl) === normalizeTabUrl(currentUrl)
-  ) {
-    return;
-  }
-  slot.prefetchUrl = prefetchUrl;
-  const promise = openOrNavigate(
-    slot.tabId,
-    prefetchUrl,
-    false,
-    settleDelayForKonk(konk),
-  ).then((tabId) => {
-    slot.tabId = tabId;
-    return tabId;
-  });
-  promise.catch(() => {
-    /* next capture handles the failed prefetch */
-  });
-  slot.prefetchPromise = promise;
-}
-
-async function ensurePromHtmlTab(slot, konk, url, reuseTab) {
-  if (
-    slot.prefetchPromise &&
-    slot.prefetchUrl &&
-    normalizeTabUrl(slot.prefetchUrl) === normalizeTabUrl(url)
-  ) {
-    try {
-      slot.tabId = await slot.prefetchPromise;
-      slot.prefetchPromise = null;
-      slot.prefetchUrl = null;
-      return slot.tabId;
-    } catch {
-      slot.prefetchPromise = null;
-      slot.prefetchUrl = null;
-    }
-  } else if (slot.prefetchPromise) {
-    try {
-      await slot.prefetchPromise;
-    } catch {
-      /* stale prefetch */
-    }
-    slot.prefetchPromise = null;
-    slot.prefetchUrl = null;
-  }
-  slot.tabId = await openOrNavigate(
-    slot.tabId,
-    url,
-    reuseTab,
-    settleDelayForKonk(konk),
-  );
-  return slot.tabId;
-}
-
-async function ensurePromCartTab(slot, konk, reuseTab) {
-  const cartUrl = PROM_CART_URLS[konk];
-  if (slot.cartTabId != null) {
-    try {
-      const tab = await chrome.tabs.get(slot.cartTabId);
-      if (canKeepPromCartTab(String(tab.url || ""), konk, reuseTab)) {
-        if (tab.status !== "complete") {
-          await waitTabComplete(slot.cartTabId);
-        }
-        await waitTabStable(slot.cartTabId);
-        return slot.cartTabId;
-      }
-    } catch {
-      slot.cartTabId = null;
-    }
-  }
-
-  slot.cartTabId = await openOrNavigate(slot.cartTabId, cartUrl, reuseTab, 0);
-  await waitTabStable(slot.cartTabId);
-  return slot.cartTabId;
-}
-
 function captureProbeError(error) {
   const message = String(error || "CAPTURE_FAILED");
   if (message === "Failed to fetch") {
@@ -443,23 +325,33 @@ function captureProbeError(error) {
   return captureError(message, message);
 }
 
-async function captureProduct(konk, url, reuseTab = false, prefetchUrl) {
+async function captureProduct(konk, url, reuseTab = false) {
   if (!isKonkName(konk) || !urlMatchesKonk(url, konk)) {
     return captureError("BAD_URL", "URL не належить цьому конкуренту");
   }
   return withKonkLock(konk, async (slot) => {
     try {
+      slot.tabId = await openOrNavigate(
+        slot.tabId,
+        url,
+        reuseTab,
+        settleDelayForKonk(konk),
+      );
+      const blocked = await inspectHttpRateLimit(slot.tabId);
+      if (blocked) {
+        return blocked;
+      }
+
       if (konk === "air") {
-        slot.tabId = await openOrNavigate(slot.tabId, url, reuseTab, settleDelayForKonk(konk));
-        if (tabLooksRateLimited(slot.tabId, null)) {
-          return { ok: true, rateLimited: true };
-        }
-        const scraped = await sendTabMessage(slot.tabId, { type: "GET_PRODUCT_HTML" });
-        if (tabLooksCaptcha(scraped)) {
-          return captchaResult(slot.tabId);
-        }
-        if (tabLooksRateLimited(slot.tabId, scraped)) {
-          return { ok: true, rateLimited: true };
+        const scraped = await sendTabMessage(slot.tabId, {
+          type: "GET_PRODUCT_HTML",
+        });
+        if (tabLooksCaptcha(scraped) || tabLooksRateLimited(slot.tabId, scraped)) {
+          await focusKonkTab(slot.tabId);
+          return blockedResult({
+            captchaRequired: tabLooksCaptcha(scraped),
+            rateLimited: tabLooksRateLimited(slot.tabId, scraped),
+          });
         }
         if (scraped.error) {
           return captureError(scraped.error, scraped.error);
@@ -476,71 +368,31 @@ async function captureProduct(konk, url, reuseTab = false, prefetchUrl) {
         };
       }
 
-      await ensurePromHtmlTab(slot, konk, url, reuseTab);
-      if (tabLooksRateLimited(slot.tabId, null)) {
-        return { ok: true, rateLimited: true };
-      }
-      const htmlResult = await sendTabMessage(
+      const scraped = await sendTabMessage(
         slot.tabId,
-        { type: "GET_PROM_PRODUCT_HTML" },
+        { type: "SCRAPE_PROM_PRODUCT" },
         12,
       );
-      if (tabLooksCaptcha(htmlResult)) {
-        return captchaResult(slot.tabId);
+      if (tabLooksCaptcha(scraped) || tabLooksRateLimited(slot.tabId, scraped)) {
+        await focusKonkTab(slot.tabId);
+        return blockedResult({
+          captchaRequired: tabLooksCaptcha(scraped),
+          rateLimited: tabLooksRateLimited(slot.tabId, scraped),
+        });
       }
-      if (tabLooksRateLimited(slot.tabId, htmlResult)) {
-        return { ok: true, rateLimited: true };
+      if (scraped.error) {
+        return captureProbeError(scraped.error);
       }
-      if (htmlResult.error) {
-        return captureError(htmlResult.error, htmlResult.error);
-      }
-      if (!htmlResult.html || typeof htmlResult.html !== "string") {
+      if (!scraped.html || typeof scraped.html !== "string") {
         return captureError("EMPTY_HTML", "Порожній HTML картки");
-      }
-
-      startPromPrefetch(slot, konk, url, prefetchUrl);
-
-      if (htmlResult.oos) {
-        return {
-          ok: true,
-          data: {
-            html: htmlResult.html,
-            sourceUrl: htmlResult.sourceUrl || url,
-            oos: true,
-          },
-        };
-      }
-
-      const productId = htmlResult.productId;
-      if (!productId) {
-        return captureError("missing_product_id", "missing_product_id");
-      }
-
-      await ensurePromCartTab(slot, konk, reuseTab);
-      if (tabLooksRateLimited(slot.cartTabId, null)) {
-        return { ok: true, rateLimited: true };
-      }
-      const probe = await sendTabMessage(
-        slot.cartTabId,
-        { type: "PROBE_PROM_CART", productId },
-        12,
-      );
-      if (tabLooksCaptcha(probe)) {
-        return captchaResult(slot.cartTabId);
-      }
-      if (tabLooksRateLimited(slot.cartTabId, probe)) {
-        return { ok: true, rateLimited: true };
-      }
-      if (probe.error) {
-        return captureProbeError(probe.error);
       }
       return {
         ok: true,
         data: {
-          html: htmlResult.html,
-          sourceUrl: htmlResult.sourceUrl || url,
-          cart: probe.cart || undefined,
-          oos: false,
+          html: scraped.html,
+          sourceUrl: scraped.sourceUrl || url,
+          cart: scraped.cart || undefined,
+          oos: Boolean(scraped.oos),
         },
       };
     } catch (err) {
@@ -564,16 +416,18 @@ async function captureListing(konk, url, reuseTab = false) {
         reuseTab,
         settleDelayForKonk(konk),
       );
-      if (tabLooksRateLimited(slot.tabId, null)) {
-        return { ok: true, rateLimited: true };
+      const blocked = await inspectHttpRateLimit(slot.tabId);
+      if (blocked) {
+        return blocked;
       }
       if (konk === "air") {
         const listing = await sendTabMessage(slot.tabId, { type: "GET_LISTING" });
-        if (tabLooksCaptcha(listing)) {
-          return captchaResult(slot.tabId);
-        }
-        if (tabLooksRateLimited(slot.tabId, listing)) {
-          return { ok: true, rateLimited: true };
+        if (tabLooksCaptcha(listing) || tabLooksRateLimited(slot.tabId, listing)) {
+          await focusKonkTab(slot.tabId);
+          return blockedResult({
+            captchaRequired: tabLooksCaptcha(listing),
+            rateLimited: tabLooksRateLimited(slot.tabId, listing),
+          });
         }
         if (!isAirListingPayload(listing)) {
           return captureError("EMPTY_LISTING", "Порожній Air listing");
@@ -591,11 +445,12 @@ async function captureListing(konk, url, reuseTab = false) {
       const listing = await sendTabMessage(slot.tabId, {
         type: "GET_LISTING_HTML",
       });
-      if (tabLooksCaptcha(listing)) {
-        return captchaResult(slot.tabId);
-      }
-      if (tabLooksRateLimited(slot.tabId, listing)) {
-        return { ok: true, rateLimited: true };
+      if (tabLooksCaptcha(listing) || tabLooksRateLimited(slot.tabId, listing)) {
+        await focusKonkTab(slot.tabId);
+        return blockedResult({
+          captchaRequired: tabLooksCaptcha(listing),
+          rateLimited: tabLooksRateLimited(slot.tabId, listing),
+        });
       }
       if (!listing || typeof listing.html !== "string") {
         return captureError("EMPTY_LISTING", "Порожній HTML лістингу");
@@ -623,9 +478,7 @@ function snapshotStatus() {
       const slot = konkTabs.get(konk);
       return {
         konk,
-        tabOpen: slot?.tabId != null || slot?.cartTabId != null,
-        htmlTabOpen: slot?.tabId != null,
-        cartTabOpen: slot?.cartTabId != null,
+        tabOpen: slot?.tabId != null,
         busy: Boolean(slot?.busy),
       };
     }),
@@ -663,7 +516,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       message.konk,
       message.url,
       Boolean(message.reuseTab),
-      typeof message.prefetchUrl === "string" ? message.prefetchUrl : undefined,
     ).then((result) => {
       sendResponse({
         type: MESSAGE.CAPTURE_RESULT,

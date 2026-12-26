@@ -7,9 +7,9 @@ import {
 } from "./client-scrape-format";
 
 describe("client scrape ETA", () => {
-  it("falls back to 1000/h until the run has a stable sample", () => {
-    expect(resolveClientScrapePagesPerHour(2, 10_000)).toBe(1000);
-    expect(formatClientScrapeEta(500)).toBe("30 хв");
+  it("hides ETA until the run has a stable sample", () => {
+    expect(resolveClientScrapePagesPerHour(2, 10_000)).toBe(null);
+    expect(formatClientScrapeEta(500)).toBe("—");
   });
 
   it("uses the actual run rate after a few SKU", () => {

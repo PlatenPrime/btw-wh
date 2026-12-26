@@ -91,8 +91,9 @@ export function ClientScrapeContainerView({
       <SurfaceSection className="grid gap-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <p className={typography.pageDescription}>
-            Чергу веде ця вкладка: розширення лише знімає HTML і cart. Залиште
-            пульт відкритим. Кожен конкурент запускається окремо.
+            Чергу веде ця вкладка: розширення знімає HTML і cart, запис на
+            сервер іде паралельно. Залиште пульт відкритим. Кожен конкурент
+            запускається окремо.
           </p>
           <ClientScrapeExtensionStatus
             extensionAvailable={extensionAvailable}

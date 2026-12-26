@@ -20,7 +20,7 @@ describe("formatClientScrapeRateLimitTelegram", () => {
         "URL: https://balun.com.ua/p1",
         "Залишилось: 612",
         "Джерело: вітрина",
-        "Пауза: ~15–30 хв, потім повтор тієї ж позиції",
+        "Пауза: мінімум 10 хв, далі чекаємо капчу",
       ].join("\n"),
     );
   });
@@ -43,7 +43,7 @@ describe("formatClientScrapeRateLimitTelegram", () => {
         "URL: https://dojdevik.com.ua/g1/page_2",
         "Залишилось: 14",
         "Джерело: API",
-        "Пауза: ~15–30 хв, потім повтор тієї ж позиції",
+        "Пауза: мінімум 10 хв, далі чекаємо капчу",
       ].join("\n"),
     );
   });

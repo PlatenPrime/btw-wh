@@ -15,12 +15,6 @@ async function refresh() {
     }
     statusEl.textContent = tabs
       .map((tab) => {
-        if (tab.konk === "balun" || tab.konk === "dojdevik") {
-          const html = tab.htmlTabOpen ? "html" : "—";
-          const cart = tab.cartTabOpen ? "cart" : "—";
-          const state = tab.busy ? "capture" : tab.tabOpen ? `${html}+${cart}` : "idle";
-          return `${tab.konk}: ${state}`;
-        }
         const state = tab.busy ? "capture" : tab.tabOpen ? "вкладка" : "idle";
         return `${tab.konk}: ${state}`;
       })

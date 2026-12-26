@@ -51,8 +51,6 @@ export interface ClientScrapeListingCapture {
 export interface ClientScrapeTabStatus {
   konk: ClientScrapeKonkName;
   tabOpen: boolean;
-  htmlTabOpen?: boolean;
-  cartTabOpen?: boolean;
   busy: boolean;
 }
 

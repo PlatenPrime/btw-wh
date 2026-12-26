@@ -109,7 +109,6 @@ async function capture<T>(
   konk: ClientScrapeKonkName,
   url: string,
   reuseTab = false,
-  prefetchUrl?: string,
 ): Promise<ClientScrapeCaptureResult<T>> {
   const requestId = createRequestId();
   const outbound: Record<string, unknown> = {
@@ -119,9 +118,6 @@ async function capture<T>(
     url,
     reuseTab,
   };
-  if (prefetchUrl) {
-    outbound.prefetchUrl = prefetchUrl;
-  }
   const result = await postAndAwait<ClientScrapeCaptureResultMessage>(
     outbound,
     BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_RESULT,
@@ -136,11 +132,12 @@ async function capture<T>(
       errorMessage: "Розширення не відповіло вчасно",
     };
   }
-  if (result.captchaRequired) {
-    return { ok: true, captchaRequired: true };
-  }
-  if (result.rateLimited) {
-    return { ok: true, rateLimited: true };
+  if (result.captchaRequired || result.rateLimited) {
+    return {
+      ok: true,
+      captchaRequired: Boolean(result.captchaRequired),
+      rateLimited: Boolean(result.rateLimited),
+    };
   }
   if (!result.ok || !result.data) {
     return {
@@ -156,14 +153,12 @@ export function captureClientScrapeProduct(
   konk: ClientScrapeKonkName,
   url: string,
   reuseTab = false,
-  prefetchUrl?: string,
 ): Promise<ClientScrapeCaptureResult<ClientScrapeProductCapture>> {
   return capture(
     BTW_CLIENT_SCRAPE_MESSAGE.CAPTURE_PRODUCT,
     konk,
     url,
     reuseTab,
-    prefetchUrl,
   );
 }
 
