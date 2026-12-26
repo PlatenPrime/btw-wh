@@ -7,14 +7,14 @@
 ## Установка
 
 1. Chrome → `chrome://extensions` → Developer mode → Load unpacked → `extensions/btw-client-scrape`.
-2. Після кожного оновлення натисни Reload unpacked. Поточна версія `1.3.5`.
+2. Після кожного оновлення натисни Reload unpacked. Поточна версія `1.3.7`.
 3. Пульт — `/sku/client-scrape` (роль ADMIN). Вкладка SPA має лишатися відкритою на час прогону.
 4. Popup показує лише статус вкладок konk.
 
 ## Поведінка
 
-- `CAPTURE_PRODUCT`: відкриває/оновлює фонову вкладку konk, повертає HTML. Для in-stock Prom cart outcome знімається на тій самій вкладці картки.
-- `CAPTURE_LISTING`: Air — розібрані картки, Prom — HTML лістингу. Fill лишається на одній вкладці.
+- `CAPTURE_PRODUCT`: відкриває/оновлює фонову вкладку konk, повертає slim HTML (лише вузли серверного парсера). Для in-stock Prom cart outcome знімається на тій самій вкладці картки.
+- `CAPTURE_LISTING`: Air — розібрані картки, Prom — slim HTML лістингу (картки, buy-button, `rel=next`). Fill лишається на одній вкладці.
 - GraphQL cart: заголовок `x-web-device: desktop`, CSRF з cookie `csrf_token_company_site`, `productId` числом. List корзини — `GET /midas/koshykUi/cartList/view?source=company_site`, не GraphQL `cartList`. Sweep знімає позиції пачкою (`DELETE`, leftover qty `0`) з одним list на прохід. Після успішного cleanup наступний SKU пропускає стартовий list. Ліміт позицій → повний sweep і один retry add. Немає CSRF — `csrf_missing`, list не шлеться.
 - HTTP 429 / rate-limit HTML повертається в SPA разом із `captchaRequired`, якщо на сторінці challenge. Паузу мінімум 10 хв і стопор капчі робить сторінка.
 - Сторінка Bot protection / reCAPTCHA / `_ips` повертає `captchaRequired`. Розширення фокусує проблемну вкладку, SPA ставить чергу konk на паузу і polling не перезавантажує вкладку. Капчу проходить оператор вручну. Поки капча не знята, SPA не знімає і не пише.

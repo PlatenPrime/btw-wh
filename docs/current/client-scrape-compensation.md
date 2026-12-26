@@ -2,7 +2,7 @@
 
 Страница `/sku/client-scrape` (сайдбар **Зрізи → Клієнтський зріз**) дозаполняет сегодняшние missing/`-1` срезы трёх konk и отдельно fill товарных групп.
 
-Схема как у старого Air: unpacked-расширение `extensions/btw-client-scrape` только открывает first-party вкладку и возвращает HTML / cart / listing. Очередь, паузы и запись на backend делает SPA через сессионный JWT. Вкладка пульта должна оставаться открытой.
+Схема как у старого Air: unpacked-расширение `extensions/btw-client-scrape` только открывает first-party вкладку и возвращает slim HTML / cart / listing. HTML — фрагмент узлов серверного парсера, не полный `outerHTML` документа. Очередь, паузы и запись на backend делает SPA через сессионный JWT. Вкладка пульта должна оставаться открытой.
 
 Старые Air-алиасы `/api/sku-slices/client/air/*` остаются. Для новой страницы — generic `/api/sku-slices/client/:konkName/*`.
 
@@ -39,8 +39,8 @@ Pending item: `{ skuId, productId, title, url }`.
 
 PUT body:
 
-- Air: `{ sourceUrl, html }`
-- Prom OOS: `{ sourceUrl, html }`
+- Air: `{ sourceUrl, html }` — quantity, цена, kod
+- Prom OOS: `{ sourceUrl, html }` — цена, presence, artikul, для Dojdevik ещё фасовка
 - Prom in-stock: `{ sourceUrl, html, cart: { quantity, graphqlPrice } }`
 
 `sourceUrl` = `Sku.url`. Ответ PUT: `{ status, date, productId, stock, price }`.
@@ -53,7 +53,7 @@ Prom cart в расширении: `x-web-device: desktop`, CSRF из cookie (н
 
 - `GET /api/skugrs/client/:konkName/pending`
 - Air: `POST .../fill-page` с разобранными карточками
-- Balun/Dojdevik: `POST .../fill-page` с HTML листинга; следующая страница — `/page_N`
+- Balun/Dojdevik: `POST .../fill-page` с slim HTML листинга (карточки + `rel=next`); следующая страница — `/page_N`
 
 Серверный `fill-skus` для idle konk отвечает задачей с `CLIENT_INGEST_REQUIRED`.
 

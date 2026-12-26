@@ -21,6 +21,7 @@ import {
   PROMUA_CART_REMOVE_QUANTITY,
   buildPromUaGraphqlUrl,
 } from "./promUaGraphql.js";
+import { slimPromListingHtml, slimPromProductHtml } from "./slimClientScrapeHtml.js";
 
 const CSRF_WAIT_MS = 3_000;
 const PRESENCE_WAIT_MS = 4_000;
@@ -468,7 +469,7 @@ async function probeCart(productId, csrfToken) {
 
 async function readPromProductHtml() {
   await waitForPresenceNode();
-  const html = document.documentElement.outerHTML;
+  const html = slimPromProductHtml(document);
   const sourceUrl = location.href;
   const captchaRequired = isClientCaptchaDocument(document, sourceUrl);
   const rateLimited = isClientRateLimitedDocument(document);
@@ -497,7 +498,7 @@ async function probePromCart(productId) {
     return {
       captchaRequired,
       rateLimited,
-      html: document.documentElement.outerHTML,
+      html: slimPromProductHtml(document),
       sourceUrl: location.href,
     };
   }
@@ -505,7 +506,7 @@ async function probePromCart(productId) {
   if (isClientCaptchaDocument(document, location.href)) {
     return {
       captchaRequired: true,
-      html: document.documentElement.outerHTML,
+      html: slimPromProductHtml(document),
       sourceUrl: location.href,
     };
   }
@@ -552,7 +553,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message && message.type === "GET_PAGE_BLOCK") {
     sendResponse({
       ...block,
-      html: document.documentElement.outerHTML,
+      html: slimPromProductHtml(document),
       sourceUrl: location.href,
     });
     return false;
@@ -560,14 +561,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (block.captchaRequired || block.rateLimited) {
     sendResponse({
       ...block,
-      html: document.documentElement.outerHTML,
+      html: slimPromProductHtml(document),
       sourceUrl: location.href,
     });
     return false;
   }
   if (message && message.type === "GET_LISTING_HTML") {
     sendResponse({
-      html: document.documentElement.outerHTML,
+      html: slimPromListingHtml(document),
       pageUrl: location.href,
       hasListingMarkup: hasPromUaListingMarkup(document),
     });
@@ -579,7 +580,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       .catch((err) => {
         sendResponse({
           error: err instanceof Error ? err.message : String(err),
-          html: document.documentElement.outerHTML,
+          html: slimPromProductHtml(document),
           sourceUrl: location.href,
         });
       });
@@ -601,7 +602,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       .catch((err) => {
         sendResponse({
           error: err instanceof Error ? err.message : String(err),
-          html: document.documentElement.outerHTML,
+          html: slimPromProductHtml(document),
           sourceUrl: location.href,
         });
       });

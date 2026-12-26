@@ -174,7 +174,7 @@
 
 - `sourceUrl` (URL) — совпадает с `skugr.url`
 - `pageUrl` (URL) — та же группа или `.../page_N`
-- `html` (string) — `outerHTML` страницы листинга
+- `html` (string) — slim HTML листинга: карточки, buy-button, `link[rel=next]`
 
 **Ответ 200:** `{ stats, nextPageUrl, productsOnPage }`. `nextPageUrl` — следующая страница той же группы после merge query группы, иначе `null`.
 

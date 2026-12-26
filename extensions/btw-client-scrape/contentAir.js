@@ -1,6 +1,7 @@
 import { parseAirListingFromDocument } from "./parseAirListing.js";
 import { isClientCaptchaDocument } from "./detectClientCaptcha.js";
 import { isClientRateLimitedDocument } from "./detectClientRateLimit.js";
+import { slimAirProductHtml } from "./slimClientScrapeHtml.js";
 
 function readPageBlock() {
   return {
@@ -14,14 +15,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message && message.type === "GET_PAGE_BLOCK") {
     sendResponse({
       ...block,
-      html: document.documentElement.outerHTML,
+      html: slimAirProductHtml(document),
     });
     return false;
   }
   if (block.captchaRequired || block.rateLimited) {
     sendResponse({
       ...block,
-      html: document.documentElement.outerHTML,
+      html: slimAirProductHtml(document),
     });
     return false;
   }
@@ -31,7 +32,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   if (message && message.type === "GET_PRODUCT_HTML") {
     sendResponse({
-      html: document.documentElement.outerHTML,
+      html: slimAirProductHtml(document),
       sourceUrl: location.href,
       httpStatus: 200,
     });
