@@ -7,20 +7,21 @@ export function ClientScrapeKonkCardSkeleton({
   showDaySwitch?: boolean;
 }) {
   return (
-    <DetailPanelCard className="grid min-w-0 gap-3">
+    <DetailPanelCard className="flex h-full min-w-0 flex-col gap-3 overflow-hidden">
       <div className="flex items-start justify-between gap-2">
-        <div className="grid gap-1">
+        <div className="grid min-w-0 flex-1 gap-1">
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-3 w-40" />
         </div>
-        <Skeleton className="h-5 w-16 rounded-full" />
+        <Skeleton className="h-6 w-16 rounded-full" />
       </div>
       {showDaySwitch ? (
-        <div className="flex gap-2">
+        <div className="flex min-h-8 gap-2">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-8 w-36" />
         </div>
       ) : null}
+      <Skeleton className="h-5 w-48" />
       <div className="grid grid-cols-2 gap-3">
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
@@ -48,9 +49,10 @@ export function ClientScrapeKonkCardSkeleton({
         </div>
       )}
       <Skeleton className="h-4 w-28" />
-      <div className="flex gap-2">
+      <div className="mt-auto flex gap-2">
         <Skeleton className="h-9 w-28" />
         <Skeleton className="h-9 w-32" />
+        <Skeleton className="h-9 w-28" />
       </div>
     </DetailPanelCard>
   );

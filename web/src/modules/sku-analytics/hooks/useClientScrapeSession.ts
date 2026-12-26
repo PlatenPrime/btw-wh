@@ -13,7 +13,7 @@ import {
   type ClientScrapeMode,
 } from "@/lib/client-scrape";
 import { useFillClientSkugrPageMutation } from "@/modules/sku-analytics/api/hooks/mutations/useFillClientSkugrPageMutation";
-import { usePutClientSkuSliceMutation } from "@/modules/sku-analytics/api/hooks/mutations/usePutClientSkuSliceMutation";
+import { putClientSkuSlice } from "@/modules/sku-analytics/api/services/mutations/putClientSkuSlice";
 import { sendTelegramMessage } from "@/modules/sku-analytics/api/services/mutations/sendTelegramMessage";
 import type {
   ClientSlicePendingItemDto,
@@ -21,7 +21,10 @@ import type {
   FillClientSkugrPageBodyDto,
   PutClientSkuSliceBodyDto,
 } from "@/modules/sku-analytics/api/types";
-import { CLIENT_SCRAPE_KONKS } from "@/modules/sku-analytics/constants/client-scrape";
+import {
+  CLIENT_SCRAPE_KONKS,
+  CLIENT_SCRAPE_WRITE_CONCURRENCY,
+} from "@/modules/sku-analytics/constants/client-scrape";
 import {
   formatClientScrapeRateLimitTelegram,
   type ClientScrapeRateLimitSource,
@@ -56,6 +59,7 @@ export interface ClientScrapeRunState {
   writeTitle: string;
   writePending: number;
   writeInFlight: boolean;
+  writeInFlightCount: number;
   pauseUntil: number | null;
   captchaWaiting: boolean;
   pageIndex: number;
@@ -100,6 +104,7 @@ function emptyRun(
     writeTitle: "",
     writePending: 0,
     writeInFlight: false,
+    writeInFlightCount: 0,
     pauseUntil: null,
     captchaWaiting: false,
     pageIndex: 0,
@@ -138,7 +143,6 @@ function notifyClientScrapeRateLimit(
 
 export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
   const queryClient = useQueryClient();
-  const putMutation = usePutClientSkuSliceMutation();
   const fillMutation = useFillClientSkugrPageMutation();
 
   const [extensionAvailable, setExtensionAvailable] = useState<boolean | null>(
@@ -158,9 +162,18 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
   const writePumpingRef = useRef<
     Partial<Record<ClientScrapeKonkName, boolean>>
   >({});
-  const writeSendingRef = useRef<
-    Partial<Record<ClientScrapeKonkName, boolean>>
+  const writeInFlightCountRef = useRef<
+    Partial<Record<ClientScrapeKonkName, number>>
   >({});
+  const writeInFlightTitlesRef = useRef<Record<ClientScrapeKonkName, string[]>>(
+    { air: [], balun: [], dojdevik: [] },
+  );
+  const holdCycleRef = useRef<
+    Partial<Record<ClientScrapeKonkName, Promise<void>>>
+  >({});
+  const pumpWritesRef = useRef<(konk: ClientScrapeKonkName) => Promise<void>>(
+    async () => undefined,
+  );
   const lastUrlRef = useRef<Partial<Record<ClientScrapeKonkName, string>>>({});
   const lastCaptureErrorRef = useRef<
     Partial<Record<ClientScrapeKonkName, { code?: string; message: string }>>
@@ -191,14 +204,21 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
     [],
   );
 
+  const outstandingWrites = useCallback((konk: ClientScrapeKonkName) => {
+    return (
+      writeQueueRef.current[konk].length +
+      (writeInFlightCountRef.current[konk] ?? 0)
+    );
+  }, []);
+
   const syncWriteStats = useCallback(
     (konk: ClientScrapeKonkName) => {
-      const queue = writeQueueRef.current[konk];
-      const inFlight = Boolean(writeSendingRef.current[konk] && queue[0]);
+      const inFlightCount = writeInFlightCountRef.current[konk] ?? 0;
       patchRun(konk, {
-        writePending: Math.max(0, queue.length - (inFlight ? 1 : 0)),
-        writeInFlight: inFlight,
-        writeTitle: inFlight ? (queue[0]?.item.title ?? "") : "",
+        writePending: writeQueueRef.current[konk].length,
+        writeInFlight: inFlightCount > 0,
+        writeInFlightCount: inFlightCount,
+        writeTitle: writeInFlightTitlesRef.current[konk][0] ?? "",
       });
     },
     [patchRun],
@@ -279,6 +299,7 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
       if (runsRef.current[konk]?.captchaWaiting) {
         patchRun(konk, { captchaWaiting: false });
       }
+      void pumpWritesRef.current(konk);
     },
     [patchRun],
   );
@@ -324,15 +345,106 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
       konk: ClientScrapeKonkName,
       context: ClientScrapeRateLimitContext,
     ) => {
-      await pauseOnRateLimit(konk, context);
-      if (stopRef.current[konk]) return;
-      const probeUrl = lastUrlRef.current[konk] || context.url;
-      const cleared = await inspectHoldClear(konk, context.mode, probeUrl);
-      if (cleared) {
-        releaseHoldIfClear(konk);
+      const existing = holdCycleRef.current[konk];
+      if (existing) {
+        await existing;
+        return;
+      }
+
+      const cycle = (async () => {
+        await pauseOnRateLimit(konk, context);
+        if (stopRef.current[konk]) return;
+        const probeUrl = lastUrlRef.current[konk] || context.url;
+        const cleared = await inspectHoldClear(konk, context.mode, probeUrl);
+        if (cleared) {
+          releaseHoldIfClear(konk);
+        }
+      })();
+
+      holdCycleRef.current[konk] = cycle;
+      try {
+        await cycle;
+      } finally {
+        if (holdCycleRef.current[konk] === cycle) {
+          delete holdCycleRef.current[konk];
+        }
       }
     },
     [inspectHoldClear, pauseOnRateLimit, releaseHoldIfClear],
+  );
+
+  const sendWriteJob = useCallback(
+    async (konk: ClientScrapeKonkName, job: SliceWriteJob) => {
+      writeInFlightCountRef.current[konk] =
+        (writeInFlightCountRef.current[konk] ?? 0) + 1;
+      writeInFlightTitlesRef.current[konk].push(job.item.title);
+      syncWriteStats(konk);
+      let shouldRetry = false;
+      try {
+        const res = await putClientSkuSlice({
+          konkName: konk,
+          skuId: job.item.skuId,
+          body: job.body,
+        });
+        const status = res.data.status;
+        patchRun(konk, (curr) => ({
+          ...curr,
+          saved: status === "saved" ? curr.saved + 1 : curr.saved,
+          skipped: status === "skipped" ? curr.skipped + 1 : curr.skipped,
+        }));
+      } catch (error) {
+        const mapped = mapClientIngestError(error);
+        if (mapped.rateLimited) {
+          shouldRetry = true;
+        } else {
+          lastCaptureErrorRef.current[konk] = {
+            code: mapped.code,
+            message: mapped.message,
+          };
+          patchRun(konk, (curr) => ({
+            ...curr,
+            error: curr.error + 1,
+            errors: [
+              ...curr.errors,
+              {
+                id: job.item.skuId,
+                title: job.item.title,
+                code: mapped.code,
+                message: mapped.message,
+              },
+            ],
+          }));
+          if (mapped.stopQueue) {
+            writeAuthStopRef.current[konk] = true;
+            stopRef.current[konk] = true;
+          }
+        }
+      } finally {
+        writeInFlightCountRef.current[konk] = Math.max(
+          0,
+          (writeInFlightCountRef.current[konk] ?? 1) - 1,
+        );
+        const titles = writeInFlightTitlesRef.current[konk];
+        const titleIndex = titles.indexOf(job.item.title);
+        if (titleIndex >= 0) {
+          titles.splice(titleIndex, 1);
+        }
+        if (shouldRetry) {
+          writeQueueRef.current[konk].unshift(job);
+        }
+        syncWriteStats(konk);
+        if (shouldRetry) {
+          await enterRateLimitHold(konk, {
+            mode: "compensate",
+            title: job.item.title,
+            url: job.item.url,
+            source: "api",
+          });
+        }
+        void pumpWritesRef.current(konk);
+      }
+    },
+    [enterRateLimitHold, patchRun, syncWriteStats],
   );
 
   const pumpWrites = useCallback(
@@ -347,71 +459,33 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
           await waitWhileHeld(konk);
           if (writeAuthStopRef.current[konk]) break;
           if (stopRef.current[konk] && holdRef.current[konk]) break;
+          if (holdRef.current[konk]) break;
 
-          const job = writeQueueRef.current[konk][0];
+          const inFlight = writeInFlightCountRef.current[konk] ?? 0;
+          if (inFlight >= CLIENT_SCRAPE_WRITE_CONCURRENCY) break;
+
+          const job = writeQueueRef.current[konk].shift();
           if (!job) break;
-          writeSendingRef.current[konk] = true;
-          syncWriteStats(konk);
-          try {
-            const res = await putMutation.mutateAsync({
-              konkName: konk,
-              skuId: job.item.skuId,
-              body: job.body,
-            });
-            writeQueueRef.current[konk].shift();
-            const status = res.data.status;
-            patchRun(konk, (curr) => ({
-              ...curr,
-              saved: status === "saved" ? curr.saved + 1 : curr.saved,
-              skipped: status === "skipped" ? curr.skipped + 1 : curr.skipped,
-            }));
-          } catch (error) {
-            const mapped = mapClientIngestError(error);
-            if (mapped.rateLimited) {
-              await enterRateLimitHold(konk, {
-                mode: "compensate",
-                title: job.item.title,
-                url: job.item.url,
-                source: "api",
-              });
-              continue;
-            }
-            writeQueueRef.current[konk].shift();
-            lastCaptureErrorRef.current[konk] = {
-              code: mapped.code,
-              message: mapped.message,
-            };
-            patchRun(konk, (curr) => ({
-              ...curr,
-              error: curr.error + 1,
-              errors: [
-                ...curr.errors,
-                {
-                  id: job.item.skuId,
-                  title: job.item.title,
-                  code: mapped.code,
-                  message: mapped.message,
-                },
-              ],
-            }));
-            if (mapped.stopQueue) {
-              writeAuthStopRef.current[konk] = true;
-              stopRef.current[konk] = true;
-              break;
-            }
-          } finally {
-            writeSendingRef.current[konk] = false;
-            syncWriteStats(konk);
-          }
+          void sendWriteJob(konk, job);
         }
       } finally {
         writePumpingRef.current[konk] = false;
-        writeSendingRef.current[konk] = false;
         syncWriteStats(konk);
+        const inFlight = writeInFlightCountRef.current[konk] ?? 0;
+        if (
+          writeQueueRef.current[konk].length > 0 &&
+          inFlight < CLIENT_SCRAPE_WRITE_CONCURRENCY &&
+          !writeAuthStopRef.current[konk] &&
+          !holdRef.current[konk] &&
+          !(stopRef.current[konk] && holdRef.current[konk])
+        ) {
+          void pumpWritesRef.current(konk);
+        }
       }
     },
-    [enterRateLimitHold, patchRun, putMutation, syncWriteStats, waitWhileHeld],
+    [sendWriteJob, syncWriteStats, waitWhileHeld],
   );
+  pumpWritesRef.current = pumpWrites;
 
   const enqueueWrite = useCallback(
     (konk: ClientScrapeKonkName, job: SliceWriteJob) => {
@@ -424,15 +498,12 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
 
   const drainWrites = useCallback(
     async (konk: ClientScrapeKonkName) => {
-      while (
-        !writeAuthStopRef.current[konk] &&
-        (writePumpingRef.current[konk] ||
-          writeQueueRef.current[konk].length > 0)
-      ) {
+      while (!writeAuthStopRef.current[konk] && outstandingWrites(konk) > 0) {
         if (stopRef.current[konk] && holdRef.current[konk]) break;
         if (
-          !writePumpingRef.current[konk] &&
           writeQueueRef.current[konk].length > 0 &&
+          (writeInFlightCountRef.current[konk] ?? 0) <
+            CLIENT_SCRAPE_WRITE_CONCURRENCY &&
           !holdRef.current[konk]
         ) {
           void pumpWrites(konk);
@@ -440,7 +511,21 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         await delayMs(100);
       }
     },
-    [pumpWrites],
+    [outstandingWrites, pumpWrites],
+  );
+
+  const waitForWriteSlot = useCallback(
+    async (konk: ClientScrapeKonkName) => {
+      while (
+        !stopRef.current[konk] &&
+        !writeAuthStopRef.current[konk] &&
+        outstandingWrites(konk) >= CLIENT_SCRAPE_WRITE_CONCURRENCY
+      ) {
+        if (stopRef.current[konk] && holdRef.current[konk]) return;
+        await delayMs(100);
+      }
+    },
+    [outstandingWrites],
   );
 
   const processSliceItem = useCallback(
@@ -786,6 +871,7 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         writeTitle: "",
         writePending: 0,
         writeInFlight: false,
+        writeInFlightCount: 0,
       });
       if (mode === "compensate") {
         void queryClient.invalidateQueries({
@@ -838,6 +924,9 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
       holdRef.current[konkName] = false;
       writeAuthStopRef.current[konkName] = false;
       writeQueueRef.current[konkName] = [];
+      writeInFlightCountRef.current[konkName] = 0;
+      writeInFlightTitlesRef.current[konkName] = [];
+      delete holdCycleRef.current[konkName];
       delete lastCaptureErrorRef.current[konkName];
       patchRun(konkName, {
         ...emptyRun(konkName, "compensate"),
@@ -857,6 +946,10 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
           break;
         }
         await waitWhileHeld(konkName);
+        if (stopRef.current[konkName] || writeAuthStopRef.current[konkName]) {
+          break;
+        }
+        await waitForWriteSlot(konkName);
         if (stopRef.current[konkName] || writeAuthStopRef.current[konkName]) {
           break;
         }
@@ -900,7 +993,14 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
 
       await finishRun(konkName, "compensate");
     },
-    [checkExtension, finishRun, patchRun, processSliceItem, waitWhileHeld],
+    [
+      checkExtension,
+      finishRun,
+      patchRun,
+      processSliceItem,
+      waitForWriteSlot,
+      waitWhileHeld,
+    ],
   );
 
   const startFill = useCallback(

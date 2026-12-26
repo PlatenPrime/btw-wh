@@ -120,9 +120,9 @@ export function ClientScrapeContainerView({
 
       <section className="grid gap-3">
         <h2 className={typography.sectionTitle}>Компенсація зрізів</h2>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid items-stretch gap-3 md:grid-cols-3">
           {compensateCards.map((card) => (
-            <div key={`compensate-${card.konkName}`} className="min-w-0">
+            <div key={`compensate-${card.konkName}`} className="h-full min-w-0">
               <ClientScrapeKonkCard
                 {...card}
                 run={runs[card.konkName]}
@@ -142,9 +142,9 @@ export function ClientScrapeContainerView({
 
       <section className="grid gap-3">
         <h2 className={typography.sectionTitle}>Fill товарних груп</h2>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid items-stretch gap-3 md:grid-cols-3">
           {fillCards.map((card) => (
-            <div key={`fill-${card.konkName}`} className="min-w-0">
+            <div key={`fill-${card.konkName}`} className="h-full min-w-0">
               <ClientScrapeKonkCard
                 {...card}
                 run={runs[card.konkName]}

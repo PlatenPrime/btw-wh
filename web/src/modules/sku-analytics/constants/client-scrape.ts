@@ -13,3 +13,4 @@ export const CLIENT_SCRAPE_KONK_LABEL: Record<ClientIngestKonkName, string> = {
 };
 
 export const CLIENT_SCRAPE_ERROR_LIST_LIMIT = 50;
+export const CLIENT_SCRAPE_WRITE_CONCURRENCY = 4;

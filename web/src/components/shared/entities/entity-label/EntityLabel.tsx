@@ -37,10 +37,14 @@ export function EntityLabel({
           height={size}
           width={size}
         />
-        <span className="truncate">{displayText}</span>
+        <span className="min-w-0 truncate">{displayText}</span>
       </span>
     );
   }
 
-  return <span className="truncate">{displayText}</span>;
+  return (
+    <span className={cn("inline-block max-w-full min-w-0 truncate", className)}>
+      {displayText}
+    </span>
+  );
 }

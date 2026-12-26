@@ -42,9 +42,11 @@ export interface ClientScrapeKonkCardProps {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="grid gap-1">
+    <div className="grid min-w-0 gap-1">
       <span className={typography.label}>{label}</span>
-      <span className={cn(typography.value, "tabular-nums")}>{value}</span>
+      <span className={cn(typography.value, "truncate tabular-nums")}>
+        {value}
+      </span>
     </div>
   );
 }
@@ -62,29 +64,77 @@ function LaneProgress({
   detail: string;
   eta?: string;
 }) {
+  const detailText = detail.trim();
+
   return (
     <div className="grid min-w-0 gap-1">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center justify-between gap-2">
         <span className={typography.label}>{label}</span>
-        <span className={cn(typography.body, "tabular-nums")}>
+        <span className={cn(typography.body, "shrink-0 tabular-nums")}>
           {CLIENT_SCRAPE_NUMBER.format(done)}/
           {CLIENT_SCRAPE_NUMBER.format(total)}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center justify-between gap-2">
         <span
-          className={cn(typography.caption, "block min-h-4 min-w-0 truncate")}
-          title={detail.trim() ? detail : undefined}
+          className={cn(
+            typography.caption,
+            "block min-h-4 min-w-0 flex-1 truncate",
+          )}
+          title={detailText || undefined}
         >
-          {detail.trim() ? detail : "\u00a0"}
+          {detailText ? detail : "\u00a0"}
         </span>
         {eta ? (
-          <span className={cn(typography.caption, "tabular-nums")}>
+          <span className={cn(typography.caption, "shrink-0 tabular-nums")}>
             ETA {eta}
           </span>
         ) : null}
       </div>
       <Progress value={done} max={Math.max(total, 1)} className="h-2" />
+    </div>
+  );
+}
+
+function SliceDaySwitch({
+  sliceDayChoice,
+  previousDayAvailable,
+  dateSwitchDisabled,
+  onSliceDayChoiceChange,
+}: {
+  sliceDayChoice: ClientScrapeSliceDayChoice;
+  previousDayAvailable: boolean;
+  dateSwitchDisabled: boolean;
+  onSliceDayChoiceChange?: (choice: ClientScrapeSliceDayChoice) => void;
+}) {
+  const showSwitch = previousDayAvailable && Boolean(onSliceDayChoiceChange);
+
+  return (
+    <div
+      className={cn(
+        "flex min-h-8 flex-wrap gap-2",
+        !showSwitch && "pointer-events-none invisible",
+      )}
+      aria-hidden={!showSwitch}
+    >
+      <Button
+        variant={sliceDayChoice === "open" ? "default" : "outline"}
+        size="sm"
+        disabled={!showSwitch || dateSwitchDisabled}
+        tabIndex={showSwitch ? undefined : -1}
+        onClick={() => onSliceDayChoiceChange?.("open")}
+      >
+        Відкритий зріз
+      </Button>
+      <Button
+        variant={sliceDayChoice === "previous" ? "default" : "outline"}
+        size="sm"
+        disabled={!showSwitch || dateSwitchDisabled}
+        tabIndex={showSwitch ? undefined : -1}
+        onClick={() => onSliceDayChoiceChange?.("previous")}
+      >
+        Попередній день
+      </Button>
     </div>
   );
 }
@@ -130,6 +180,7 @@ export function ClientScrapeKonkCard({
   const scrapeIndex = isThisMode && run ? run.scrapeIndex : 0;
   const writeDone = saved + skipped;
   const writePending = isThisMode && run ? run.writePending : 0;
+  const writeInFlightCount = isThisMode && run ? run.writeInFlightCount : 0;
   const writesCatchingUp = Boolean(
     isBusy &&
     mode === "compensate" &&
@@ -152,6 +203,9 @@ export function ClientScrapeKonkCard({
     isBusy && run
       ? [
           run.writeInFlight && run.writeTitle.trim() ? run.writeTitle : null,
+          writeInFlightCount > 0
+            ? `у записі ${CLIENT_SCRAPE_NUMBER.format(writeInFlightCount)}`
+            : null,
           writePending > 0
             ? `у черзі ${CLIENT_SCRAPE_NUMBER.format(writePending)}`
             : null,
@@ -161,66 +215,68 @@ export function ClientScrapeKonkCard({
       : "";
   const currentTitle =
     isBusy && run?.currentTitle ? run.currentTitle : "\u00a0";
+  const statusText =
+    isBusy && run?.captchaWaiting
+      ? "Розв’яжіть капчу у вкладці конкурента"
+      : isBusy && pauseLabel
+        ? `Пауза 429: ${pauseLabel}`
+        : writesCatchingUp
+          ? "Зняття завершено, запис ще доганяє"
+          : startDisabledReason && !isBusy
+            ? startDisabledReason
+            : pendingLabel;
 
   return (
-    <DetailPanelCard className="grid min-w-0 gap-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="grid min-w-0 gap-1">
+    <DetailPanelCard className="flex h-full min-w-0 flex-col gap-3 overflow-hidden">
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <div className="grid min-w-0 flex-1 gap-1 overflow-hidden">
           <EntityLabel
             imageUrl={imageUrl}
             title={title}
             fallbackLabel={fallbackLabel}
             imageSize="sm"
-            className={typography.gridTitle}
+            className={cn(typography.gridTitle, "min-w-0")}
           />
-          <p className={typography.caption}>
+          <p className={cn(typography.caption, "truncate")}>
             {[dateLabel, rotationLabel].filter(Boolean).join(" · ") ||
               (mode === "fill" ? "Fill груп" : "Компенсація зрізу")}
           </p>
         </div>
-        {isBusy && run?.captchaWaiting ? (
-          <Badge variant="warning">Капча</Badge>
-        ) : isBusy && pauseLabel ? (
-          <Badge variant="warning">Пауза 429</Badge>
-        ) : writesCatchingUp ? (
-          <Badge variant="info">Запис</Badge>
-        ) : isBusy ? (
-          <Badge variant="info">Йде</Badge>
-        ) : pendingCount === 0 && !loadError ? (
-          <Badge variant="success">Порожньо</Badge>
-        ) : (
-          <Badge variant="outline">Очікує</Badge>
-        )}
+        <div className="flex h-6 shrink-0 items-start">
+          {isBusy && run?.captchaWaiting ? (
+            <Badge variant="warning">Капча</Badge>
+          ) : isBusy && pauseLabel ? (
+            <Badge variant="warning">Пауза 429</Badge>
+          ) : writesCatchingUp ? (
+            <Badge variant="info">Запис</Badge>
+          ) : isBusy ? (
+            <Badge variant="info">Йде</Badge>
+          ) : pendingCount === 0 && !loadError ? (
+            <Badge variant="success">Порожньо</Badge>
+          ) : (
+            <Badge variant="outline">Очікує</Badge>
+          )}
+        </div>
       </div>
 
-      {mode === "compensate" &&
-      previousDayAvailable &&
-      onSliceDayChoiceChange ? (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant={sliceDayChoice === "open" ? "default" : "outline"}
-            size="sm"
-            disabled={dateSwitchDisabled}
-            onClick={() => onSliceDayChoiceChange("open")}
-          >
-            Відкритий зріз
-          </Button>
-          <Button
-            variant={sliceDayChoice === "previous" ? "default" : "outline"}
-            size="sm"
-            disabled={dateSwitchDisabled}
-            onClick={() => onSliceDayChoiceChange("previous")}
-          >
-            Попередній день
-          </Button>
-        </div>
+      {mode === "compensate" ? (
+        <SliceDaySwitch
+          sliceDayChoice={sliceDayChoice}
+          previousDayAvailable={previousDayAvailable}
+          dateSwitchDisabled={dateSwitchDisabled}
+          onSliceDayChoiceChange={onSliceDayChoiceChange}
+        />
       ) : null}
 
-      {loadError ? (
-        <p className={cn(typography.body, "text-destructive")}>
-          Не вдалося завантажити чергу.
-        </p>
-      ) : null}
+      <p
+        className={cn(
+          typography.body,
+          "text-destructive min-h-5 truncate",
+          !loadError && "invisible",
+        )}
+      >
+        Не вдалося завантажити чергу.
+      </p>
 
       <div className="grid grid-cols-2 gap-3">
         <Stat
@@ -241,7 +297,7 @@ export function ClientScrapeKonkCard({
       </div>
 
       {mode === "compensate" ? (
-        <div className="grid gap-3">
+        <div className="grid min-w-0 gap-3">
           <LaneProgress
             label="Зняття"
             done={isBusy || scraped > 0 ? scraped : 0}
@@ -278,19 +334,14 @@ export function ClientScrapeKonkCard({
         </div>
       )}
 
-      <p className={cn(typography.caption, "min-h-4")}>
-        {isBusy && run?.captchaWaiting
-          ? "Розв’яжіть капчу у вкладці конкурента"
-          : isBusy && pauseLabel
-            ? `Пауза 429: ${pauseLabel}`
-            : writesCatchingUp
-              ? "Зняття завершено, запис ще доганяє"
-              : startDisabledReason && !isBusy
-                ? startDisabledReason
-                : pendingLabel}
+      <p
+        className={cn(typography.caption, "min-h-4 truncate")}
+        title={statusText}
+      >
+        {statusText}
       </p>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-wrap gap-2">
         {isBusy && run?.running ? (
           <Button variant="destructive" onClick={onStop}>
             <StopCircle className={iconSize.ui} />
@@ -314,12 +365,7 @@ export function ClientScrapeKonkCard({
           <CloudDownload className={iconSize.ui} />
           Оновити чергу
         </Button>
-        {isThisMode && run ? (
-          <ClientScrapeErrorList
-            errorCount={run.errors.length}
-            onOpen={onOpenErrors}
-          />
-        ) : null}
+        <ClientScrapeErrorList errorCount={errors} onOpen={onOpenErrors} />
       </div>
     </DetailPanelCard>
   );

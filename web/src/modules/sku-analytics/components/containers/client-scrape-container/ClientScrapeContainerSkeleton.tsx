@@ -17,14 +17,14 @@ export function ClientScrapeContainerSkeleton() {
 
       <section className="grid gap-3">
         <Skeleton className="h-5 w-44" />
-        <div className="grid gap-3 md:grid-cols-3">
-          <div className="min-w-0">
+        <div className="grid items-stretch gap-3 md:grid-cols-3">
+          <div className="h-full min-w-0">
             <ClientScrapeKonkCardSkeleton showDaySwitch />
           </div>
-          <div className="min-w-0">
+          <div className="h-full min-w-0">
             <ClientScrapeKonkCardSkeleton showDaySwitch />
           </div>
-          <div className="min-w-0">
+          <div className="h-full min-w-0">
             <ClientScrapeKonkCardSkeleton showDaySwitch />
           </div>
         </div>
@@ -32,14 +32,14 @@ export function ClientScrapeContainerSkeleton() {
 
       <section className="grid gap-3">
         <Skeleton className="h-5 w-48" />
-        <div className="grid gap-3 md:grid-cols-3">
-          <div className="min-w-0">
+        <div className="grid items-stretch gap-3 md:grid-cols-3">
+          <div className="h-full min-w-0">
             <ClientScrapeKonkCardSkeleton />
           </div>
-          <div className="min-w-0">
+          <div className="h-full min-w-0">
             <ClientScrapeKonkCardSkeleton />
           </div>
-          <div className="min-w-0">
+          <div className="h-full min-w-0">
             <ClientScrapeKonkCardSkeleton />
           </div>
         </div>
