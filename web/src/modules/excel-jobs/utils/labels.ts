@@ -24,6 +24,7 @@ const KIND_LABELS: Record<ExcelJobKind, string> = {
   "poses-export-stocks": "Залишки позицій",
   "zones-export": "Експорт зон",
   "grabo-skus": "Grabo каталог",
+  "skugrs-export": "Експорт товарних груп",
 };
 
 export function getExcelJobKindLabel(kind: ExcelJobKind): string {

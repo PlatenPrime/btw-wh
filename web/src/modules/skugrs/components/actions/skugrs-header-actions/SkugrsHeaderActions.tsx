@@ -2,8 +2,9 @@ import type { HeaderAction } from "@/components/layout/header-actions";
 import { useRegisterHeaderActions } from "@/components/layout/header-actions";
 import { RoleType } from "@/constants/roles";
 import { useAuth } from "@/modules/auth/api/hooks/useAuth";
+import { useStartExcelJob } from "@/modules/excel-jobs";
 import { PurgePromotedFromNewskuDialog } from "@/modules/skugrs/components/dialogs/purge-promoted-from-newsku-dialog";
-import { Eraser, Plus } from "lucide-react";
+import { Eraser, FileSpreadsheet, Plus } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 
 interface SkugrsHeaderActionsProps {
@@ -15,6 +16,7 @@ export function SkugrsHeaderActions({
 }: SkugrsHeaderActionsProps) {
   const { hasRole } = useAuth();
   const canAdmin = hasRole(RoleType.ADMIN);
+  const { startJob, isStarting } = useStartExcelJob();
   const [purgeDialogOpen, setPurgeDialogOpen] = useState(false);
 
   const openCreateDialog = useCallback(() => {
@@ -24,6 +26,11 @@ export function SkugrsHeaderActions({
   const openPurgeDialog = useCallback(() => {
     setPurgeDialogOpen(true);
   }, []);
+
+  const handleExport = useCallback(() => {
+    if (isStarting) return;
+    void startJob({ kind: "skugrs-export", title: "Експорт товарних груп" });
+  }, [isStarting, startJob]);
 
   const headerActions = useMemo<HeaderAction[]>(() => {
     if (!canAdmin) return [];
@@ -37,6 +44,14 @@ export function SkugrsHeaderActions({
         onClick: openCreateDialog,
       },
       {
+        id: "export-skugrs",
+        label: "Експорт товарних груп",
+        icon: FileSpreadsheet,
+        iconColor: "emerald",
+        variant: "default",
+        onClick: handleExport,
+      },
+      {
         id: "purge-promoted-from-newsku",
         label: "Очистити Новинки від дублікатів",
         icon: Eraser,
@@ -45,7 +60,7 @@ export function SkugrsHeaderActions({
         onClick: openPurgeDialog,
       },
     ];
-  }, [canAdmin, openCreateDialog, openPurgeDialog]);
+  }, [canAdmin, handleExport, openCreateDialog, openPurgeDialog]);
 
   useRegisterHeaderActions(headerActions);
 

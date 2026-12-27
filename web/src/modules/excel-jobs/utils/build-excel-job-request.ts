@@ -285,6 +285,7 @@ function buildParams(
     case "arts-export-keys":
     case "zones-export":
     case "grabo-skus":
+    case "skugrs-export":
       return {};
     default: {
       const unreachable: never = kind;

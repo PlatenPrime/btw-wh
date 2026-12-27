@@ -18,6 +18,7 @@ export const EXCEL_JOB_KINDS = [
   "poses-export-stocks",
   "zones-export",
   "grabo-skus",
+  "skugrs-export",
 ] as const;
 
 export type ExcelJobKind = (typeof EXCEL_JOB_KINDS)[number];
