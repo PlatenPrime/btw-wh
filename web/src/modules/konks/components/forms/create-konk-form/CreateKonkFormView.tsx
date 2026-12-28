@@ -40,7 +40,7 @@ export function CreateKonkFormView({
             <Input
               id="name"
               {...register("name")}
-              placeholder="competitor-slug"
+              placeholder="ключ-конкурента"
               disabled={isLoading}
             />
             {errors.name && (

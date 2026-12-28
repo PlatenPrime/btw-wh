@@ -18,7 +18,7 @@ const EVENT_TYPE_STYLES: Record<EventType, EventTypeStyle> = {
       "border-emerald-300/80 bg-emerald-100/90 text-emerald-800",
       "dark:border-emerald-500/50 dark:bg-emerald-900/60 dark:text-emerald-200",
     ].join(" "),
-    label: "create",
+    label: "Створення",
   },
   edit: {
     card: [
@@ -31,7 +31,7 @@ const EVENT_TYPE_STYLES: Record<EventType, EventTypeStyle> = {
       "border-sky-300/80 bg-sky-100/90 text-sky-800",
       "dark:border-sky-500/50 dark:bg-sky-900/60 dark:text-sky-200",
     ].join(" "),
-    label: "edit",
+    label: "Редагування",
   },
   delete: {
     card: [
@@ -44,7 +44,7 @@ const EVENT_TYPE_STYLES: Record<EventType, EventTypeStyle> = {
       "border-rose-300/80 bg-rose-100/90 text-rose-800",
       "dark:border-rose-500/50 dark:bg-rose-900/60 dark:text-rose-200",
     ].join(" "),
-    label: "delete",
+    label: "Видалення",
   },
   other: {
     card: [
@@ -57,7 +57,7 @@ const EVENT_TYPE_STYLES: Record<EventType, EventTypeStyle> = {
       "border-border bg-muted text-muted-foreground",
       "dark:border-border/70 dark:bg-muted/40 dark:text-muted-foreground",
     ].join(" "),
-    label: "other",
+    label: "Інше",
   },
 };
 

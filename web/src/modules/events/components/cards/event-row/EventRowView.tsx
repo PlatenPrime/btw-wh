@@ -6,6 +6,10 @@ import { typography } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import type { EventDto } from "@/modules/events/api/types";
 import { getEventTypeStyle } from "@/modules/events/components/cards/event-row/eventTypeStyles";
+import {
+  getEventDepartmentLabel,
+  getEventTypeLabel,
+} from "@/modules/events/constants";
 import { formatDate } from "@/utils/formatDate";
 
 interface EventRowViewProps {
@@ -25,8 +29,9 @@ export function EventRowView({ event }: EventRowViewProps) {
             size="sm"
           />
           <Badge variant="default" className={cn(typeStyle.badge)}>
-            {event.department}
+            {getEventDepartmentLabel(event.department)}
           </Badge>
+          <Badge variant="outline">{getEventTypeLabel(event.type)}</Badge>
         </div>
 
         <p className={typography.gridSubtitle}>{event.description}</p>

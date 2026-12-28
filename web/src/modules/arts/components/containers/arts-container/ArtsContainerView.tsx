@@ -38,7 +38,7 @@ export function ArtsContainerView({
               <SearchPanel
                 search={search}
                 onSearchChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Пошук: артикул, prodName (ключ виробника), назви..."
+                placeholder="Пошук: артикул, ключ виробника, назви..."
               />
             </div>
           }

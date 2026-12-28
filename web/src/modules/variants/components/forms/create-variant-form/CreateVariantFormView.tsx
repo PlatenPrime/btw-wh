@@ -150,7 +150,7 @@ export function CreateVariantFormView({
               id="imageUrl"
               type="url"
               {...register("imageUrl")}
-              placeholder="https://... (img url)"
+              placeholder="https://... (посилання на зображення)"
               disabled={isSubmitting}
               className={errors.imageUrl ? "border-destructive" : ""}
             />

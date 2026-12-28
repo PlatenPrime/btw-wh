@@ -83,7 +83,7 @@ export function SkuSlices() {
             {invalidQuery.isError && !invalidQuery.data && (
               <ErrorDisplay
                 error={invalidQuery.error}
-                title="Помилка завантаження invalid"
+                title="Помилка завантаження невалідних точок"
                 description="Не вдалося завантажити невалідні точки зрізу"
               />
             )}

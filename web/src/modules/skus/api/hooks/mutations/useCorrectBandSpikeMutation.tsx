@@ -42,7 +42,7 @@ export function useCorrectBandSpikeMutation() {
         void queryClient.invalidateQueries({
           queryKey: ["sku-sales-reports", "sales-range", skuId],
         });
-        toast.success("Band-spike виправлено", {
+        toast.success("Всплеск залишку виправлено", {
           description: `${toDateLabel(data.window.dateFrom)}–${toDateLabel(data.window.dateTo)} · патчів ${data.patches.length}`,
         });
         return;
@@ -63,12 +63,12 @@ export function useCorrectBandSpikeMutation() {
           description:
             data.skipped.length > 0
               ? `Пропущено вікон: ${data.skipped.length}`
-              : "Sandwich band-spike у періоді не знайдено",
+              : "Сендвіч-всплесків залишку в періоді не знайдено",
         });
         return;
       }
 
-      toast.success("Preview готовий", {
+      toast.success("Перегляд готовий", {
         description: `Патчів ${data.patches.length}${
           data.skipped.length > 0 ? ` · пропущено ${data.skipped.length}` : ""
         }`,
@@ -91,13 +91,17 @@ export function useCorrectBandSpikeMutation() {
       }
 
       if (status === 404) {
-        toast.error(errorData?.message || "Немає SKU / konkName / productId");
+        toast.error(
+          errorData?.message ||
+            "Немає SKU, ключа конкурента або ідентифікатора товару",
+        );
         return;
       }
 
       if (status === 401 || status === 403) {
         toast.error(
-          errorData?.message || "Недостатньо прав для band-spike корекції",
+          errorData?.message ||
+            "Недостатньо прав для корекції всплеску залишку",
         );
         return;
       }
@@ -105,7 +109,7 @@ export function useCorrectBandSpikeMutation() {
       toast.error(
         errorData?.message ||
           error.message ||
-          "Не вдалося виправити band-spike. Спробуйте пізніше",
+          "Не вдалося виправити всплеск залишку. Спробуйте пізніше",
       );
     },
   });

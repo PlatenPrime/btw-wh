@@ -23,7 +23,7 @@ export const parseExcelZones = (file: File): Promise<UploadingZone[]> => {
         }) as UploadingZone[];
 
         if (!json.length) {
-          return reject(new ParseExcelZonesError("Файл не содержит данных"));
+          return reject(new ParseExcelZonesError("Файл не містить даних"));
         }
 
         const requiredFields = ["title", "bar"];
@@ -34,7 +34,7 @@ export const parseExcelZones = (file: File): Promise<UploadingZone[]> => {
         if (missingFields.length) {
           return reject(
             new ParseExcelZonesError(
-              `В документе отсутствуют поля: ${missingFields.join(", ")}`,
+              `У документі відсутні поля: ${missingFields.join(", ")}`,
             ),
           );
         }
@@ -59,7 +59,7 @@ export const parseExcelZones = (file: File): Promise<UploadingZone[]> => {
         if (!formatted.length) {
           return reject(
             new ParseExcelZonesError(
-              "Не найдено валидных записей. Проверьте, что поля title и bar заполнены.",
+              "Не знайдено валідних записів. Перевірте, що поля title і bar заповнені.",
             ),
           );
         }
@@ -68,14 +68,14 @@ export const parseExcelZones = (file: File): Promise<UploadingZone[]> => {
       } catch (err) {
         reject(
           new ParseExcelZonesError(
-            err instanceof Error ? err.message : "Ошибка при парсинге файла",
+            err instanceof Error ? err.message : "Помилка розбору файлу",
           ),
         );
       }
     };
 
     reader.onerror = () =>
-      reject(new ParseExcelZonesError("Ошибка чтения файла"));
+      reject(new ParseExcelZonesError("Помилка читання файлу"));
     reader.readAsArrayBuffer(file);
   });
 };

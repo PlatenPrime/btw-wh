@@ -41,7 +41,7 @@ export function ZoneFetcher({
     return (
       <EntityNotFound
         title="Зону не знайдено"
-        description="Зону з таким назвою не існує або була видалена"
+        description="Зони з такою назвою не існує або її видалено"
         onRetry={() => refetch()}
       />
     );

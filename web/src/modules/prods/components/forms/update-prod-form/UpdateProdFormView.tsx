@@ -36,11 +36,11 @@ export function UpdateProdFormView({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr,auto]">
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="update-name">Ключ (name)</Label>
+            <Label htmlFor="update-name">Ключ</Label>
             <Input
               id="update-name"
               {...register("name")}
-              placeholder="manufacturer-slug"
+              placeholder="ключ-виробника"
               disabled={isLoading}
             />
             {errors.name && (

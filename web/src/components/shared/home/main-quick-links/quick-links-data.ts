@@ -22,6 +22,7 @@ export const quickLinkDescriptionByUrl: Record<string, string> = {
   "/sku/grabo": "Каталог Grabo",
   "/admin/excel-reports": "Excel-звіти та фонові завантаження",
   "/wh/rows": "Складські ряди та палети",
+  "/wh/boxes": "Типи коробок для артикулів і штрихкодів",
   "/wh/zones": "Зони зберігання",
   "/wh/blocks": "Блоки та сегменти",
   "/wh/pallet-groups": "Логічні групи палет та порядок",

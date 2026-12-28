@@ -16,8 +16,8 @@ export function DefCardIndicator({ defItem }: DefCardIndicatorProps) {
       )}
       title={
         defItem.status === "critical"
-          ? "Критический дефицит"
-          : "Лимитированный дефицит"
+          ? "Критичний дефіцит"
+          : "Лімітований дефіцит"
       }
     />
   );

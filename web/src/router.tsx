@@ -89,6 +89,16 @@ const Rows = lazyWithRetry(() =>
     default: module.Rows,
   })),
 );
+const Boxes = lazyWithRetry(() =>
+  import("./modules/boxes/pages/boxes").then((module) => ({
+    default: module.Boxes,
+  })),
+);
+const Box = lazyWithRetry(() =>
+  import("./modules/boxes/pages/box").then((module) => ({
+    default: module.Box,
+  })),
+);
 
 const Zones = lazyWithRetry(() =>
   import("./modules/zones/pages/zones").then((module) => ({
@@ -648,6 +658,16 @@ export const router = createHashRouter([
           {
             path: "rows/:row",
             element: <Row />,
+            errorElement: <RouteErrorBoundary />,
+          },
+          {
+            path: "boxes",
+            element: <Boxes />,
+            errorElement: <RouteErrorBoundary />,
+          },
+          {
+            path: "boxes/:id",
+            element: <Box />,
             errorElement: <RouteErrorBoundary />,
           },
           {

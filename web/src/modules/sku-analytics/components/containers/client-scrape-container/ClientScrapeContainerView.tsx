@@ -141,7 +141,7 @@ export function ClientScrapeContainerView({
       </section>
 
       <section className="grid gap-3">
-        <h2 className={typography.sectionTitle}>Fill товарних груп</h2>
+        <h2 className={typography.sectionTitle}>Заповнення товарних груп</h2>
         <div className="grid items-stretch gap-3 md:grid-cols-3">
           {fillCards.map((card) => (
             <div key={`fill-${card.konkName}`} className="h-full min-w-0">

@@ -21,11 +21,11 @@ export function useUpdateBtradeStockMutation({
         queryKey: ["art", { artikul: artikul }],
       });
       queryClient.invalidateQueries({ queryKey: ["arts"] });
-      toast.success("BtradeStock успешно обновлен");
+      toast.success("Залишок Btrade оновлено");
     },
 
     onError: (error: Error) => {
-      toast.error("Ошибка обновления BtradeStock", {
+      toast.error("Помилка оновлення залишку Btrade", {
         description: error.message,
       });
     },

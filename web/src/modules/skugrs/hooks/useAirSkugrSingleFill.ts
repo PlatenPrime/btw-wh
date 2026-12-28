@@ -83,7 +83,7 @@ export function useAirSkugrSingleFill(
     if (!available) {
       toast.error("Розширення не підключено", {
         description:
-          "Встановіть BTW Air Capture (Load unpacked) і оновіть сторінку.",
+          "Встановіть BTW Air Capture (завантажити розпаковане розширення) і оновіть сторінку.",
       });
       return;
     }

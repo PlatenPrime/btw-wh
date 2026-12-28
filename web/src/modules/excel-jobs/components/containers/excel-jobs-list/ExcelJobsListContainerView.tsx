@@ -19,7 +19,7 @@ export function ExcelJobsListContainerView({
           <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
             <FileSpreadsheet className="text-muted-foreground size-6" />
             <div className="grid gap-1">
-              <p className={typography.sectionTitle}>Немає Excel задач</p>
+              <p className={typography.sectionTitle}>Немає Excel-задач</p>
               <p className={typography.pageDescription}>
                 Замовлений звіт зʼявиться тут із прогресом і кнопкою
                 завантаження.

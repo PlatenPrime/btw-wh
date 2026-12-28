@@ -201,7 +201,7 @@ export function ApiTaskDetailContainerView({
               <MetricChip
                 icon={Hash}
                 tone="info"
-                label="Task ID"
+                label="Ідентифікатор задачі"
                 value={<code className="text-xs">{task.taskId}</code>}
                 className="w-full"
               />
@@ -236,7 +236,7 @@ export function ApiTaskDetailContainerView({
             <MetricChip
               icon={MessageSquare}
               tone="edit"
-              label="Message"
+              label="Повідомлення"
               value={task.message}
               className="w-full"
             />
@@ -254,14 +254,14 @@ export function ApiTaskDetailContainerView({
 
         {paramsToShow ? (
           <section className="border-border grid gap-3 border-t p-4 sm:p-5">
-            <SectionLabel>Params</SectionLabel>
+            <SectionLabel>Параметри</SectionLabel>
             <JsonBlock value={paramsToShow} />
           </section>
         ) : null}
 
         {isCompleted && task.result != null ? (
           <section className="border-border grid gap-3 border-t p-4 sm:p-5">
-            <SectionLabel>Result</SectionLabel>
+            <SectionLabel>Результат</SectionLabel>
             {resultMetrics.length > 0 ? (
               <div className="flex flex-wrap gap-3">
                 {resultMetrics.map((entry) => (

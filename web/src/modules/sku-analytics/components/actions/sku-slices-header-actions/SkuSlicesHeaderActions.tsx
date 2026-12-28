@@ -59,7 +59,7 @@ export function SkuSlicesHeaderActions() {
       },
       {
         id: "band-spike-discover",
-        label: "Band-spike",
+        label: "Всплеск залишку",
         icon: WandSparkles,
         iconColor: "violet",
         variant: "default",

@@ -24,7 +24,7 @@ export function useDeleteBlockMutation() {
       const status = error.response?.status;
 
       if (status === 400) {
-        toast.error("Неверний формат ID блоку");
+        toast.error("Невірний формат ідентифікатора блоку");
       } else if (status === 404) {
         toast.error(errorData?.message || "Блок не знайдено");
       } else {

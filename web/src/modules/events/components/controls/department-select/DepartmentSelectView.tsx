@@ -5,7 +5,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { EVENT_DEPARTMENTS } from "@/modules/events/constants";
+import {
+  EVENT_DEPARTMENTS,
+  getEventDepartmentLabel,
+} from "@/modules/events/constants";
 
 const ALL_DEPARTMENTS_VALUE = "all";
 
@@ -37,7 +40,7 @@ export function DepartmentSelectView({
         <SelectItem value={ALL_DEPARTMENTS_VALUE}>Всі відділи</SelectItem>
         {EVENT_DEPARTMENTS.map((item) => (
           <SelectItem key={item} value={item}>
-            {item}
+            {getEventDepartmentLabel(item)}
           </SelectItem>
         ))}
       </SelectContent>

@@ -918,7 +918,7 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         patchRun(konkName, { starting: false, errors: preservedErrors });
         toast.error("Розширення не підключено", {
           description:
-            "Встановіть BTW Client Scrape (Load unpacked) і оновіть сторінку.",
+            "Встановіть BTW Client Scrape (завантажити розпаковане розширення) і оновіть сторінку.",
         });
         return;
       }
@@ -980,7 +980,7 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
           if (systemicStreakCount >= 3) {
             toast.error("Чергу зупинено: повторювана системна помилка", {
               description:
-                "Перевір розширення, Reload unpacked і повтори помилки після зупинки.",
+                "Перевір розширення, онови розпаковане розширення і повтори помилки після зупинки.",
             });
             break;
           }
@@ -1035,7 +1035,7 @@ export function useClientScrapeSession(queues: ClientScrapeSessionQueues) {
         patchRun(konkName, { starting: false, errors: preservedErrors });
         toast.error("Розширення не підключено", {
           description:
-            "Встановіть BTW Client Scrape (Load unpacked) і оновіть сторінку.",
+            "Встановіть BTW Client Scrape (завантажити розпаковане розширення) і оновіть сторінку.",
         });
         return;
       }

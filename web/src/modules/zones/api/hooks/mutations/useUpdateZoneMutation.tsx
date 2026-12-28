@@ -15,10 +15,10 @@ export function useUpdateZoneMutation() {
       // Инвалидируем segs и blocks, так как зона может быть связана с сегментом
       queryClient.invalidateQueries({ queryKey: ["segs"] });
       queryClient.invalidateQueries({ queryKey: ["blocks"] });
-      toast.success("Зона успешно обновлена");
+      toast.success("Зону оновлено");
     },
     onError: (error: Error) => {
-      toast.error("Ошибка обновления зоны", {
+      toast.error("Помилка оновлення зони", {
         description: error.message,
       });
     },

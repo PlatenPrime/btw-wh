@@ -23,8 +23,8 @@ export function LatestDefsFetcher({
     return (
       <ErrorDisplay
         error={defsQuery.error}
-        title="Ошибка загрузки дефицитов"
-        description="Не удалось загрузить данные о дефицитах"
+        title="Помилка завантаження дефіцитів"
+        description="Не вдалося завантажити дані про дефіцити"
         onRetry={defsQuery.refetch}
       />
     );
@@ -32,9 +32,9 @@ export function LatestDefsFetcher({
   if (!defsQuery.data?.data)
     return (
       <ErrorDisplay
-        error="Нет данных о дефицитах"
-        title="Ошибка загрузки дефицитов"
-        description="Не удалось получить результат расчёта. Попробуйте ещё раз."
+        error="Немає даних про дефіцити"
+        title="Помилка завантаження дефіцитів"
+        description="Не вдалося отримати результат розрахунку. Спробуйте ще раз."
         onRetry={defsQuery.refetch}
       />
     );

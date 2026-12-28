@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const nameSchema = z
   .string()
-  .min(1, "Ключ (name) обовʼязковий")
+  .min(1, "Ключ обовʼязковий")
   .regex(/^\S+$/, "Ключ має бути одним словом (без пробілів)");
 const recountDaySchema = z
   .string()

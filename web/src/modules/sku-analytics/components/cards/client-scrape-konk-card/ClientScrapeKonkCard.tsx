@@ -239,7 +239,7 @@ export function ClientScrapeKonkCard({
           />
           <p className={cn(typography.caption, "truncate")}>
             {[dateLabel, rotationLabel].filter(Boolean).join(" · ") ||
-              (mode === "fill" ? "Fill груп" : "Компенсація зрізу")}
+              (mode === "fill" ? "Заповнення груп" : "Компенсація зрізу")}
           </p>
         </div>
         <div className="flex h-6 shrink-0 items-start">

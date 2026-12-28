@@ -24,13 +24,13 @@ export const useZonesExcelUpload = () => {
       const data = await parseExcelZones(file);
       setParsedData(data);
       setPreview(data.slice(0, PREVIEW_LIMIT));
-      toast("Файл успешно прочитан ✅", {
-        description: `Найдено записей: ${data.length}`,
+      toast("Файл успішно прочитано ✅", {
+        description: `Знайдено записів: ${data.length}`,
       });
     } catch (error: unknown) {
       const errorUpload = error as Error;
-      toast("Ошибка обработки файла ❌", {
-        description: errorUpload.message || "Ошибка при чтении файла",
+      toast("Помилка обробки файлу ❌", {
+        description: errorUpload.message || "Помилка читання файлу",
       });
       console.error(errorUpload);
     }
@@ -67,8 +67,8 @@ export const useZonesExcelUpload = () => {
 
       const { result } = response.data;
 
-      toast("Успешно загружено ✅", {
-        description: `Создано: ${result.upsertedCount}, Обновлено: ${result.modifiedCount}`,
+      toast("Успішно завантажено ✅", {
+        description: `Створено: ${result.upsertedCount}, Оновлено: ${result.modifiedCount}`,
       });
 
       setParsedData(null);
@@ -76,8 +76,8 @@ export const useZonesExcelUpload = () => {
       setUploadProgress(0);
     } catch (error: unknown) {
       const errorUpload = error as Error;
-      toast("Ошибка загрузки ❌", {
-        description: errorUpload.message || "Ошибка при загрузке на сервер",
+      toast("Помилка завантаження ❌", {
+        description: errorUpload.message || "Помилка завантаження на сервер",
       });
       console.error(errorUpload);
     } finally {

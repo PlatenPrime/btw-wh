@@ -23,7 +23,7 @@ export function SelectLimit({
       onValueChange={(val) => setLimit(Number(val))}
     >
       <SelectTrigger className="w-[80px]">
-        <SelectValue placeholder="Показать" />
+        <SelectValue placeholder="Показати" />
       </SelectTrigger>
       <SelectContent>
         {limitOptions.map((opt) => (

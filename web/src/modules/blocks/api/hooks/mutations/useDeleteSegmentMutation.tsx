@@ -34,7 +34,7 @@ export function useDeleteSegmentMutation() {
       const status = error.response?.status;
 
       if (status === 400) {
-        toast.error("Неверний формат ID сегмента");
+        toast.error("Невірний формат ідентифікатора сегмента");
       } else if (status === 404) {
         toast.error(errorData?.message || "Сегмент не знайдено");
       } else {

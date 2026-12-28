@@ -75,7 +75,7 @@ export function SkuKonkProdSales() {
           !salesQuery.data &&
           isAxiosError(salesQuery.error) &&
           salesQuery.error.response?.status === 404 && (
-            <LoadingNoData description="Немає SKU з productId для обраної пари конкурент / виробник" />
+            <LoadingNoData description="Немає SKU з ідентифікатором товару для обраної пари конкурент / виробник" />
           )}
 
         {isFiltersReady &&

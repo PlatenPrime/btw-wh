@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const nameWordSchema = z
   .string()
-  .min(1, "Ключ (name) обовʼязковий")
+  .min(1, "Ключ обовʼязковий")
   .regex(
     /^[a-zA-Z0-9_-]+$/,
     "Ключ має бути одним словом (латиниця, цифри, _ або -)",

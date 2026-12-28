@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 export const createProdSchema = z.object({
-  name: z.string().min(1, "Ключ (name) обовʼязковий"),
+  name: z.string().min(1, "Ключ обовʼязковий"),
   title: z.string().min(1, "Назва обовʼязкова"),
   imageUrl: z.string().url("Введіть коректний URL зображення"),
 });
 
 export const updateProdSchema = z.object({
-  name: z.string().min(1, "Ключ (name) обовʼязковий").optional(),
+  name: z.string().min(1, "Ключ обовʼязковий").optional(),
   title: z.string().min(1, "Назва обовʼязкова").optional(),
   imageUrl: z.string().url("Введіть коректний URL зображення").optional(),
 });

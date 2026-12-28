@@ -269,7 +269,7 @@ export function ExcelJobsProvider({ children }: ExcelJobsProviderProps) {
           if (currentJob) {
             upsertJob(withLocalError(currentJob, getErrorMessage(error)));
           }
-          toast.error("Помилка опитування Excel job", {
+          toast.error("Помилка опитування Excel-завдання", {
             description: getErrorMessage(error),
             action: toastGoToReports(),
           });
@@ -365,7 +365,7 @@ export function ExcelJobsProvider({ children }: ExcelJobsProviderProps) {
             params: existing?.params,
           }),
         );
-        toast.success("Excel задачу скасовано");
+        toast.success("Excel-задачу скасовано");
       } catch (error) {
         if (existing) {
           upsertJob(withLocalError(existing, getErrorMessage(error)));

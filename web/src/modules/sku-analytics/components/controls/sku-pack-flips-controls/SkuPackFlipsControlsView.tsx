@@ -101,7 +101,7 @@ export function SkuPackFlipsControlsView({
             <SearchPanel
               search={search}
               onSearchChange={(event) => onSearchChange(event.target.value)}
-              placeholder="Пошук за назвою або productId"
+              placeholder="Пошук за назвою або ідентифікатором товару"
             />
           </div>
         </div>

@@ -81,7 +81,9 @@ export function useBulkStructureMutation() {
         return;
       }
 
-      toast.error(apiError?.message || error.message || "Bulk sync помилився");
+      toast.error(
+        apiError?.message || error.message || "Масова синхронізація не вдалася",
+      );
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["blocks"] });

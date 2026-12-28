@@ -13,10 +13,10 @@ export function useDeleteZoneMutation() {
       // Инвалидируем segs и blocks, так как зона может быть связана с сегментом
       queryClient.invalidateQueries({ queryKey: ["segs"] });
       queryClient.invalidateQueries({ queryKey: ["blocks"] });
-      toast.success("Зона успешно удалена");
+      toast.success("Зону видалено");
     },
     onError: (error: Error) => {
-      toast.error("Ошибка удаления зоны", {
+      toast.error("Помилка видалення зони", {
         description: error.message,
       });
     },

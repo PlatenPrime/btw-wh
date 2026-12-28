@@ -16,16 +16,36 @@ export function PreviewTable({ preview }: PreviewTableProps) {
             <table className="w-full text-left text-sm">
               <thead className="sticky top-0 bg-zinc-100 dark:bg-zinc-800">
                 <tr className="">
-                  <th className="px-3 py-2 text-center">artikul</th>
-                  <th className="px-3 py-2 text-center">zone</th>
-                  <th className="px-3 py-2">prodName</th>
-                  <th className="px-3 py-2">namerus</th>
-                  <th className="px-3 py-2">nameukr</th>
-                  <th className="px-3 py-2">limit</th>
-                  <th className="px-3 py-2">marker</th>
-                  <th className="px-3 py-2">abc</th>
-                  <th className="px-3 py-2">bar</th>
-                  <th className="px-3 py-2">boxbar</th>
+                  <th className="px-3 py-2 text-center" title="artikul">
+                    Артикул
+                  </th>
+                  <th className="px-3 py-2 text-center" title="zone">
+                    Зона
+                  </th>
+                  <th className="px-3 py-2" title="prodName">
+                    Ключ виробника
+                  </th>
+                  <th className="px-3 py-2" title="namerus">
+                    Назва рос.
+                  </th>
+                  <th className="px-3 py-2" title="nameukr">
+                    Назва укр.
+                  </th>
+                  <th className="px-3 py-2" title="limit">
+                    Ліміт
+                  </th>
+                  <th className="px-3 py-2" title="marker">
+                    Маркер
+                  </th>
+                  <th className="px-3 py-2" title="abc">
+                    ABC
+                  </th>
+                  <th className="px-3 py-2" title="bar">
+                    Штрихкод
+                  </th>
+                  <th className="px-3 py-2" title="boxbar">
+                    Штрихкод коробки
+                  </th>
                 </tr>
               </thead>
               <tbody>

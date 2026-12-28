@@ -47,7 +47,7 @@ export function useUpdateBlockMutation() {
       } else if (status === 409) {
         // Дубликат title
         if (errorData?.duplicateFields?.includes("title")) {
-          toast.error("Блок з таким назвою вже існує");
+          toast.error("Блок з такою назвою вже існує");
         } else {
           toast.error(errorData?.message || "Конфлікт даних");
         }

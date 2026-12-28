@@ -11,6 +11,7 @@ import {
   LayoutTemplate,
   ListTodo,
   MapPin,
+  Package,
   PackageSearch,
   PieChart,
   Projector,
@@ -46,6 +47,7 @@ const icons = {
   AlertTriangle,
   Route,
   LayoutTemplate,
+  Package,
   PackageSearch,
   Truck,
   Factory,
@@ -85,6 +87,7 @@ const iconColorClasses: Record<SidebarIconName, string> = {
   Route: "text-[oklch(0.56_0.16_277)] dark:text-[oklch(0.7_0.18_277)]",
   LayoutTemplate:
     "text-[oklch(0.62_0.11_260)] dark:text-[oklch(0.76_0.09_260)]",
+  Package: "text-[oklch(0.58_0.12_200)] dark:text-[oklch(0.72_0.14_200)]",
   PackageSearch: "text-[oklch(0.58_0.14_195)] dark:text-[oklch(0.72_0.16_195)]",
   Truck: "text-[oklch(0.58_0.16_25)] dark:text-[oklch(0.72_0.18_25)]",
   Factory: "text-[oklch(0.6_0.14_305)] dark:text-[oklch(0.74_0.16_305)]",
@@ -341,6 +344,12 @@ export const appSidebarData: { navMain: AppSidebarNavGroup[] } = {
           title: "Ряди",
           url: "/wh/rows",
           iconName: "Rows4",
+          allowedRoles: [RoleType.USER],
+        },
+        {
+          title: "Коробки",
+          url: "/wh/boxes",
+          iconName: "Package",
           allowedRoles: [RoleType.USER],
         },
         {

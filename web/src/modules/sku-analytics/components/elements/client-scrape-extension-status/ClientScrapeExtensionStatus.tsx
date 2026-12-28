@@ -44,10 +44,11 @@ export function ClientScrapeExtensionStatus({
         </Button>
       </div>
       <p className={cn(typography.body, "text-destructive")}>
-        Потрібен unpacked Chrome extension з теки{" "}
-        <span className="font-medium">extensions/btw-client-scrape</span>. Load
-        unpacked, Reload після оновлення, потім оновіть сторінку. Чергу веде ця
-        вкладка: залиште її відкритою на час прогону.
+        Потрібне розпаковане розширення Chrome з теки{" "}
+        <span className="font-medium">extensions/btw-client-scrape</span>.
+        Завантажте розпаковане розширення, оновіть його після змін, потім
+        оновіть сторінку. Чергу веде ця вкладка: залиште її відкритою на час
+        прогону.
       </p>
     </div>
   );

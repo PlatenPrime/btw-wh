@@ -134,7 +134,7 @@ export const LoginForm = () => {
               onClick={() => setShowPassword(!showPassword)}
               disabled={isLoading}
               className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+              aria-label={showPassword ? "Сховати пароль" : "Показати пароль"}
             >
               {showPassword ? (
                 <Eye className="h-4 w-4" />

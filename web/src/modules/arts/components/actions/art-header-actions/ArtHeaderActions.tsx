@@ -98,7 +98,7 @@ export function ArtHeaderActions({ artData }: ArtHeaderActionsProps) {
       });
       actions.push({
         id: "update-btrade-stock",
-        label: "Оновити Btrade Stock",
+        label: "Оновити залишок Btrade",
         icon: RefreshCw,
         iconColor: "blue",
         variant: "default",

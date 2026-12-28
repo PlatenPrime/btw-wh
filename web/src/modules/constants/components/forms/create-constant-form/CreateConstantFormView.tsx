@@ -30,11 +30,11 @@ export function CreateConstantFormView({
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
       <div className="grid gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="name">Ключ (name)</Label>
+          <Label htmlFor="name">Ключ</Label>
           <Input
             id="name"
             {...register("name")}
-            placeholder="my-constant"
+            placeholder="моя-константа"
             disabled={isLoading}
           />
           {errors.name && (

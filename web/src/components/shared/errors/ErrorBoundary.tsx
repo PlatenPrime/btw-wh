@@ -85,25 +85,25 @@ export class ErrorBoundary extends Component<Props, State> {
                 <AlertTriangle className="text-destructive h-8 w-8" />
               </div>
               <CardTitle className="text-destructive text-2xl font-bold">
-                Что-то пошло не так
+                Щось пішло не так
               </CardTitle>
               <CardDescription className="text-muted-foreground">
-                Произошла неожиданная ошибка в приложении
+                Сталася неочікувана помилка в додатку
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-6">
               <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Детали ошибки</AlertTitle>
+                <AlertTitle>Деталі помилки</AlertTitle>
                 <AlertDescription>
-                  {this.state.error?.message || "Неизвестная ошибка"}
+                  {this.state.error?.message || "Невідома помилка"}
                 </AlertDescription>
               </Alert>
 
               {import.meta.env.DEV && this.state.errorInfo && (
                 <details className="bg-muted rounded-lg border p-4">
                   <summary className="text-muted-foreground cursor-pointer font-medium">
-                    Техническая информация (только для разработчиков)
+                    Технічна інформація (лише для розробників)
                   </summary>
                   <pre className="text-muted-foreground mt-2 text-xs whitespace-pre-wrap">
                     {this.state.errorInfo.componentStack}
@@ -118,7 +118,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   className="flex-1 sm:flex-none"
                 >
                   <RefreshCw className="mr-2 h-4 w-4" />
-                  Попробовать снова
+                  Спробувати знову
                 </Button>
                 <Button
                   onClick={this.handleGoBack}
@@ -134,7 +134,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   className="flex-1 sm:flex-none"
                 >
                   <Home className="mr-2 h-4 w-4" />
-                  На главную
+                  На головну
                 </Button>
               </div>
             </CardContent>

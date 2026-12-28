@@ -61,7 +61,9 @@ export default function LoginPage() {
               </div>
               <div>
                 <h1 className="text-4xl font-bold tracking-tight">BTrade</h1>
-                <p className="text-muted-foreground text-lg">Warehouse App</p>
+                <p className="text-muted-foreground text-lg">
+                  Складський застосунок
+                </p>
               </div>
             </div>
             <div className="mt-8 flex flex-col gap-4">
@@ -88,7 +90,9 @@ export default function LoginPage() {
               </div>
               <div>
                 <h1 className="text-2xl font-bold tracking-tight">BTrade</h1>
-                <p className="text-muted-foreground text-sm">Warehouse App</p>
+                <p className="text-muted-foreground text-sm">
+                  Складський застосунок
+                </p>
               </div>
             </div>
 

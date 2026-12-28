@@ -109,9 +109,9 @@ export function AirClientSkugrFillContainerView({
 
       {extensionAvailable === false ? (
         <p className={cn(typography.caption, "text-destructive")}>
-          Встановіть розширення «BTW Air Capture» (Load unpacked із теки
-          extensions/air-capture) і оновіть сторінку. Без нього браузер не зможе
-          зняти HTML лістингу Air через WAF.
+          Встановіть розширення «BTW Air Capture» (завантажити розпаковане
+          розширення з теки extensions/air-capture) і оновіть сторінку. Без
+          нього браузер не зможе зняти HTML лістингу Air через WAF.
         </p>
       ) : null}
 

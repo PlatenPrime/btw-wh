@@ -71,7 +71,7 @@ export function UpdateKonkFormView({
             <Input
               id="update-name"
               {...register("name")}
-              placeholder="competitor-slug"
+              placeholder="ключ-конкурента"
               disabled={isLoading}
             />
             {errors.name && (

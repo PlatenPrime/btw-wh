@@ -12,12 +12,12 @@ export function useUpsertZonesMutation() {
       // Инвалидируем segs и blocks, так как зоны могут быть связаны с сегментами
       queryClient.invalidateQueries({ queryKey: ["segs"] });
       queryClient.invalidateQueries({ queryKey: ["blocks"] });
-      toast.success("Массовое создание/обновление завершено", {
-        description: `Создано: ${data.result.upsertedCount}, Обновлено: ${data.result.modifiedCount}`,
+      toast.success("Масове створення/оновлення завершено", {
+        description: `Створено: ${data.result.upsertedCount}, Оновлено: ${data.result.modifiedCount}`,
       });
     },
     onError: (error: Error) => {
-      toast.error("Ошибка массового создания/обновления зон", {
+      toast.error("Помилка масового створення/оновлення зон", {
         description: error.message,
       });
     },

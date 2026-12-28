@@ -46,7 +46,7 @@ export function PalletFetcher({
     return (
       <EntityNotFound
         title="Палета не знайдена"
-        description="Палета з таким назвою не існує або була видалена"
+        description="Палети з такою назвою не існує або її видалено"
         onRetry={() => refetch()}
       />
     );

@@ -31,7 +31,7 @@ export function CreateBlockFormView({
         <Input
           id="title"
           {...register("title")}
-          placeholder="Block A"
+          placeholder="Блок А"
           disabled={isLoading}
         />
         {errors.title && (

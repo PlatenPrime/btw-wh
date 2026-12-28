@@ -119,7 +119,7 @@ export function useAirClientSkugrFill() {
     if (!available) {
       toast.error("Розширення не підключено", {
         description:
-          "Встановіть BTW Air Capture (Load unpacked) і оновіть сторінку.",
+          "Встановіть BTW Air Capture (завантажити розпаковане розширення) і оновіть сторінку.",
       });
       return;
     }
@@ -155,11 +155,11 @@ export function useAirClientSkugrFill() {
     invalidateSkugrs();
 
     if (done > 0) {
-      toast.success("Refill товарних груп Air завершено", {
+      toast.success("Повторне заповнення товарних груп Air завершено", {
         description: `Оновлено ${done}, помилок ${failed}.`,
       });
     } else if (failed > 0) {
-      toast.error("Refill товарних груп Air: помилки", {
+      toast.error("Повторне заповнення товарних груп Air: помилки", {
         description: `Не вдалося оновити ${failed} груп.`,
       });
     }

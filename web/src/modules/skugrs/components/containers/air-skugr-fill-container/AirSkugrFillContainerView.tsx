@@ -100,14 +100,18 @@ function secondaryStats(stats: FillSkugrSkusStats): Array<{
   return [
     {
       key: "promoted",
-      label: "промоут з newsku",
+      label: "перенесено з новинок",
       value: stats.promotedFromNewsku,
     },
     { key: "deduped", label: "дублікати URL", value: stats.dedupedByUrl },
-    { key: "noPid", label: "без productId", value: stats.skippedNoProductId },
+    {
+      key: "noPid",
+      label: "без ідентифікатора товару",
+      value: stats.skippedNoProductId,
+    },
     {
       key: "conflict",
-      label: "конфлікт productId",
+      label: "конфлікт ідентифікатора товару",
       value: stats.skippedProductIdConflict,
     },
     {
@@ -152,8 +156,8 @@ export function AirSkugrFillContainerView({
 
       {extensionAvailable === false ? (
         <p className={cn(typography.caption, "text-destructive")}>
-          Встановіть розширення «BTW Air Capture» (Load unpacked із теки
-          extensions/air-capture) і оновіть сторінку.
+          Встановіть розширення «BTW Air Capture» (завантажити розпаковане
+          розширення з теки extensions/air-capture) і оновіть сторінку.
         </p>
       ) : null}
 

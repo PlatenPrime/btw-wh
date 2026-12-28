@@ -6,7 +6,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { EventType } from "@/modules/events/api/types";
-import { EVENT_TYPES } from "@/modules/events/constants";
+import { EVENT_TYPES, getEventTypeLabel } from "@/modules/events/constants";
 
 const ALL_TYPES_VALUE = "all";
 
@@ -38,7 +38,7 @@ export function EventTypeSelectView({
         <SelectItem value={ALL_TYPES_VALUE}>Всі типи</SelectItem>
         {EVENT_TYPES.map((item) => (
           <SelectItem key={item} value={item}>
-            {item}
+            {getEventTypeLabel(item)}
           </SelectItem>
         ))}
       </SelectContent>

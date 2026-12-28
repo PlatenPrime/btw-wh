@@ -67,7 +67,7 @@ export function SkuBandSpikeFetcher({
     toastedErrorRef.current = error;
 
     if (isAxiosError(error) && error.response?.status === 500) {
-      toast.error("Не вдалося знайти кандидатів band-spike", {
+      toast.error("Не вдалося знайти кандидатів всплеску залишку", {
         description: "Спробуйте пізніше",
       });
     }
@@ -86,7 +86,9 @@ export function SkuBandSpikeFetcher({
     return (
       <ErrorDisplay
         error={getApiErrorMessage(discoverQuery.error)}
-        title={isValidation ? "Помилка валідації" : "Помилка пошуку band-spike"}
+        title={
+          isValidation ? "Помилка валідації" : "Помилка пошуку всплеску залишку"
+        }
         description={
           isValidation
             ? "Перевірте конкурента, смугу залишку та діапазон дат (≤ 93 дні)."
