@@ -29,6 +29,7 @@ export function VariantsContainerView({
       <PaginationControls
         currentPage={data.pagination.page}
         totalPages={data.pagination.totalPages}
+        total={data.pagination.total}
         onPageChange={onPageChange ?? (() => {})}
       />
       <VariantsGrid

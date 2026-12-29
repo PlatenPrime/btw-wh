@@ -1,6 +1,6 @@
 import { SearchFiltersLayout } from "@/components/shared/search/search-filters-layout";
 import { SearchPanel } from "@/components/shared/search/search-panel/SearchPanel";
-import { SelectLimit } from "@/components/shared/controls";
+import { ListViewModeToggle, SelectLimit } from "@/components/shared/controls";
 import { SurfaceSection } from "@/components/shared/layout";
 import {
   Select,
@@ -13,6 +13,7 @@ import { EntityLabel } from "@/components/shared/entities/entity-label";
 import { useKonksQuery } from "@/modules/konks/api/hooks/queries/useKonksQuery";
 import { useProdsQuery } from "@/modules/prods/api/hooks/queries/useProdsQuery";
 import { useSkugrsParams } from "@/modules/skugrs/hooks/useSkugrsParams";
+import { useListViewMode } from "@/hooks/useListViewMode";
 
 export function SkugrsControls() {
   const {
@@ -27,6 +28,7 @@ export function SkugrsControls() {
     isSliced,
     setIsSliced,
   } = useSkugrsParams();
+  const { viewMode, setViewMode } = useListViewMode("skugrs");
   const prodsQuery = useProdsQuery();
   const konksQuery = useKonksQuery();
   const prods = prodsQuery.data?.data ?? [];
@@ -113,6 +115,7 @@ export function SkugrsControls() {
               limit={limit}
               setLimit={setLimit}
             />
+            <ListViewModeToggle value={viewMode} onChange={setViewMode} />
             <Select
               value={slicedFilterValue}
               onValueChange={handleSlicedFilterChange}

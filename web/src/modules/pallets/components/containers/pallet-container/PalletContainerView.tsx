@@ -1,4 +1,5 @@
 import { DetailPanelCard } from "@/components/shared/cards";
+import { ListViewModeToggle } from "@/components/shared/controls";
 import { Button } from "@/components/ui/button";
 import type { PalletResponse } from "@/modules/pallets/api/types";
 import { PalletInfo } from "@/modules/pallets/components/elements/pallet-info/PalletInfo";
@@ -9,6 +10,7 @@ import {
 } from "@/modules/poses/components/containers/poses-by-pallet-container";
 import { CreatePosDialog } from "@/modules/poses/components/dialogs/create-pos-dialog/CreatePosDialog";
 import { PosesByPalletFetcher } from "@/modules/poses/components/fetchers";
+import type { ListViewMode } from "@/types/list-view-mode";
 import { PalletSortControls } from "./components/PalletSortControls";
 
 interface PalletContainerViewProps {
@@ -16,6 +18,8 @@ interface PalletContainerViewProps {
   handlePosCreated: () => void;
   sortParams: GetPosesByPalletIdParams;
   onSortParamsChange: (params: GetPosesByPalletIdParams) => void;
+  viewMode: ListViewMode;
+  onViewModeChange: (mode: ListViewMode) => void;
 }
 
 export function PalletContainerView({
@@ -23,6 +27,8 @@ export function PalletContainerView({
   handlePosCreated,
   sortParams,
   onSortParamsChange,
+  viewMode,
+  onViewModeChange,
 }: PalletContainerViewProps) {
   return (
     <div className="grid gap-2">
@@ -33,10 +39,14 @@ export function PalletContainerView({
           </div>
 
           <div className="flex w-full items-center justify-between gap-3 sm:contents">
-            <div className="sm:order-1">
+            <div className="flex flex-wrap items-center gap-2 sm:order-1">
               <PalletSortControls
                 sortParams={sortParams}
                 onSortParamsChange={onSortParamsChange}
+              />
+              <ListViewModeToggle
+                value={viewMode}
+                onChange={onViewModeChange}
               />
             </div>
 

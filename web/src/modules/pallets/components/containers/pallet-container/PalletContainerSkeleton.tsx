@@ -12,7 +12,10 @@ export function PalletContainerSkeleton() {
           </div>
 
           <div className="flex w-full items-center justify-between gap-3 sm:contents">
-            <Skeleton className="h-9 w-40 sm:order-1" />
+            <div className="flex items-center gap-2 sm:order-1">
+              <Skeleton className="h-9 w-40" />
+              <Skeleton className="h-8 w-16" />
+            </div>
             <Skeleton className="h-9 w-36 shrink-0 sm:order-3" />
           </div>
         </div>

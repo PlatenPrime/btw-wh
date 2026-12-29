@@ -1,3 +1,4 @@
+import { useListViewMode } from "@/hooks/useListViewMode";
 import type { BoxesResponseDto } from "@/modules/boxes/api/types";
 import { BoxesContainerView } from "./BoxesContainerView";
 
@@ -7,5 +8,12 @@ interface BoxesContainerProps {
 }
 
 export function BoxesContainer({ data, onPageChange }: BoxesContainerProps) {
-  return <BoxesContainerView data={data} onPageChange={onPageChange} />;
+  const { viewMode } = useListViewMode("boxes");
+  return (
+    <BoxesContainerView
+      data={data}
+      viewMode={viewMode}
+      onPageChange={onPageChange}
+    />
+  );
 }

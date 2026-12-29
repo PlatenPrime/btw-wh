@@ -1,3 +1,4 @@
+import { useListViewMode } from "@/hooks/useListViewMode";
 import type { ZoneDto, ZonesResponseDto } from "@/modules/zones/api/types";
 import { ZonesContainerView } from "@/modules/zones/components/containers/zones-container/ZonesContainerView";
 
@@ -14,9 +15,12 @@ export function ZonesContainer({
   onDelete,
   onPageChange,
 }: ZonesContainerProps) {
+  const { viewMode } = useListViewMode("zones");
+
   return (
     <ZonesContainerView
       data={data}
+      viewMode={viewMode}
       onEdit={onEdit}
       onDelete={onDelete}
       onPageChange={onPageChange}

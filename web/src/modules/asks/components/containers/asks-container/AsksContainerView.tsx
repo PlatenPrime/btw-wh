@@ -1,12 +1,17 @@
+import { ListViewModeToggle } from "@/components/shared/controls";
 import { DateNavigation } from "@/components/shared/date/date-navigation/DateNavigation";
 import { SurfaceSection } from "@/components/shared/layout";
 import type { GetAsksByDateResponse } from "@/modules/asks/api/types/dto";
 import { AsksList } from "@/modules/asks/components/lists/asks-list/AsksList";
+import { AsksTable } from "@/modules/asks/components/tables/asks-table";
+import type { ListViewMode } from "@/types/list-view-mode";
 
 interface AsksContainerViewProps {
   selectedDate: Date;
   data: GetAsksByDateResponse;
   isFetching: boolean;
+  viewMode: ListViewMode;
+  onViewModeChange: (mode: ListViewMode) => void;
   onPreviousDay: () => void;
   onNextDay: () => void;
   onDateSelect: (date: Date | undefined) => void;
@@ -16,6 +21,8 @@ export function AsksContainerView({
   selectedDate,
   data,
   isFetching,
+  viewMode,
+  onViewModeChange,
   onPreviousDay,
   onNextDay,
   onDateSelect,
@@ -34,11 +41,16 @@ export function AsksContainerView({
           <p className="text-foreground font-medium">
             {data.completedCount + data.rejectedCount}/{data.count}
           </p>
+          <ListViewModeToggle value={viewMode} onChange={onViewModeChange} />
         </div>
       </SurfaceSection>
 
       <SurfaceSection className={isFetching ? "opacity-50" : ""}>
-        <AsksList data={data} selectedDate={selectedDate} />
+        {viewMode === "table" ? (
+          <AsksTable asks={data.data} selectedDate={selectedDate} />
+        ) : (
+          <AsksList data={data} selectedDate={selectedDate} />
+        )}
       </SurfaceSection>
     </main>
   );

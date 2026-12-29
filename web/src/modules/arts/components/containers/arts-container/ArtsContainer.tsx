@@ -1,5 +1,5 @@
-import type { ArtsDto } from "@/modules/arts/api/types/dto";
-import type { ArtDto } from "@/modules/arts/api/types/dto";
+import { useListViewMode } from "@/hooks/useListViewMode";
+import type { ArtDto, ArtsDto } from "@/modules/arts/api/types/dto";
 import { ArtsHeaderActions } from "@/modules/arts/components/actions/arts-header-actions";
 import { ArtsContainerView } from "@/modules/arts/components/containers/arts-container/ArtsContainerView.tsx";
 
@@ -26,6 +26,8 @@ export function ArtsContainer({
   onLimitChange,
   onSearchChange,
 }: ArtsContainerProps) {
+  const { viewMode, setViewMode } = useListViewMode("arts");
+
   return (
     <>
       <ArtsHeaderActions />
@@ -36,9 +38,11 @@ export function ArtsContainer({
         page={page}
         limit={limit}
         search={search}
+        viewMode={viewMode}
         onPageChange={onPageChange}
         onLimitChange={onLimitChange}
         onSearchChange={onSearchChange}
+        onViewModeChange={setViewMode}
       />
     </>
   );

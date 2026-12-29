@@ -97,6 +97,7 @@ export function SkuSlices() {
                   <PaginationControls
                     currentPage={invalidQuery.data.pagination.page}
                     totalPages={invalidQuery.data.pagination.totalPages}
+                    total={invalidQuery.data.pagination.total}
                     onPageChange={setPage}
                   />
                   <SkuSliceTableContainer

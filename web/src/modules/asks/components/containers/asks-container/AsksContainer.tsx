@@ -1,6 +1,7 @@
+import { useListViewMode } from "@/hooks/useListViewMode";
 import { type GetAsksByDateResponse } from "@/modules/asks/api/types/dto";
-import { addDays, subDays } from "date-fns";
 import { AsksContainerView } from "@/modules/asks/components/containers/asks-container/AsksContainerView.tsx";
+import { addDays, subDays } from "date-fns";
 
 interface AsksContainerProps {
   data: GetAsksByDateResponse;
@@ -15,6 +16,8 @@ export function AsksContainer({
   selectedDate,
   setDate,
 }: AsksContainerProps) {
+  const { viewMode, setViewMode } = useListViewMode("asks");
+
   const handlePreviousDay = () => {
     setDate(subDays(selectedDate, 1));
   };
@@ -34,6 +37,8 @@ export function AsksContainer({
       selectedDate={selectedDate}
       data={data}
       isFetching={isFetching}
+      viewMode={viewMode}
+      onViewModeChange={setViewMode}
       onPreviousDay={handlePreviousDay}
       onNextDay={handleNextDay}
       onDateSelect={handleDateSelect}

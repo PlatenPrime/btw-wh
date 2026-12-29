@@ -68,9 +68,6 @@ export function EventsContainerView({
             setLimit={onLimitChange}
             limitOptions={[...EVENTS_LIMIT_OPTIONS]}
           />
-          <p className="text-foreground font-medium">
-            {data.data.length}/{pagination.total}
-          </p>
         </div>
       </SurfaceSection>
 
@@ -79,6 +76,7 @@ export function EventsContainerView({
           <PaginationControls
             currentPage={page}
             totalPages={pagination.totalPages}
+            total={pagination.total}
             onPageChange={onPageChange}
             isPending={isFetching}
           />

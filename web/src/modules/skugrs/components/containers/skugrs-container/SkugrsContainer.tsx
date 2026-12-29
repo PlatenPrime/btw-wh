@@ -1,3 +1,4 @@
+import { useListViewMode } from "@/hooks/useListViewMode";
 import type { KonkDto } from "@/modules/konks/api/types";
 import type { ProdDto } from "@/modules/prods/api/types";
 import type { SkugrDto, SkugrsResponseDto } from "@/modules/skugrs/api/types";
@@ -18,11 +19,14 @@ export function SkugrsContainer({
   onPageChange,
   onEdit,
 }: SkugrsContainerProps) {
+  const { viewMode } = useListViewMode("skugrs");
+
   return (
     <SkugrsContainerView
       data={data}
       konks={konks}
       prods={prods}
+      viewMode={viewMode}
       onPageChange={onPageChange}
       onEdit={onEdit}
     />

@@ -1,9 +1,10 @@
 import { SearchFiltersLayout } from "@/components/shared/search/search-filters-layout";
 import { SearchPanel } from "@/components/shared/search/search-panel/SearchPanel";
-import { SelectLimit } from "@/components/shared/controls";
+import { ListViewModeToggle, SelectLimit } from "@/components/shared/controls";
 import { SurfaceSection } from "@/components/shared/layout";
 import { Button } from "@/components/ui/button";
 import { useZonesParams } from "@/modules/zones/hooks/useZonesParams";
+import { useListViewMode } from "@/hooks/useListViewMode";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { SortZonesSelect } from "./components/sort-zones-select/SortZonesSelect";
 
@@ -18,6 +19,7 @@ export function ZonesControls() {
     sortOrder,
     setSortOrder,
   } = useZonesParams();
+  const { viewMode, setViewMode } = useListViewMode("zones");
 
   const handleSortToggle = () => {
     setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -42,6 +44,7 @@ export function ZonesControls() {
               setLimit={setLimit}
               limitOptions={[10, 20, 50, 100]}
             />
+            <ListViewModeToggle value={viewMode} onChange={setViewMode} />
 
             <div className="flex items-center gap-2">
               <SortZonesSelect sortBy={sortBy} setSortBy={setSortBy} />

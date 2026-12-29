@@ -1,3 +1,4 @@
+import { useListViewMode } from "@/hooks/useListViewMode";
 import type { IPos } from "@/modules/poses/api/types";
 import { PosesByPalletContainerView } from "@/modules/poses/components/containers/poses-by-pallet-container/PosesByPalletContainerView.tsx";
 
@@ -6,5 +7,6 @@ interface PosesByPalletContainerProps {
 }
 
 export function PosesByPalletContainer({ poses }: PosesByPalletContainerProps) {
-  return <PosesByPalletContainerView poses={poses} />;
+  const { viewMode } = useListViewMode("poses");
+  return <PosesByPalletContainerView poses={poses} viewMode={viewMode} />;
 }

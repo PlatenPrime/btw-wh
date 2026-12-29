@@ -66,6 +66,7 @@ export function ProdContainer({ prod }: ProdContainerProps) {
                 konks={selectedKonk ? [selectedKonk] : konks}
                 prods={prods}
                 onPageChange={setPage}
+                persistView={false}
               />
             )}
             SkeletonComponent={SkusContainerSkeleton}

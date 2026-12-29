@@ -1,7 +1,8 @@
+import { ListViewModeToggle, SelectLimit } from "@/components/shared/controls";
+import { EntityLabel } from "@/components/shared/entities/entity-label";
+import { SurfaceSection } from "@/components/shared/layout";
 import { SearchFiltersLayout } from "@/components/shared/search/search-filters-layout";
 import { SearchPanel } from "@/components/shared/search/search-panel/SearchPanel";
-import { SelectLimit } from "@/components/shared/controls";
-import { SurfaceSection } from "@/components/shared/layout";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -16,8 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useListViewMode } from "@/hooks/useListViewMode";
 import { cn } from "@/lib/utils";
-import { EntityLabel } from "@/components/shared/entities/entity-label";
 import { useKonksQuery } from "@/modules/konks/api/hooks/queries/useKonksQuery";
 import { useProdsQuery } from "@/modules/prods/api/hooks/queries/useProdsQuery";
 import type { CompetitorSkusScope } from "@/modules/skus/hooks/useCompetitorSkusParams";
@@ -70,6 +71,7 @@ export function CompetitorSkusControls({
   const konks = konksQuery.data?.data ?? [];
   const prods = prodsQuery.data?.data ?? [];
   const selectedDate = parseDate(createdFrom);
+  const { viewMode, setViewMode } = useListViewMode("skus");
 
   const handleDateSelect = (d: Date | undefined) => {
     setCreatedFrom(d ? format(d, DATE_API_FORMAT) : "");
@@ -202,6 +204,7 @@ export function CompetitorSkusControls({
               limit={limit}
               setLimit={setLimit}
             />
+            <ListViewModeToggle value={viewMode} onChange={setViewMode} />
           </div>
         }
       />

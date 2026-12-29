@@ -8,6 +8,7 @@ type LocalStorageSchema = {
   auth_token: string;
   auth_user: User;
   "vite-ui-theme": "dark" | "light" | "system";
+  "list-view-modes": Partial<Record<string, "grid" | "table">>;
 };
 
 /**

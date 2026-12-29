@@ -1,10 +1,15 @@
-import { PaginationControls } from "@/components/shared/controls";
+import {
+  ListViewModeToggle,
+  PaginationControls,
+  SelectLimit,
+} from "@/components/shared/controls";
 import { SearchFiltersLayout } from "@/components/shared/search/search-filters-layout";
 import { SearchPanel } from "@/components/shared/search/search-panel/SearchPanel";
-import { SelectLimit } from "@/components/shared/controls";
 import { SurfaceSection } from "@/components/shared/layout";
 import type { ArtDto, ArtsDto } from "@/modules/arts/api/types/dto";
 import { ArtsGrid } from "@/modules/arts/components/lists/arts-grid/ArtsGrid.tsx";
+import { ArtsTable } from "@/modules/arts/components/tables/arts-table";
+import type { ListViewMode } from "@/types/list-view-mode";
 
 interface ArtsContainerViewProps {
   data: ArtsDto;
@@ -13,9 +18,11 @@ interface ArtsContainerViewProps {
   page: number;
   limit: number;
   search: string;
+  viewMode: ListViewMode;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
   onSearchChange: (search: string) => void;
+  onViewModeChange: (mode: ListViewMode) => void;
 }
 
 export function ArtsContainerView({
@@ -25,9 +32,11 @@ export function ArtsContainerView({
   page,
   limit,
   search,
+  viewMode,
   onPageChange,
   onLimitChange,
   onSearchChange,
+  onViewModeChange,
 }: ArtsContainerViewProps) {
   return (
     <main className="grid max-w-screen grid-cols-1 gap-2 p-2">
@@ -49,6 +58,10 @@ export function ArtsContainerView({
                 setLimit={onLimitChange}
                 limitOptions={[10, 20, 50, 100]}
               />
+              <ListViewModeToggle
+                value={viewMode}
+                onChange={onViewModeChange}
+              />
             </div>
           }
         />
@@ -58,10 +71,15 @@ export function ArtsContainerView({
           <PaginationControls
             currentPage={page}
             totalPages={data.totalPages}
+            total={data.total}
             onPageChange={onPageChange}
             isPending={isPending}
           />
-          <ArtsGrid arts={arts} />
+          {viewMode === "table" ? (
+            <ArtsTable arts={arts} />
+          ) : (
+            <ArtsGrid arts={arts} />
+          )}
         </div>
       </SurfaceSection>
     </main>

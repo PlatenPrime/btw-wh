@@ -1,9 +1,12 @@
 import { PaginationControls } from "@/components/shared/controls";
 import type { ZoneDto, ZonesResponseDto } from "@/modules/zones/api/types";
 import { ZonesGrid } from "@/modules/zones/components/lists/zones-grid";
+import { ZonesTable } from "@/modules/zones/components/tables/zones-table";
+import type { ListViewMode } from "@/types/list-view-mode";
 
 interface ZonesContainerViewProps {
   data: ZonesResponseDto;
+  viewMode: ListViewMode;
   onEdit?: (zone: ZoneDto) => void;
   onDelete?: (zone: ZoneDto) => void;
   onPageChange?: (page: number) => void;
@@ -11,6 +14,7 @@ interface ZonesContainerViewProps {
 
 export function ZonesContainerView({
   data,
+  viewMode,
   onEdit,
   onDelete,
   onPageChange,
@@ -20,9 +24,14 @@ export function ZonesContainerView({
       <PaginationControls
         currentPage={data.pagination.page}
         totalPages={data.pagination.totalPages}
+        total={data.pagination.total}
         onPageChange={onPageChange || (() => {})}
       />
-      <ZonesGrid zones={data.data} onEdit={onEdit} onDelete={onDelete} />
+      {viewMode === "table" ? (
+        <ZonesTable zones={data.data} onEdit={onEdit} onDelete={onDelete} />
+      ) : (
+        <ZonesGrid zones={data.data} onEdit={onEdit} onDelete={onDelete} />
+      )}
     </div>
   );
 }

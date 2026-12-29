@@ -16,6 +16,7 @@ export function GraboSkusContainerView({
       <PaginationControls
         currentPage={data.pagination.page}
         totalPages={data.pagination.totalPages}
+        total={data.pagination.total}
         onPageChange={onPageChange}
       />
       <GraboSkusGrid skus={data.data} />

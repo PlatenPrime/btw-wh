@@ -1,3 +1,4 @@
+import { useListViewMode } from "@/hooks/useListViewMode";
 import type { PalletResponse } from "@/modules/pallets/api/types";
 import { PalletHeaderActions } from "@/modules/pallets/components/actions/pallet-header-actions";
 import { PalletContainerView } from "@/modules/pallets/components/containers/pallet-container/PalletContainerView.tsx";
@@ -17,6 +18,7 @@ export function PalletContainer({
     sortBy: "updatedAt",
     sortOrder: "desc",
   });
+  const { viewMode, setViewMode } = useListViewMode("poses");
 
   const handlePosCreated = () => {
     onPosCreated?.();
@@ -30,6 +32,8 @@ export function PalletContainer({
         handlePosCreated={handlePosCreated}
         sortParams={sortParams}
         onSortParamsChange={setSortParams}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
       />
     </>
   );

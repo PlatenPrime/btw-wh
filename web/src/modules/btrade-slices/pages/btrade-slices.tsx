@@ -89,6 +89,7 @@ export function BtradeSlices() {
               <PaginationControls
                 currentPage={sliceQuery.data.pagination.page}
                 totalPages={sliceQuery.data.pagination.totalPages}
+                total={sliceQuery.data.pagination.total}
                 onPageChange={setPage}
               />
               <BtradeSliceTableContainer items={sliceQuery.data.data.items} />
