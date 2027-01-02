@@ -459,7 +459,7 @@ export const router = createHashRouter([
           {
             path: "client-scrape",
             element: (
-              <ProtectedRoute allowedRoles={[RoleType.ADMIN]}>
+              <ProtectedRoute allowedRoles={[RoleType.PRIME]}>
                 <ClientScrape />
               </ProtectedRoute>
             ),

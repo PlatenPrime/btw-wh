@@ -186,4 +186,42 @@ describe("excel report order search", () => {
     expect(kept.get("ack")).toBe("period");
     expect(kept.get("sales")).toBeNull();
   });
+
+  it("roundtrips skugr share sort, order and images", () => {
+    const source = state({
+      journey: {
+        world: "konk",
+        entry: "pick-konk",
+        konk: "rozetka",
+        scope: "skugr",
+        measure: "share",
+        skugrId: "cccccccccccccccccccccccc",
+        skugrTitle: "Група",
+        acked: ["period", "sales-sort", "sort-order", "include-images"],
+      },
+      dateFrom: "2026-10-01",
+      dateTo: "2026-10-29",
+      salesSort: "title",
+      sortOrder: "asc",
+      includeImages: true,
+    });
+
+    const written = writeExcelReportOrderSearch(new URLSearchParams(), source);
+    expect(written.get("measure")).toBe("share");
+    expect(written.get("sort")).toBe("title");
+    expect(written.get("sortOrder")).toBe("asc");
+    expect(written.get("images")).toBe("1");
+    expect(written.get("ack")).toBe(
+      "period,sales-sort,sort-order,include-images",
+    );
+
+    const restored = parseExcelReportOrderSearch(
+      new URLSearchParams(written.toString()),
+      NOW,
+    );
+    expect(restored.journey.measure).toBe("share");
+    expect(restored.salesSort).toBe("title");
+    expect(restored.sortOrder).toBe("asc");
+    expect(restored.includeImages).toBe(true);
+  });
 });

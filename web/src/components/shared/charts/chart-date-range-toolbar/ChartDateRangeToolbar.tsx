@@ -7,6 +7,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  CHART_DATE_RANGE_PRESETS,
+  formatChartDateRangeLabel,
+  getChartDateRangeForLastDays,
+  matchChartDateRangePreset,
+  parseChartDate,
+  type ChartDateRangePreset,
+} from "@/lib/chart-date-range";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
@@ -21,6 +29,12 @@ export interface ChartDateRangeToolbarProps {
   idPrefix?: string;
   layout?: "toolbar" | "inline";
 }
+
+const PRESET_LABELS: Record<ChartDateRangePreset, string> = {
+  7: "7 днів",
+  14: "14 днів",
+  30: "30 днів",
+};
 
 export function ChartDateRangeToolbar({
   dateFrom,
@@ -39,7 +53,10 @@ export function ChartDateRangeToolbar({
   const handleDialogOpenChange = (open: boolean) => {
     setIsDialogOpen(open);
     if (open && dateFrom && dateTo) {
-      setPendingRange({ from: new Date(dateFrom), to: new Date(dateTo) });
+      setPendingRange({
+        from: parseChartDate(dateFrom),
+        to: parseChartDate(dateTo),
+      });
     }
     if (!open) {
       setPendingRange(undefined);
@@ -60,10 +77,18 @@ export function ChartDateRangeToolbar({
     setPendingRange(undefined);
   };
 
+  const handlePresetClick = (preset: ChartDateRangePreset) => {
+    const range = getChartDateRangeForLastDays(preset);
+    onDateRangeChange(range.dateFrom, range.dateTo);
+  };
+
   const dateLabel =
     dateFrom && dateTo
-      ? `${format(new Date(dateFrom), "dd.MM.yyyy")} — ${format(new Date(dateTo), "dd.MM.yyyy")}`
+      ? formatChartDateRangeLabel(dateFrom, dateTo)
       : "Оберіть період";
+
+  const activePreset =
+    dateFrom && dateTo ? matchChartDateRangePreset(dateFrom, dateTo) : null;
 
   const triggerButton = (
     <Button
@@ -77,7 +102,7 @@ export function ChartDateRangeToolbar({
       onClick={() => setIsDialogOpen(true)}
     >
       <span className="flex items-center gap-2">
-        <CalendarIcon className="h-4 w-4 shrink-0" />
+        <CalendarIcon className="size-4 shrink-0" aria-hidden />
         {dateLabel}
       </span>
     </Button>
@@ -121,7 +146,24 @@ export function ChartDateRangeToolbar({
   }
 
   return (
-    <div className="border-border/60 bg-surface-1/90 shadow-elevation-1 flex flex-wrap items-center justify-center gap-3 rounded-xl border p-2">
+    <div className="border-border/60 bg-surface-1/90 shadow-elevation-1 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {CHART_DATE_RANGE_PRESETS.map((preset) => {
+          const isActive = activePreset === preset;
+          return (
+            <Button
+              key={preset}
+              type="button"
+              size="sm"
+              variant={isActive ? "info" : "outline"}
+              aria-pressed={isActive}
+              onClick={() => handlePresetClick(preset)}
+            >
+              {PRESET_LABELS[preset]}
+            </Button>
+          );
+        })}
+      </div>
       {triggerButton}
       {dateDialog}
     </div>

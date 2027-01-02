@@ -6,7 +6,7 @@
 
 1. **Depth** — слои (surface-0…3), elevation-тени, не плоский лист.
 2. **Restraint** — glass на карточках (surface-2) и overlay (surface-3); не на каждой ячейке `<td>` таблицы. Насыщенный цвет — у кнопок и CTA.
-3. **Color = action** — насыщенность у кнопок и CTA; карточки и фон спокойные.
+3. **Color = action** — насыщенность у кнопок и CTA; карточки и фон спокойные. Серии графиков — приглушённые `--chart-*`: `--chart-1` залишок, `--chart-2` продажі, `--chart-4` ціна, `--chart-5` виручка. Круговые диаграммы берут отдельный категориальный порядок `PIE_CHART_COLORS` с яркими `--chart-3/7/8/9/10`.
 4. **Motion** — декоративные анимации с `motion-reduce:animate-none`. См. раздел [Motion](#motion) ниже.
 5. **Tokens only** — без `gray-*`, `bg-white`, `hsl(var(--primary))` при OKLCH-токенах.
 
@@ -123,6 +123,7 @@ Glass читается на **surface-0 с ambient-градиентом**, не 
 | `caption` | `text-xs muted` | Даты, badges, meta конкурента в карточках |
 | `label` / `value` | xs / sm medium | `SummaryField` |
 | `metric` | `text-lg font-semibold` | Chart KPI / summary stats на detail (остатки, продажи) |
+| `metricHero` | `text-2xl font-semibold tabular-nums` | Hero KPI дашборда товарної групи |
 | `formLabel` | `text-sm font-medium` | `Label`, подписи полей в формах и excel-dialog |
 | `formHint` | `text-xs muted` | `FormDescription`, helper-текст, preview labels |
 | `formError` | `text-destructive text-sm font-medium` | `FormMessage`, inline-ошибки полей (**только sm**, без xs) |
@@ -142,6 +143,7 @@ Glass читается на **surface-0 с ambient-градиентом**, не 
 | Pattern | Title | Subtitle / meta | Avatar |
 | ------- | ----- | ----------------- | ------ |
 | **GridTileCard** | `gridTitle` | `gridSubtitle` | `iconSize.avatarGrid` (`size-14`) |
+| **CatalogGridCard** | `gridTitle` | футер: иконка + `gridSubtitle` | full-width `aspect-square` media |
 | **ListRowCard compact** | `CardTitle size="sm"` + `listTitleCompact` | `listSubtitle` | `iconSize.avatarList` (`size-12`) |
 | **ListRowCard emphasized** | `listTitleEmphasized` | `listSubtitleEmphasized` | — |
 | **DetailPanelCard** | `CardTitle` / `detailTitle` | `detailSubtitle`, `SummaryField` | по контексту |
@@ -153,7 +155,7 @@ Glass читается на **surface-0 с ambient-градиентом**, не 
 | `inline` | `size-3.5` | Meta-иконки в карточках (sector, barcode) |
 | `ui` | `size-4` | Shadcn UI default, calendar, dropdown |
 | `avatarList` | `size-12` | Thumbnail compact list-row |
-| `avatarGrid` | `size-14` | Thumbnail grid-tile |
+| `avatarGrid` | `size-14` | Thumbnail compact grid-tile (не catalog) |
 
 `CardTitle` ([`card.tsx`](../web/src/components/ui/card.tsx)): `size="default"` → `text-base`, `size="sm"` → `text-sm`, `size="lg"` → `text-lg`.
 
@@ -167,6 +169,7 @@ Glass читается на **surface-0 с ambient-градиентом**, не 
 
 - **Hero / auth landing:** `MainHero`, login — `font-display` + `text-3xl`…`text-5xl`
 - **Chart KPI / summary stats:** токен `metric` (`text-lg font-semibold`); не смешивать с `value` / card typography
+- **Hero KPI дашборда группы:** токен `metricHero` (`text-2xl font-semibold tabular-nums`)
 - **Shadcn primitives:** не переписывать; `size-4` = UI icon default
 
 ## Spacing & layout
@@ -188,7 +191,8 @@ Glass читается на **surface-0 с ambient-градиентом**, не 
 
 | Pattern | Компонент | Когда |
 | ------- | --------- | ----- |
-| `grid-tile` | `GridTileCard` | Сетки arts, sku |
+| `grid-tile` | `GridTileCard` | Компактные сетки (variants, skugrs, grabo) |
+| `catalog-grid` | `CatalogGridCard` | Каталожные сетки arts и SKU: фото сверху, title, футер иконка + значение |
 | `list-row` | `ListRowCard` | Списки konks, asks, kasks |
 | `detail-panel` | `DetailPanelCard` | Детали сущности |
 

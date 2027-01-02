@@ -1,22 +1,39 @@
+import { ChartTooltipMetric } from "@/components/shared/charts/chart-tooltip-metric/ChartTooltipMetric";
+import {
+  CHART_AXIS_UNIT_LABEL_CLASS,
+  SALES_SERIES,
+} from "@/components/shared/charts/sales-series";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import {
+  formatChartAxisNumber,
+  formatChartMetric,
+  readChartCssColor,
+} from "@/lib/chart-format";
 import type { SalesRangeChartPoint } from "@/types/charts-range";
 import { format, parseISO } from "date-fns";
-import { useLayoutEffect, useState } from "react";
-import { CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
+import { useId, useLayoutEffect, useState } from "react";
+import {
+  Area,
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 const chartConfig = {
   sales: {
-    label: "Продажі ",
-    color: "var(--chart-6)",
+    label: "Продажі",
+    color: SALES_SERIES.sales.color,
   },
   revenue: {
-    label: "Виручка ",
-    color: "var(--chart-7)",
+    label: "Виручка",
+    color: SALES_SERIES.revenue.color,
   },
 } satisfies ChartConfig;
 
@@ -34,18 +51,17 @@ function formatDateTick(value: string): string {
   }
 }
 
-function getChartColors(): { chart1: string; chart2: string } {
-  if (typeof document === "undefined") {
-    return { chart1: "oklch(0.62 0.17 350)", chart2: "oklch(0.58 0.14 195)" };
-  }
-  const root = document.documentElement;
-  const chart1 =
-    getComputedStyle(root).getPropertyValue("--chart-6").trim() ||
-    "oklch(0.62 0.17 350)";
-  const chart2 =
-    getComputedStyle(root).getPropertyValue("--chart-7").trim() ||
-    "oklch(0.58 0.14 195)";
-  return { chart1, chart2 };
+function getChartColors(): { sales: string; revenue: string } {
+  return {
+    sales: readChartCssColor(
+      SALES_SERIES.sales.token,
+      SALES_SERIES.sales.fallback,
+    ),
+    revenue: readChartCssColor(
+      SALES_SERIES.revenue.token,
+      SALES_SERIES.revenue.fallback,
+    ),
+  };
 }
 
 export function SalesRangeChartView({
@@ -54,6 +70,9 @@ export function SalesRangeChartView({
   showRevenue = true,
 }: SalesRangeChartViewProps) {
   const [colors, setColors] = useState(getChartColors);
+  const reactId = useId().replace(/:/g, "");
+  const revenueGradientId = `sales-revenue-${reactId}`;
+  const salesGradientId = `sales-bars-${reactId}`;
 
   useLayoutEffect(() => {
     setColors(getChartColors());
@@ -71,6 +90,9 @@ export function SalesRangeChartView({
     return null;
   }
 
+  const dualAxis = hasSales && hasRevenue;
+  const leftUnit = hasSales ? "шт" : "грн";
+
   return (
     <ChartContainer
       config={chartConfig}
@@ -78,73 +100,106 @@ export function SalesRangeChartView({
     >
       <ComposedChart
         data={data}
-        margin={{ top: 8, right: 8, bottom: 8, left: 8 }}
+        margin={{ top: 26, right: dualAxis ? 16 : 8, bottom: 8, left: 8 }}
       >
+        <defs>
+          <linearGradient id={revenueGradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={colors.revenue} stopOpacity={0.28} />
+            <stop offset="100%" stopColor={colors.revenue} stopOpacity={0.02} />
+          </linearGradient>
+          <linearGradient id={salesGradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={colors.sales} stopOpacity={0.92} />
+            <stop offset="100%" stopColor={colors.sales} stopOpacity={0.45} />
+          </linearGradient>
+        </defs>
         <CartesianGrid strokeDasharray="3 3" vertical={false} />
         <XAxis
           dataKey="date"
           tickFormatter={formatDateTick}
           tickLine={false}
           axisLine={false}
+          minTickGap={16}
         />
-        {hasSales && (
-          <YAxis
-            yAxisId="left"
-            orientation="left"
-            tickLine={false}
-            axisLine={false}
-            tickFormatter={(v) => String(v)}
-          />
-        )}
-        {hasRevenue && (
+        <YAxis
+          yAxisId="left"
+          orientation="left"
+          tickLine={false}
+          axisLine={false}
+          width={58}
+          domain={[0, "auto"]}
+          tickFormatter={formatChartAxisNumber}
+          label={{
+            value: leftUnit,
+            position: "top",
+            offset: 10,
+            className: CHART_AXIS_UNIT_LABEL_CLASS,
+          }}
+        />
+        {dualAxis ? (
           <YAxis
             yAxisId="right"
             orientation="right"
             tickLine={false}
             axisLine={false}
-            tickFormatter={(v) => `${v} грн`}
+            width={58}
+            domain={[0, "auto"]}
+            tickFormatter={formatChartAxisNumber}
+            label={{
+              value: "грн",
+              position: "top",
+              offset: 10,
+              className: CHART_AXIS_UNIT_LABEL_CLASS,
+            }}
           />
-        )}
+        ) : null}
         <ChartTooltip
           content={
             <ChartTooltipContent
               labelFormatter={(_, payload) => {
-                const p = payload?.[0]?.payload as
+                const point = payload?.[0]?.payload as
                   | SalesRangeChartPoint
                   | undefined;
-                if (!p) return "";
-                const dateStr = format(parseISO(p.date), "dd.MM.yyyy");
-                return p.isDeliveryDay ? `${dateStr} • День поставки` : dateStr;
+                if (!point) return "";
+                const dateStr = format(parseISO(point.date), "dd.MM.yyyy");
+                return point.isDeliveryDay
+                  ? `${dateStr} • День поставки`
+                  : dateStr;
               }}
-              formatter={(value, name) => [
-                name === "sales"
-                  ? chartConfig.sales.label
-                  : chartConfig.revenue.label,
-                name === "sales" ? `${value} шт` : `${value} грн`,
-              ]}
+              formatter={(value, name) => {
+                const numeric =
+                  typeof value === "number" ? value : Number(value);
+                const isSales = name === "sales";
+                return (
+                  <ChartTooltipMetric
+                    label={isSales ? "Продажі" : "Виручка"}
+                    value={`${formatChartMetric(numeric)} ${isSales ? "шт" : "грн"}`}
+                    color={isSales ? colors.sales : colors.revenue}
+                  />
+                );
+              }}
             />
           }
         />
-        {hasSales && (
-          <Line
-            yAxisId="left"
-            type="monotone"
-            dataKey="sales"
-            stroke={colors.chart1}
-            strokeWidth={2}
-            dot={false}
-          />
-        )}
-        {hasRevenue && (
-          <Line
-            yAxisId="right"
+        {hasRevenue ? (
+          <Area
+            yAxisId={dualAxis ? "right" : "left"}
             type="monotone"
             dataKey="revenue"
-            stroke={colors.chart2}
+            stroke={colors.revenue}
             strokeWidth={2}
+            fill={`url(#${revenueGradientId})`}
             dot={false}
           />
-        )}
+        ) : null}
+        {hasSales ? (
+          <Bar
+            yAxisId="left"
+            dataKey="sales"
+            fill={`url(#${salesGradientId})`}
+            radius={[3, 3, 0, 0]}
+            maxBarSize={28}
+          />
+        ) : null}
       </ComposedChart>
     </ChartContainer>
   );

@@ -1,3 +1,4 @@
+import { getPieChartColor } from "@/components/shared/charts/pie-chart-colors";
 import { SurfaceSection } from "@/components/shared/layout";
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
 import type {
@@ -10,17 +11,6 @@ interface SkuKonkProdSkugrGroupsPieProps {
   rows: SkugrGroupSalesRow[];
   metric: SkugrGroupsMetric;
 }
-
-const PIE_COLORS = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-  "var(--chart-6)",
-  "var(--chart-7)",
-  "var(--chart-8)",
-];
 
 const chartConfig = {
   value: { label: "Значення", color: "var(--chart-1)" },
@@ -68,7 +58,7 @@ export function SkuKonkProdSkugrGroupsPie({
             {chartData.map((item, index) => (
               <Cell
                 key={`${item.name}-${metric}`}
-                fill={PIE_COLORS[index % PIE_COLORS.length]}
+                fill={getPieChartColor(index)}
               />
             ))}
           </Pie>

@@ -8,7 +8,7 @@
 
 1. Chrome → `chrome://extensions` → Developer mode → Load unpacked → `extensions/btw-client-scrape`.
 2. Після кожного оновлення натисни Reload unpacked. Поточна версія `1.3.8`.
-3. Пульт — `/sku/client-scrape` (роль ADMIN). Вкладка SPA має лишатися відкритою на час прогону.
+3. Пульт — `/sku/client-scrape` (роль PRIME). Вкладка SPA має лишатися відкритою на час прогону.
 4. Popup показує лише статус вкладок konk.
 
 ## Поведінка

@@ -28,8 +28,8 @@ export function KonkContainer({ konk }: KonkContainerProps) {
   const prods = prodsQuery.data?.data ?? [];
 
   const isAirKonk = konk.name.toLowerCase() === "air";
-  const showAirClientSlices = canViewSkuCatalog && isAirKonk;
-  const showAirClientSkugrFill = canViewSkuCatalog && isAirKonk;
+  const showAirClientSlices = isAirKonk && hasRole(RoleType.PRIME);
+  const showAirClientSkugrFill = isAirKonk && hasRole(RoleType.PRIME);
 
   return (
     <KonkContainerView

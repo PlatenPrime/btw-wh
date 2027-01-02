@@ -1,10 +1,13 @@
 import { Dialog } from "@/components/ui/dialog";
-import { useStartExcelJob } from "@/modules/excel-jobs";
-import { useCallback, useEffect, useState } from "react";
 import {
-  SkuStatisticsSkugrShareExcelDialogView,
-  type SkuStatisticsSkugrShareExcelExportSort,
-} from "./SkuStatisticsSkugrShareExcelDialogView";
+  DEFAULT_SKU_EXCEL_SORT_ORDER,
+  buildSkuExcelSortParams,
+  useStartExcelJob,
+  type SkuExcelSortByValue,
+  type SkuExcelSortOrder,
+} from "@/modules/excel-jobs";
+import { useCallback, useEffect, useState } from "react";
+import { SkuStatisticsSkugrShareExcelDialogView } from "./SkuStatisticsSkugrShareExcelDialogView";
 
 interface SkuStatisticsSkugrShareExcelDialogProps {
   skugrId: string;
@@ -22,8 +25,10 @@ export function SkuStatisticsSkugrShareExcelDialog({
   onOpenChange,
 }: SkuStatisticsSkugrShareExcelDialogProps) {
   const [internalOpen, setInternalOpen] = useState(false);
-  const [exportSort, setExportSort] =
-    useState<SkuStatisticsSkugrShareExcelExportSort>("default");
+  const [sortBy, setSortBy] = useState<SkuExcelSortByValue>("default");
+  const [sortOrder, setSortOrder] = useState<SkuExcelSortOrder>(
+    DEFAULT_SKU_EXCEL_SORT_ORDER,
+  );
   const [includeImages, setIncludeImages] = useState(true);
 
   const isControlled = controlledOpen !== undefined;
@@ -38,13 +43,6 @@ export function SkuStatisticsSkugrShareExcelDialog({
   const handleDownload = useCallback(async () => {
     if (!canSubmit) return;
 
-    const sortBy =
-      exportSort === "sales"
-        ? ("sales" as const)
-        : exportSort === "revenue"
-          ? ("revenue" as const)
-          : undefined;
-
     try {
       const job = await startJob({
         kind: "sku-skugr-skus-share",
@@ -52,7 +50,7 @@ export function SkuStatisticsSkugrShareExcelDialog({
           skugrId,
           dateFrom,
           dateTo,
-          ...(sortBy ? { sortBy } : {}),
+          ...buildSkuExcelSortParams(sortBy, sortOrder),
           ...(includeImages ? { includeImages: true } : {}),
         },
         title: includeImages
@@ -65,7 +63,8 @@ export function SkuStatisticsSkugrShareExcelDialog({
     }
   }, [
     canSubmit,
-    exportSort,
+    sortBy,
+    sortOrder,
     includeImages,
     skugrId,
     dateFrom,
@@ -80,7 +79,8 @@ export function SkuStatisticsSkugrShareExcelDialog({
 
   useEffect(() => {
     if (open) {
-      setExportSort("default");
+      setSortBy("default");
+      setSortOrder(DEFAULT_SKU_EXCEL_SORT_ORDER);
       setIncludeImages(true);
     }
   }, [open]);
@@ -90,8 +90,10 @@ export function SkuStatisticsSkugrShareExcelDialog({
       <SkuStatisticsSkugrShareExcelDialogView
         dateFrom={dateFrom}
         dateTo={dateTo}
-        exportSort={exportSort}
-        onExportSortChange={setExportSort}
+        sortBy={sortBy}
+        onSortByChange={setSortBy}
+        sortOrder={sortOrder}
+        onSortOrderChange={setSortOrder}
         includeImages={includeImages}
         onIncludeImagesChange={setIncludeImages}
         isExporting={isStarting}

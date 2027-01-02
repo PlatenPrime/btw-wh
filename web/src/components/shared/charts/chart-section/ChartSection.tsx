@@ -20,7 +20,7 @@ export function ChartSection({
   return (
     <Card
       variant="elevated"
-      className={cn("min-w-0 gap-4 overflow-hidden py-4", className)}
+      className={cn("h-full min-w-0 gap-4 overflow-hidden py-4", className)}
     >
       {title || toolbar ? (
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 px-4 pb-0">

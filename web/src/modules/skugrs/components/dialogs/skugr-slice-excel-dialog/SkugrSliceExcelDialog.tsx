@@ -1,7 +1,11 @@
 import { Dialog } from "@/components/ui/dialog";
 import {
+  DEFAULT_SKU_EXCEL_SORT_ORDER,
   DEFAULT_SKU_STOCK_EXCEL_METRICS,
+  buildSkuExcelSortParams,
   useStartExcelJob,
+  type SkuExcelSortByValue,
+  type SkuExcelSortOrder,
   type SkuStockExcelMetric,
 } from "@/modules/excel-jobs";
 import { format } from "date-fns";
@@ -35,6 +39,10 @@ export function SkugrSliceExcelDialog({
     () => [...DEFAULT_SKU_STOCK_EXCEL_METRICS],
   );
   const [includeImages, setIncludeImages] = useState(false);
+  const [sortBy, setSortBy] = useState<SkuExcelSortByValue>("default");
+  const [sortOrder, setSortOrder] = useState<SkuExcelSortOrder>(
+    DEFAULT_SKU_EXCEL_SORT_ORDER,
+  );
 
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : internalOpen;
@@ -57,6 +65,7 @@ export function SkugrSliceExcelDialog({
           dateFrom,
           dateTo,
           metrics: selectedMetrics,
+          ...buildSkuExcelSortParams(sortBy, sortOrder),
           ...(includeImages ? { includeImages: true } : {}),
         },
         title: "Skugr: залишки",
@@ -70,6 +79,8 @@ export function SkugrSliceExcelDialog({
     dateRange,
     selectedMetrics,
     includeImages,
+    sortBy,
+    sortOrder,
     startJob,
     handleOpenChange,
   ]);
@@ -83,6 +94,8 @@ export function SkugrSliceExcelDialog({
       setDateRange(getDefaultDateRange());
       setSelectedMetrics([...DEFAULT_SKU_STOCK_EXCEL_METRICS]);
       setIncludeImages(false);
+      setSortBy("default");
+      setSortOrder(DEFAULT_SKU_EXCEL_SORT_ORDER);
     }
   }, [open]);
 
@@ -95,6 +108,10 @@ export function SkugrSliceExcelDialog({
         onSelectedMetricsChange={setSelectedMetrics}
         includeImages={includeImages}
         onIncludeImagesChange={setIncludeImages}
+        sortBy={sortBy}
+        onSortByChange={setSortBy}
+        sortOrder={sortOrder}
+        onSortOrderChange={setSortOrder}
         isDownloading={isStarting}
         onDownload={handleDownload}
         onCancel={handleCancel}

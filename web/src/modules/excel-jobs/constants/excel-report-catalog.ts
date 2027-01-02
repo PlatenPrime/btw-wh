@@ -17,6 +17,7 @@ export const EXCEL_REPORT_FILE_IDS = [
   "invalid",
   "stock",
   "sales",
+  "share",
   "arts-export",
   "arts-export-with-stocks",
   "arts-export-keys",
@@ -42,6 +43,8 @@ export type ExcelReportRefinement =
   | "stock-metrics"
   | "sales-metrics"
   | "sales-sort"
+  | "stock-sort"
+  | "sort-order"
   | "skugr-ids"
   | "abc"
   | "sklad";
@@ -121,7 +124,29 @@ export const EXCEL_REPORT_CATALOG: readonly ExcelReportObjectDef[] = [
     id: "skugr",
     label: "Товарна група",
     identity: "skugr",
-    files: stockSalesFiles("sku-skugr-stock", "sku-skugr-sales"),
+    files: [
+      {
+        id: "stock",
+        label: "Залишки",
+        kind: "sku-skugr-stock",
+        period: "range",
+        refinements: ["stock-metrics", "stock-sort", "sort-order"],
+      },
+      {
+        id: "sales",
+        label: "Продажі",
+        kind: "sku-skugr-sales",
+        period: "range",
+        refinements: ["sales-metrics", "sales-sort", "sort-order"],
+      },
+      {
+        id: "share",
+        label: "Частки",
+        kind: "sku-skugr-skus-share",
+        period: "range",
+        refinements: ["sales-sort", "sort-order"],
+      },
+    ],
   },
   {
     id: "konk-sku",

@@ -106,6 +106,8 @@ type JourneyAckStep = {
     | "stock-metrics"
     | "sales-metrics"
     | "sales-sort"
+    | "stock-sort"
+    | "sort-order"
     | "skugr-ids"
     | "abc"
     | "sklad"
@@ -113,6 +115,7 @@ type JourneyAckStep = {
   id: string;
   prompt: string;
   mode?: "range" | "since";
+  allowTitleSort?: boolean;
   acked: boolean;
 };
 
@@ -172,6 +175,12 @@ const STOCK_SALES: readonly ExcelJourneyOption[] = [
   { id: "sales", label: "Продажі" },
 ];
 
+const SKUGR_MEASURES: readonly ExcelJourneyOption[] = [
+  { id: "stock", label: "Залишки" },
+  { id: "sales", label: "Продажі" },
+  { id: "share", label: "Частки" },
+];
+
 const CATALOG_FILES: readonly ExcelJourneyOption[] = [
   { id: "new-since", label: "Нові з дати" },
   { id: "invalid", label: "Невалідні" },
@@ -224,13 +233,14 @@ function ack(
   id: string,
   prompt: string,
   ackedIds: readonly string[],
-  mode?: "range" | "since",
+  extra?: { mode?: "range" | "since"; allowTitleSort?: boolean },
 ): JourneyAckStep {
   return {
     type,
     id,
     prompt,
-    mode,
+    mode: extra?.mode,
+    allowTitleSort: extra?.allowTitleSort,
     acked: ackedIds.includes(id),
   };
 }
@@ -292,7 +302,7 @@ function pushPeriod(
       "period",
       mode === "since" ? "З якої дати?" : "За який період?",
       input.acked,
-      mode,
+      { mode },
     ),
   );
 }
@@ -304,6 +314,9 @@ function pushStockSalesTail(
   extras?: {
     skugrIds?: boolean;
     salesSort?: boolean;
+    salesSortTitle?: boolean;
+    stockSort?: boolean;
+    sortOrder?: boolean;
     includeImages?: boolean;
   },
 ) {
@@ -317,15 +330,27 @@ function pushStockSalesTail(
     steps.push(
       ack("stock-metrics", "stock-metrics", "Які метрики?", input.acked),
     );
+    if (extras?.stockSort) {
+      steps.push(
+        ack("stock-sort", "stock-sort", "Як сортувати товари?", input.acked),
+      );
+    }
   } else {
     steps.push(
       ack("sales-metrics", "sales-metrics", "Які метрики?", input.acked),
     );
     if (extras?.salesSort) {
       steps.push(
-        ack("sales-sort", "sales-sort", "Як сортувати товари?", input.acked),
+        ack("sales-sort", "sales-sort", "Як сортувати товари?", input.acked, {
+          allowTitleSort: extras.salesSortTitle,
+        }),
       );
     }
+  }
+  if (extras?.sortOrder) {
+    steps.push(
+      ack("sort-order", "sort-order", "Який порядок сортування?", input.acked),
+    );
   }
   if (extras?.includeImages) {
     steps.push(
@@ -337,6 +362,24 @@ function pushStockSalesTail(
       ),
     );
   }
+}
+
+function pushSkugrShareTail(
+  steps: ExcelJourneyStep[],
+  input: ExcelJourneyInput,
+) {
+  pushPeriod(steps, input, "range");
+  steps.push(
+    ack("sales-sort", "sales-sort", "Як сортувати товари?", input.acked, {
+      allowTitleSort: true,
+    }),
+  );
+  steps.push(
+    ack("sort-order", "sort-order", "Який порядок сортування?", input.acked),
+  );
+  steps.push(
+    ack("include-images", "include-images", "Додати зображення?", input.acked),
+  );
 }
 
 export function resolveExcelJourney(
@@ -435,21 +478,36 @@ export function resolveExcelJourney(
     return steps;
   }
 
-  if (input.scope === "sku" || input.scope === "skugr") {
+  if (input.scope === "sku") {
     pushMeasure(steps, input, "Що порахувати?", STOCK_SALES);
     if (input.measure !== "stock" && input.measure !== "sales") return steps;
-    steps.push(
-      entityStep(
-        input,
-        input.scope === "sku" ? "sku" : "skugr",
-        input.scope === "sku" ? "Який товар?" : "Яка група?",
-        input.konk,
-      ),
-    );
-    const selectedId = input.scope === "sku" ? input.skuId : input.skugrId;
-    if (!selectedId) return steps;
+    steps.push(entityStep(input, "sku", "Який товар?", input.konk));
+    if (!input.skuId) return steps;
+    pushStockSalesTail(steps, input, input.measure);
+    return steps;
+  }
+
+  if (input.scope === "skugr") {
+    pushMeasure(steps, input, "Що порахувати?", SKUGR_MEASURES);
+    if (
+      input.measure !== "stock" &&
+      input.measure !== "sales" &&
+      input.measure !== "share"
+    ) {
+      return steps;
+    }
+    steps.push(entityStep(input, "skugr", "Яка група?", input.konk));
+    if (!input.skugrId) return steps;
+    if (input.measure === "share") {
+      pushSkugrShareTail(steps, input);
+      return steps;
+    }
     pushStockSalesTail(steps, input, input.measure, {
-      includeImages: input.scope === "skugr",
+      includeImages: true,
+      stockSort: input.measure === "stock",
+      salesSort: input.measure === "sales",
+      salesSortTitle: input.measure === "sales",
+      sortOrder: true,
     });
     return steps;
   }
@@ -488,6 +546,8 @@ export function isExcelJourneyStepComplete(step: ExcelJourneyStep): boolean {
     case "stock-metrics":
     case "sales-metrics":
     case "sales-sort":
+    case "stock-sort":
+    case "sort-order":
     case "skugr-ids":
     case "abc":
     case "sklad":
@@ -596,7 +656,9 @@ export function resolveJourneyLeaf(
   }
   if (
     input.scope === "skugr" &&
-    (input.measure === "stock" || input.measure === "sales")
+    (input.measure === "stock" ||
+      input.measure === "sales" ||
+      input.measure === "share")
   ) {
     return { objectId: "skugr", fileId: input.measure };
   }

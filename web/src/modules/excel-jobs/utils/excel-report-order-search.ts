@@ -23,7 +23,15 @@ import {
   SKU_STOCK_EXCEL_METRICS,
   type SkuStockExcelMetric,
 } from "@/modules/excel-jobs/types/sku-stock-excel-metrics";
-import type { ExcelSalesSort } from "@/modules/excel-jobs/utils/build-excel-job-request";
+import type {
+  ExcelSalesSort,
+  ExcelStockSort,
+} from "@/modules/excel-jobs/utils/build-excel-job-request";
+import {
+  DEFAULT_SKU_EXCEL_SORT_ORDER,
+  SKU_EXCEL_SORT_ORDERS,
+  type SkuExcelSortOrder,
+} from "@/modules/excel-jobs/types/sku-excel-sort";
 import { format, isValid, parse } from "date-fns";
 
 const ISO_DATE = "yyyy-MM-dd";
@@ -57,6 +65,8 @@ const OWNED_KEYS = [
   "stock",
   "sales",
   "sort",
+  "stockSort",
+  "sortOrder",
   "groups",
   "abc",
   "abcSort",
@@ -70,6 +80,8 @@ const ACK_IDS = [
   "stock-metrics",
   "sales-metrics",
   "sales-sort",
+  "stock-sort",
+  "sort-order",
   "skugr-ids",
   "abc",
   "sklad",
@@ -90,11 +102,13 @@ const ENTRIES = new Set(["search-skus", "pick-konk"]);
 
 const SCOPES = new Set(["catalog", "sku", "skugr", "konk-sku"]);
 
-const MEASURES = new Set(["stock", "sales", "new-since", "invalid"]);
+const MEASURES = new Set(["stock", "sales", "share", "new-since", "invalid"]);
 
 const ABC_LETTERS = new Set(["A", "B", "C", "D"]);
 const SKLADS = new Set<SkladCode>(["pogrebi", "merezhi"]);
-const SALES_SORTS = new Set<ExcelSalesSort>(["sales", "revenue"]);
+const SALES_SORTS = new Set<ExcelSalesSort>(["sales", "revenue", "title"]);
+const STOCK_SORTS = new Set<ExcelStockSort>(["stock", "title"]);
+const SORT_ORDERS = new Set<SkuExcelSortOrder>(SKU_EXCEL_SORT_ORDERS);
 
 function hasControlChar(value: string): boolean {
   for (let index = 0; index < value.length; index += 1) {
@@ -117,6 +131,8 @@ export interface ExcelReportOrderSearchState {
   stockMetrics: SkuStockExcelMetric[];
   salesMetrics: SkuSalesExcelMetric[];
   salesSort: ExcelSalesSort;
+  stockSort: ExcelStockSort;
+  sortOrder: SkuExcelSortOrder;
   skugrPicks: ExcelReportOrderGroupPick[];
   abc: string;
   sortByAbc: boolean;
@@ -140,6 +156,8 @@ export function createDefaultExcelReportOrderSearch(
     stockMetrics: [...DEFAULT_SKU_STOCK_EXCEL_METRICS],
     salesMetrics: [...DEFAULT_SKU_SALES_EXCEL_METRICS],
     salesSort: "default",
+    stockSort: "default",
+    sortOrder: DEFAULT_SKU_EXCEL_SORT_ORDER,
     skugrPicks: [],
     abc: "",
     sortByAbc: false,
@@ -179,6 +197,8 @@ export function parseExcelReportOrderSearch(
       defaults.salesMetrics,
     ),
     salesSort: readSalesSort(params.get("sort")),
+    stockSort: readStockSort(params.get("stockSort")),
+    sortOrder: readSortOrder(params.get("sortOrder")),
     skugrPicks: readGroups(params.get("groups")),
     abc: readAbc(params.get("abc")),
     sortByAbc: params.get("abcSort") === "1",
@@ -286,6 +306,18 @@ export function writeExcelReportOrderSearch(
     state.salesSort !== "default"
   ) {
     next.set("sort", state.salesSort);
+  }
+  if (
+    steps.some((step) => step.type === "stock-sort") &&
+    state.stockSort !== "default"
+  ) {
+    next.set("stockSort", state.stockSort);
+  }
+  if (
+    steps.some((step) => step.type === "sort-order") &&
+    state.sortOrder !== DEFAULT_SKU_EXCEL_SORT_ORDER
+  ) {
+    next.set("sortOrder", state.sortOrder);
   }
   if (
     steps.some((step) => step.type === "skugr-ids") &&
@@ -412,6 +444,20 @@ function readSalesSort(value: string | null): ExcelSalesSort {
   return SALES_SORTS.has(text as ExcelSalesSort)
     ? (text as ExcelSalesSort)
     : "default";
+}
+
+function readStockSort(value: string | null): ExcelStockSort {
+  const text = value?.trim() ?? "";
+  return STOCK_SORTS.has(text as ExcelStockSort)
+    ? (text as ExcelStockSort)
+    : "default";
+}
+
+function readSortOrder(value: string | null): SkuExcelSortOrder {
+  const text = value?.trim() ?? "";
+  return SORT_ORDERS.has(text as SkuExcelSortOrder)
+    ? (text as SkuExcelSortOrder)
+    : DEFAULT_SKU_EXCEL_SORT_ORDER;
 }
 
 function readAbc(value: string | null): string {

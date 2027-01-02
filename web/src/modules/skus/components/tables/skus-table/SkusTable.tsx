@@ -14,13 +14,15 @@ import { SkuTableRow } from "./SkuTableRow";
 
 interface SkusTableProps {
   skus: SkuDto[];
-  konks: KonkDto[];
+  /** Якщо задано `konks`, для кожного рядка конкурент шукається по `sku.konkName`. */
+  konk?: KonkDto | undefined;
+  konks?: KonkDto[];
   prods: ProdDto[];
 }
 
-export function SkusTable({ skus, konks, prods }: SkusTableProps) {
+export function SkusTable({ skus, konk, konks, prods }: SkusTableProps) {
   const konkByName = useMemo(
-    () => new Map(konks.map((konk) => [konk.name, konk])),
+    () => new Map((konks ?? []).map((item) => [item.name, item])),
     [konks],
   );
   const prodByName = useMemo(
@@ -46,7 +48,7 @@ export function SkusTable({ skus, konks, prods }: SkusTableProps) {
             <SkuTableRow
               key={sku._id}
               sku={sku}
-              konk={konkByName.get(sku.konkName)}
+              konk={konkByName.get(sku.konkName) ?? konk}
               prod={prodByName.get(sku.prodName)}
             />
           ))}

@@ -69,12 +69,16 @@ export function ProdContainer({ prod }: ProdContainerProps) {
                 persistView={false}
               />
             )}
-            SkeletonComponent={SkusContainerSkeleton}
+            SkeletonComponent={ProdCompetitorSkusListSkeleton}
           />
         ) : null}
       </ProdContainerView>
     </>
   );
+}
+
+function ProdCompetitorSkusListSkeleton() {
+  return <SkusContainerSkeleton persistView={false} />;
 }
 
 function resolveSelectedKonk(konks: KonkDto[], konkName: string) {

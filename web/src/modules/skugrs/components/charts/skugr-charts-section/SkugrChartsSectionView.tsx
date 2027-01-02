@@ -1,17 +1,19 @@
 import { ChartDateRangeToolbar } from "@/components/shared/charts/chart-date-range-toolbar/ChartDateRangeToolbar";
 import { ChartSection } from "@/components/shared/charts/chart-section/ChartSection";
+import { ChartSeriesChip } from "@/components/shared/charts/chart-series-chip/ChartSeriesChip";
+import { SALES_SERIES } from "@/components/shared/charts/sales-series";
 import { SalesRangeChartView } from "@/components/shared/charts/sales-range-chart";
 import { SliceRangeChartView } from "@/components/shared/charts/slice-range-chart";
 import { DataRefetchOverlay } from "@/components/shared/feedback/data-refetch-overlay/DataRefetchOverlay";
 import { ErrorDisplay } from "@/components/shared/errors";
 import { LoadingNoData } from "@/components/shared/feedback/loading-states";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import type {
   SalesRangeChartPoint,
   SliceRangeChartPoint,
 } from "@/types/charts-range";
 import { SkugrChartsSectionSkeleton } from "@/modules/skugrs/components/charts/skugr-charts-section/SkugrChartsSectionSkeleton";
+import { SkugrPeriodTotalsView } from "@/modules/skugrs/components/charts/skugr-period-totals";
+import type { SkugrPeriodDelta } from "@/modules/skugrs/utils/resolveSkugrPeriodComparison";
 
 type SkugrChartsSectionViewToolbarProps = {
   dateFrom: string;
@@ -31,6 +33,15 @@ type SkugrChartsSectionViewProps =
       phase: "ready";
       sliceItems: SliceRangeChartPoint[];
       salesItems: SalesRangeChartPoint[];
+      currentStock: number;
+      stockChange: number;
+      sales: number;
+      revenue: number;
+      stockSeries: readonly number[];
+      salesSeries: readonly number[];
+      revenueSeries: readonly number[];
+      salesDelta: SkugrPeriodDelta | null;
+      revenueDelta: SkugrPeriodDelta | null;
       showSales: boolean;
       onShowSalesChange: (value: boolean) => void;
       showRevenue: boolean;
@@ -72,61 +83,60 @@ export function SkugrChartsSectionView(props: SkugrChartsSectionViewProps) {
           isFetching={props.isFetching}
           isLoading={props.isLoading}
         >
-          <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
-            <ChartSection title="Динаміка залишків (група)">
-              <SliceRangeChartView
-                data={props.sliceItems}
-                showStock
-                showPrice={false}
-              />
-            </ChartSection>
-            <ChartSection
-              title="Динаміка продаж (група)"
-              toolbar={
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      id="skugr-sales-chart-show-sales"
-                      checked={props.showSales}
-                      onCheckedChange={props.onShowSalesChange}
-                      className="data-[state=checked]:bg-[color:var(--chart-6)]"
-                    />
-                    <Label
-                      htmlFor="skugr-sales-chart-show-sales"
-                      className="text-muted-foreground cursor-pointer text-sm"
+          <div className="grid gap-3">
+            <SkugrPeriodTotalsView
+              currentStock={props.currentStock}
+              stockChange={props.stockChange}
+              sales={props.sales}
+              revenue={props.revenue}
+              stockSeries={props.stockSeries}
+              salesSeries={props.salesSeries}
+              revenueSeries={props.revenueSeries}
+              salesDelta={props.salesDelta}
+              revenueDelta={props.revenueDelta}
+            />
+            <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
+              <ChartSection title="Динаміка залишків">
+                <SliceRangeChartView
+                  data={props.sliceItems}
+                  showStock
+                  showPrice={false}
+                />
+              </ChartSection>
+              <ChartSection
+                title="Динаміка продаж"
+                toolbar={
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ChartSeriesChip
+                      pressed={props.showSales}
+                      onPressedChange={props.onShowSalesChange}
+                      color={SALES_SERIES.sales.color}
                     >
                       Продажі (шт)
-                    </Label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      id="skugr-sales-chart-show-revenue"
-                      checked={props.showRevenue}
-                      onCheckedChange={props.onShowRevenueChange}
-                      className="data-[state=checked]:bg-[color:var(--chart-7)]"
-                    />
-                    <Label
-                      htmlFor="skugr-sales-chart-show-revenue"
-                      className="text-muted-foreground cursor-pointer text-sm"
+                    </ChartSeriesChip>
+                    <ChartSeriesChip
+                      pressed={props.showRevenue}
+                      onPressedChange={props.onShowRevenueChange}
+                      color={SALES_SERIES.revenue.color}
                     >
                       Виручка (грн)
-                    </Label>
+                    </ChartSeriesChip>
                   </div>
-                </div>
-              }
-            >
-              {props.showSalesChart ? (
-                <SalesRangeChartView
-                  data={props.salesItems}
-                  showSales={props.showSales}
-                  showRevenue={props.showRevenue}
-                />
-              ) : (
-                <div className="text-muted-foreground rounded-md border border-dashed p-4 text-center text-sm">
-                  Увімкніть хоча б одну серію: Продажі або Виручка.
-                </div>
-              )}
-            </ChartSection>
+                }
+              >
+                {props.showSalesChart ? (
+                  <SalesRangeChartView
+                    data={props.salesItems}
+                    showSales={props.showSales}
+                    showRevenue={props.showRevenue}
+                  />
+                ) : (
+                  <div className="text-muted-foreground rounded-md border border-dashed p-4 text-center text-sm">
+                    Увімкніть хоча б одну серію: Продажі або Виручка.
+                  </div>
+                )}
+              </ChartSection>
+            </div>
           </div>
         </DataRefetchOverlay>
       ) : null}

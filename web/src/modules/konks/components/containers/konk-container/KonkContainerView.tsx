@@ -19,9 +19,9 @@ interface KonkContainerViewProps {
   konk: KonkDto;
   /** Список SKU та фільтри — API ≥ ADMIN */
   showSkuCatalogSection?: boolean;
-  /** Секція клієнтського дозаповнення Air-зрізів — лише для konk.name === "air", ≥ ADMIN */
+  /** Секція клієнтського дозаповнення Air-зрізів — лише для konk.name === "air", PRIME */
   showAirClientSlices?: boolean;
-  /** Секція клієнтського refill товарних груп Air — лише для konk.name === "air", ≥ ADMIN */
+  /** Секція клієнтського refill товарних груп Air — лише для konk.name === "air", PRIME */
   showAirClientSkugrFill?: boolean;
   prods: ProdDto[];
   skuPage: number;

@@ -1,4 +1,4 @@
-import { SelectLimit } from "@/components/shared/controls";
+import { ListViewModeToggle, SelectLimit } from "@/components/shared/controls";
 import {
   Select,
   SelectContent,
@@ -7,6 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EntityLabel } from "@/components/shared/entities/entity-label";
+import { useListViewMode } from "@/hooks/useListViewMode";
 import type { ProdDto } from "@/modules/prods/api/types";
 
 interface KonkSkusControlsProps {
@@ -24,6 +25,8 @@ export function KonkSkusControls({
   limit,
   setLimit,
 }: KonkSkusControlsProps) {
+  const { viewMode, setViewMode } = useListViewMode("skus");
+
   return (
     <div className="flex flex-wrap items-center gap-2 lg:justify-end">
       <Select
@@ -55,6 +58,7 @@ export function KonkSkusControls({
         limit={limit}
         setLimit={setLimit}
       />
+      <ListViewModeToggle value={viewMode} onChange={setViewMode} />
     </div>
   );
 }

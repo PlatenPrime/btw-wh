@@ -9,6 +9,7 @@ import {
   Eraser,
   FileDown,
   Pencil,
+  Percent,
   RefreshCw,
   Trash,
   Trash2,
@@ -28,6 +29,7 @@ export function SkugrDetailHeaderActions({
   const { hasRole } = useAuth();
   const [sliceExcelDialogOpen, setSliceExcelDialogOpen] = useState(false);
   const [salesExcelDialogOpen, setSalesExcelDialogOpen] = useState(false);
+  const [shareExcelDialogOpen, setShareExcelDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [fillDialogOpen, setFillDialogOpen] = useState(false);
   const [runSlicesTodayDialogOpen, setRunSlicesTodayDialogOpen] =
@@ -74,41 +76,17 @@ export function SkugrDetailHeaderActions({
     setSalesExcelDialogOpen(true);
   }, []);
 
+  const openShareExcelDialog = useCallback(() => {
+    setShareExcelDialogOpen(true);
+  }, []);
+
   const handleDeleteSuccess = useCallback(() => {
     navigate("/sku/skugrs");
   }, [navigate]);
 
   const headerActions = useMemo<HeaderAction[]>(() => {
     const actions: HeaderAction[] = [];
-    if (canExportExcel) {
-      actions.push(
-        {
-          id: "skugr-slice-excel",
-          label: "Скачати Excel залишків",
-          icon: FileDown,
-          iconColor: "green",
-          variant: "default",
-          onClick: openSliceExcelDialog,
-        },
-        {
-          id: "skugr-sales-excel",
-          label: "Скачати Excel продажів",
-          icon: TrendingUp,
-          iconColor: "green",
-          variant: "default",
-          onClick: openSalesExcelDialog,
-        },
-      );
-    }
     if (canAdmin) {
-      actions.push({
-        id: "edit-skugr",
-        label: "Редагувати",
-        icon: Pencil,
-        iconColor: "sky",
-        variant: "default",
-        onClick: openEditDialog,
-      });
       if (showServerFill) {
         actions.push({
           id: "fill-skugr-skus",
@@ -119,6 +97,15 @@ export function SkugrDetailHeaderActions({
           onClick: openFillDialog,
         });
       }
+      actions.push({
+        id: "edit-skugr",
+        label: "Редагувати",
+        icon: Pencil,
+        iconColor: "sky",
+        variant: "default",
+        onClick: openEditDialog,
+      });
+
       actions.push({
         id: "run-skugr-slices-today",
         label: "Провести зрізи на сьогодні",
@@ -135,6 +122,34 @@ export function SkugrDetailHeaderActions({
         variant: "destructive",
         onClick: openClearSkusDialog,
       });
+    }
+    if (canExportExcel) {
+      actions.push(
+        {
+          id: "skugr-slice-excel",
+          label: "Excel залишків",
+          icon: FileDown,
+          iconColor: "green",
+          variant: "default",
+          onClick: openSliceExcelDialog,
+        },
+        {
+          id: "skugr-sales-excel",
+          label: "Excel продажів",
+          icon: TrendingUp,
+          iconColor: "green",
+          variant: "default",
+          onClick: openSalesExcelDialog,
+        },
+        {
+          id: "skugr-share-excel",
+          label: "Excel часток",
+          icon: Percent,
+          iconColor: "green",
+          variant: "default",
+          onClick: openShareExcelDialog,
+        },
+      );
     }
     if (canDelete) {
       actions.push(
@@ -164,6 +179,7 @@ export function SkugrDetailHeaderActions({
     showServerFill,
     openSliceExcelDialog,
     openSalesExcelDialog,
+    openShareExcelDialog,
     openEditDialog,
     openFillDialog,
     openRunSlicesTodayDialog,
@@ -181,6 +197,8 @@ export function SkugrDetailHeaderActions({
       onSliceExcelDialogOpenChange={setSliceExcelDialogOpen}
       salesExcelDialogOpen={salesExcelDialogOpen}
       onSalesExcelDialogOpenChange={setSalesExcelDialogOpen}
+      shareExcelDialogOpen={shareExcelDialogOpen}
+      onShareExcelDialogOpenChange={setShareExcelDialogOpen}
       editDialogOpen={editDialogOpen}
       onEditDialogOpenChange={setEditDialogOpen}
       fillDialogOpen={fillDialogOpen}

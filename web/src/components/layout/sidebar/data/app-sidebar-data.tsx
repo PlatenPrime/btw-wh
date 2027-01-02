@@ -274,7 +274,7 @@ export const appSidebarData: { navMain: AppSidebarNavGroup[] } = {
           title: "Клієнтський зріз",
           url: "/sku/client-scrape",
           iconName: "MonitorSmartphone",
-          allowedRoles: [RoleType.ADMIN],
+          allowedRoles: [RoleType.PRIME],
         },
         {
           title: "Зрізи Btrade",

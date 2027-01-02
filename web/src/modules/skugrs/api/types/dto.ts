@@ -206,7 +206,14 @@ export interface SkugrDailySummaryItem {
   revenue: number;
 }
 
+export interface SkugrDailySummaryTotals {
+  sales: number;
+  revenue: number;
+  stockChange: number;
+}
+
 export interface SkugrDailySummaryResponseDto {
   message: string;
   data: SkugrDailySummaryItem[];
+  totals?: SkugrDailySummaryTotals;
 }

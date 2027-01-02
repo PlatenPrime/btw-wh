@@ -17,6 +17,7 @@ export const typography = {
   label: "text-xs text-muted-foreground leading-none",
   value: "text-sm font-medium leading-snug text-foreground",
   metric: "text-lg font-semibold leading-tight",
+  metricHero: "text-2xl font-semibold leading-tight tabular-nums",
   formLabel: "text-sm font-medium leading-tight",
   formHint: "text-xs text-muted-foreground leading-snug",
   formError: "text-destructive text-sm font-medium leading-5",

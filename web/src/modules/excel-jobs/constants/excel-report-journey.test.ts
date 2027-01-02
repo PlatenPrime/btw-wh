@@ -144,6 +144,8 @@ describe("resolveExcelJourney", () => {
     skugr = answerJourneyChoice(skugr, "measure", "stock").input;
     skugr = { ...skugr, skugrId: "g1", skugrTitle: "Група" };
     expect(ids(skugr)).toContain("include-images");
+    expect(ids(skugr)).toContain("stock-sort");
+    expect(ids(skugr)).toContain("sort-order");
 
     let one = answerJourneyChoice(createEmptyJourney(), "world", "konk").input;
     one = answerJourneyChoice(one, "entry", "pick-konk").input;
@@ -152,6 +154,54 @@ describe("resolveExcelJourney", () => {
     one = answerJourneyChoice(one, "measure", "sales").input;
     one = { ...one, skuId: "sku-1", skuTitle: "Дриль" };
     expect(ids(one)).not.toContain("include-images");
+    expect(ids(one)).not.toContain("sales-sort");
+  });
+
+  it("offers skugr share without metrics and with title sort", () => {
+    let skugr = answerJourneyChoice(
+      createEmptyJourney(),
+      "world",
+      "konk",
+    ).input;
+    skugr = answerJourneyChoice(skugr, "entry", "pick-konk").input;
+    skugr = { ...skugr, konk: "rozetka" };
+    skugr = answerJourneyChoice(skugr, "scope", "skugr").input;
+    const measure = resolveExcelJourney(skugr).find(
+      (step) => step.id === "measure",
+    );
+    expect(measure?.type).toBe("choice");
+    if (measure?.type === "choice") {
+      expect(measure.options.map((option) => option.id)).toEqual([
+        "stock",
+        "sales",
+        "share",
+      ]);
+    }
+    skugr = answerJourneyChoice(skugr, "measure", "share").input;
+    skugr = { ...skugr, skugrId: "g1", skugrTitle: "Група" };
+    expect(ids(skugr)).toEqual([
+      "world",
+      "entry",
+      "konk",
+      "scope",
+      "measure",
+      "entity",
+      "period",
+      "sales-sort",
+      "sort-order",
+      "include-images",
+    ]);
+    const sortStep = resolveExcelJourney(skugr).find(
+      (step) => step.id === "sales-sort",
+    );
+    expect(sortStep?.type).toBe("sales-sort");
+    if (sortStep?.type === "sales-sort") {
+      expect(sortStep.allowTitleSort).toBe(true);
+    }
+    expect(resolveJourneyLeaf(skugr)).toEqual({
+      objectId: "skugr",
+      fileId: "share",
+    });
   });
 
   it("drops the tail when an earlier answer changes", () => {

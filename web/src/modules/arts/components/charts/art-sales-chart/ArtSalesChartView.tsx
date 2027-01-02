@@ -1,9 +1,9 @@
 import { DataRefetchOverlay } from "@/components/shared/feedback/data-refetch-overlay/DataRefetchOverlay";
+import { ChartSeriesChip } from "@/components/shared/charts/chart-series-chip/ChartSeriesChip";
+import { SALES_SERIES } from "@/components/shared/charts/sales-series";
 import { SalesRangeChartView } from "@/components/shared/charts/sales-range-chart";
 import { ART_CHART_PLOT_CLASS } from "@/modules/arts/components/charts/art-chart-plot-height";
 import type { SalesRangeChartPoint } from "@/types/charts-range";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
 export interface ArtSalesChartViewProps {
@@ -29,35 +29,21 @@ export function ArtSalesChartView({
 
   return (
     <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-2">
-          <Switch
-            id="art-sales-chart-show-sales"
-            checked={showSales}
-            onCheckedChange={onShowSalesChange}
-            className="data-[state=checked]:bg-[color:var(--chart-6)]"
-          />
-          <Label
-            htmlFor="art-sales-chart-show-sales"
-            className="text-muted-foreground cursor-pointer text-sm"
-          >
-            Продажі (шт)
-          </Label>
-        </div>
-        <div className="flex items-center gap-2">
-          <Switch
-            id="art-sales-chart-show-revenue"
-            checked={showRevenue}
-            onCheckedChange={onShowRevenueChange}
-            className="data-[state=checked]:bg-[color:var(--chart-7)]"
-          />
-          <Label
-            htmlFor="art-sales-chart-show-revenue"
-            className="text-muted-foreground cursor-pointer text-sm"
-          >
-            Виручка (грн)
-          </Label>
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <ChartSeriesChip
+          pressed={showSales}
+          onPressedChange={onShowSalesChange}
+          color={SALES_SERIES.sales.color}
+        >
+          Продажі (шт)
+        </ChartSeriesChip>
+        <ChartSeriesChip
+          pressed={showRevenue}
+          onPressedChange={onShowRevenueChange}
+          color={SALES_SERIES.revenue.color}
+        >
+          Виручка (грн)
+        </ChartSeriesChip>
       </div>
       <DataRefetchOverlay isFetching={isFetching} isLoading={isLoading}>
         {showChart ? (

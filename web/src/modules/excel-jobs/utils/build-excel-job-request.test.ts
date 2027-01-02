@@ -33,6 +33,8 @@ function draft(
     stockMetrics: [...SKU_STOCK_EXCEL_METRICS],
     salesMetrics: [...SKU_SALES_EXCEL_METRICS],
     salesSort: "default",
+    stockSort: "default",
+    sortOrder: "desc",
     skugrIds: [],
     abc: "",
     sortByAbc: false,
@@ -130,6 +132,75 @@ describe("buildExcelJobRequest", () => {
     ).toMatchObject({
       skugrId: "cccccccccccccccccccccccc",
       includeImages: true,
+    });
+  });
+
+  it("sends skugr sort params only when sortBy is set", () => {
+    expect(
+      buildExcelJobRequest(
+        draft({
+          objectId: "skugr",
+          fileId: "sales",
+          skugrId: "cccccccccccccccccccccccc",
+          skugrTitle: "Група",
+        }),
+      )?.params,
+    ).not.toHaveProperty("sortBy");
+
+    expect(
+      buildExcelJobRequest(
+        draft({
+          objectId: "skugr",
+          fileId: "sales",
+          skugrId: "cccccccccccccccccccccccc",
+          salesSort: "title",
+          sortOrder: "asc",
+        }),
+      )?.params,
+    ).toMatchObject({
+      sortBy: "title",
+      sortOrder: "asc",
+    });
+
+    expect(
+      buildExcelJobRequest(
+        draft({
+          objectId: "skugr",
+          fileId: "stock",
+          skugrId: "cccccccccccccccccccccccc",
+          stockSort: "stock",
+        }),
+      )?.params,
+    ).toMatchObject({
+      sortBy: "stock",
+      sortOrder: "desc",
+    });
+  });
+
+  it("builds skugr share with optional sort and images", () => {
+    expect(
+      buildExcelJobRequest(
+        draft({
+          objectId: "skugr",
+          fileId: "share",
+          skugrId: "cccccccccccccccccccccccc",
+          skugrTitle: "Група",
+          salesSort: "revenue",
+          sortOrder: "desc",
+          includeImages: true,
+        }),
+      ),
+    ).toEqual({
+      kind: "sku-skugr-skus-share",
+      params: {
+        skugrId: "cccccccccccccccccccccccc",
+        dateFrom: "2026-10-01",
+        dateTo: "2026-10-29",
+        sortBy: "revenue",
+        sortOrder: "desc",
+        includeImages: true,
+      },
+      title: "Skugr: частки SKU · Група",
     });
   });
 

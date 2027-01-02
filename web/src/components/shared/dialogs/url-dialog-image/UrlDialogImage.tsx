@@ -10,6 +10,8 @@ interface UrlDialogImageProps {
   alt: string;
   /** Классы для области превью (размеры, скругление). */
   previewClassName?: string;
+  /** Классы для самого изображения внутри превью. */
+  imageClassName?: string;
   fallbackSrc?: string;
 }
 
@@ -21,6 +23,7 @@ export function UrlDialogImage({
   imageUrl,
   alt,
   previewClassName,
+  imageClassName,
   fallbackSrc = URL_DIALOG_IMAGE_FALLBACK,
 }: UrlDialogImageProps) {
   const src = imageUrl.trim();
@@ -40,7 +43,7 @@ export function UrlDialogImage({
             src={src}
             alt={alt}
             fallbackSrc={fallbackSrc}
-            className="size-full object-cover"
+            className={cn("size-full object-cover", imageClassName)}
             loading="lazy"
           />
         </button>

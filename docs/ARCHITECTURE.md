@@ -292,7 +292,7 @@ export function useArtsQuery({ page, limit, search, ... }: UseArtsQueryParams) {
 | Категория | Содержимое |
 |-----------|------------|
 | `actions/` | `action-button/`, `card-actions/` |
-| `cards/` | `GridTileCard`, `ListRowCard`, `DetailPanelCard` |
+| `cards/` | `GridTileCard`, `CatalogGridCard`, `ListRowCard`, `DetailPanelCard` |
 | `charts/` | Range-графики, `ChartSection`, `ChartDateRangeToolbar` |
 | `controls/` | Entity selects, `SelectLimit`, `PaginationControls` |
 | `date/` | `CalendarDate`, `DateNavigation` |

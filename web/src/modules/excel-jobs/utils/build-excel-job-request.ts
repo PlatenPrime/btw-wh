@@ -14,14 +14,17 @@ import {
 } from "@/modules/excel-jobs/constants/excel-report-catalog";
 import type { SkuSalesExcelMetric } from "@/modules/excel-jobs/types/sku-sales-excel-metrics";
 import type { SkuStockExcelMetric } from "@/modules/excel-jobs/types/sku-stock-excel-metrics";
+import type { SkuExcelSortOrder } from "@/modules/excel-jobs/types/sku-excel-sort";
 import { getExcelJobKindLabel } from "@/modules/excel-jobs/utils/labels";
 
 import {
   buildSkuSelectionScopeParams,
   withIncludeImages,
 } from "@/modules/excel-jobs/utils/build-sku-selection-params";
+import { buildSkuExcelSortParams } from "@/modules/excel-jobs/utils/sku-excel-sort-params";
 
-export type ExcelSalesSort = "default" | "sales" | "revenue";
+export type ExcelSalesSort = "default" | "sales" | "revenue" | "title";
+export type ExcelStockSort = "default" | "stock" | "title";
 
 export interface ExcelReportOrderDraft {
   objectId: ExcelReportObject | "";
@@ -46,6 +49,8 @@ export interface ExcelReportOrderDraft {
   stockMetrics: readonly SkuStockExcelMetric[];
   salesMetrics: readonly SkuSalesExcelMetric[];
   salesSort: ExcelSalesSort;
+  stockSort: ExcelStockSort;
+  sortOrder: SkuExcelSortOrder;
   skugrIds: readonly string[];
   abc: string;
   sortByAbc: boolean;
@@ -226,6 +231,7 @@ function buildParams(
         withRange(draft, {
           skugrId: draft.skugrId,
           metrics: [...draft.stockMetrics],
+          ...buildSkuExcelSortParams(draft.stockSort, draft.sortOrder),
         }),
       );
     case "sku-skugr-sales":
@@ -235,6 +241,7 @@ function buildParams(
         withRange(draft, {
           skugrId: draft.skugrId,
           metrics: [...draft.salesMetrics],
+          ...buildSkuExcelSortParams(draft.salesSort, draft.sortOrder),
         }),
       );
     case "sku-skugr-skus-share":
@@ -243,7 +250,7 @@ function buildParams(
         draft,
         withRange(draft, {
           skugrId: draft.skugrId,
-          ...(draft.salesSort === "default" ? {} : { sortBy: draft.salesSort }),
+          ...buildSkuExcelSortParams(draft.salesSort, draft.sortOrder),
         }),
       );
     case "sku-konk-stock":
@@ -269,9 +276,9 @@ function buildParams(
             konk: draft.konk,
             prod: draft.prod,
             metrics: [...draft.salesMetrics],
-            ...(draft.salesSort === "default"
-              ? {}
-              : { sortBy: draft.salesSort }),
+            ...(draft.salesSort === "sales" || draft.salesSort === "revenue"
+              ? { sortBy: draft.salesSort }
+              : {}),
           }),
         ),
       );

@@ -1,3 +1,4 @@
+import { SLICE_SERIES } from "@/components/shared/charts/sales-series";
 import {
   ChartContainer,
   ChartTooltip,
@@ -6,6 +7,7 @@ import {
 } from "@/components/ui/chart";
 import type { ArtStockChartDay } from "@/modules/arts/api/types/art-reports";
 import { ART_CHART_PLOT_CLASS } from "@/modules/arts/components/charts/art-chart-plot-height";
+import { formatChartAxisNumber, readChartCssColor } from "@/lib/chart-format";
 import { cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import { useLayoutEffect, useState } from "react";
@@ -14,7 +16,7 @@ import { CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
 const chartConfig = {
   quantity: {
     label: "Залишок ",
-    color: "var(--chart-1)",
+    color: SLICE_SERIES.stock.color,
   },
 } satisfies ChartConfig;
 
@@ -31,13 +33,9 @@ function formatDateTick(value: string): string {
 }
 
 function getChartColor(): string {
-  if (typeof document === "undefined") {
-    return "oklch(0.58 0.17 277)";
-  }
-  const root = document.documentElement;
-  return (
-    getComputedStyle(root).getPropertyValue("--chart-1").trim() ||
-    "oklch(0.58 0.17 277)"
+  return readChartCssColor(
+    SLICE_SERIES.stock.token,
+    SLICE_SERIES.stock.fallback,
   );
 }
 
@@ -72,7 +70,7 @@ export function ArtStockChartView({ data }: ArtStockChartViewProps) {
           <YAxis
             tickLine={false}
             axisLine={false}
-            tickFormatter={(v) => String(v)}
+            tickFormatter={formatChartAxisNumber}
           />
           <ChartTooltip
             content={

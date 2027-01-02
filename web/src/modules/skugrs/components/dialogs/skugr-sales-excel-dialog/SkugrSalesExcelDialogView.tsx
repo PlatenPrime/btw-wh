@@ -7,7 +7,11 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import {
   IncludeImagesControl,
+  SKU_SKUGR_SALES_EXCEL_SORT_OPTIONS,
+  SkuExcelSortControl,
   SkuSalesExcelMetricsControl,
+  type SkuExcelSortByValue,
+  type SkuExcelSortOrder,
   type SkuSalesExcelMetric,
 } from "@/modules/excel-jobs";
 import type { DateRange } from "react-day-picker";
@@ -20,6 +24,10 @@ interface SkugrSalesExcelDialogViewProps {
   onSelectedMetricsChange: (metrics: SkuSalesExcelMetric[]) => void;
   includeImages: boolean;
   onIncludeImagesChange: (value: boolean) => void;
+  sortBy: SkuExcelSortByValue;
+  onSortByChange: (value: SkuExcelSortByValue) => void;
+  sortOrder: SkuExcelSortOrder;
+  onSortOrderChange: (value: SkuExcelSortOrder) => void;
   isExporting: boolean;
   onDownload: () => void;
   onCancel: () => void;
@@ -32,6 +40,10 @@ export function SkugrSalesExcelDialogView({
   onSelectedMetricsChange,
   includeImages,
   onIncludeImagesChange,
+  sortBy,
+  onSortByChange,
+  sortOrder,
+  onSortOrderChange,
   isExporting,
   onDownload,
   onCancel,
@@ -42,7 +54,7 @@ export function SkugrSalesExcelDialogView({
   const hasMetrics = selectedMetrics.length > 0;
 
   return (
-    <DialogContent className="sm:max-w-[425px]">
+    <DialogContent className="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>Експорт Excel продаж товарної групи</DialogTitle>
       </DialogHeader>
@@ -55,6 +67,15 @@ export function SkugrSalesExcelDialogView({
           value={selectedMetrics}
           onChange={onSelectedMetricsChange}
           disabled={isExporting}
+        />
+        <SkuExcelSortControl
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          options={SKU_SKUGR_SALES_EXCEL_SORT_OPTIONS}
+          onSortByChange={onSortByChange}
+          onSortOrderChange={onSortOrderChange}
+          disabled={isExporting}
+          idPrefix="skugr-sales-excel"
         />
         <IncludeImagesControl
           checked={includeImages}

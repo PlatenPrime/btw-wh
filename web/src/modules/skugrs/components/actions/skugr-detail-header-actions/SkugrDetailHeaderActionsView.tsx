@@ -5,6 +5,7 @@ import { DeleteSkugrWithSkusDialog } from "@/modules/skugrs/components/dialogs/d
 import { FillSkugrSkusDialog } from "@/modules/skugrs/components/dialogs/fill-skugr-skus-dialog/FillSkugrSkusDialog";
 import { RunSkugrSlicesTodayDialog } from "@/modules/skugrs/components/dialogs/run-skugr-slices-today-dialog";
 import { SkugrSalesExcelDialog } from "@/modules/skugrs/components/dialogs/skugr-sales-excel-dialog";
+import { SkugrShareExcelDialog } from "@/modules/skugrs/components/dialogs/skugr-share-excel-dialog";
 import { SkugrSliceExcelDialog } from "@/modules/skugrs/components/dialogs/skugr-slice-excel-dialog";
 import { UpdateSkugrDialog } from "@/modules/skugrs/components/dialogs/update-skugr-dialog/UpdateSkugrDialog";
 
@@ -14,6 +15,8 @@ interface SkugrDetailHeaderActionsViewProps {
   onSliceExcelDialogOpenChange: (open: boolean) => void;
   salesExcelDialogOpen: boolean;
   onSalesExcelDialogOpenChange: (open: boolean) => void;
+  shareExcelDialogOpen: boolean;
+  onShareExcelDialogOpenChange: (open: boolean) => void;
   editDialogOpen: boolean;
   onEditDialogOpenChange: (open: boolean) => void;
   fillDialogOpen: boolean;
@@ -36,6 +39,8 @@ export function SkugrDetailHeaderActionsView({
   onSliceExcelDialogOpenChange,
   salesExcelDialogOpen,
   onSalesExcelDialogOpenChange,
+  shareExcelDialogOpen,
+  onShareExcelDialogOpenChange,
   editDialogOpen,
   onEditDialogOpenChange,
   fillDialogOpen,
@@ -62,6 +67,11 @@ export function SkugrDetailHeaderActionsView({
         skugrId={skugr._id}
         open={salesExcelDialogOpen}
         onOpenChange={onSalesExcelDialogOpenChange}
+      />
+      <SkugrShareExcelDialog
+        skugrId={skugr._id}
+        open={shareExcelDialogOpen}
+        onOpenChange={onShareExcelDialogOpenChange}
       />
       <UpdateSkugrDialog
         skugr={skugr}

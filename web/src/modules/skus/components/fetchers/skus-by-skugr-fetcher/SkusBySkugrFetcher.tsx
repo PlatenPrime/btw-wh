@@ -3,8 +3,9 @@ import { ErrorDisplay } from "@/components/shared/errors";
 import { LoadingNoData } from "@/components/shared/feedback/loading-states";
 import { SearchFiltersLayout } from "@/components/shared/search/search-filters-layout";
 import { SearchPanel } from "@/components/shared/search/search-panel/SearchPanel";
-import { SelectLimit } from "@/components/shared/controls";
+import { ListViewModeToggle, SelectLimit } from "@/components/shared/controls";
 import { SurfaceSection } from "@/components/shared/layout";
+import { useListViewMode } from "@/hooks/useListViewMode";
 import { useKonksQuery } from "@/modules/konks/api/hooks/queries/useKonksQuery";
 import { useProdsQuery } from "@/modules/prods/api/hooks/queries/useProdsQuery";
 import { useSkugrPageByIdQuery } from "@/modules/skugrs/api/hooks/queries/useSkugrPageByIdQuery";
@@ -32,6 +33,7 @@ export function SkusBySkugrFetcher({ skugrId }: SkusBySkugrFetcherProps) {
   const konksQuery = useKonksQuery();
   const prodsQuery = useProdsQuery();
   const prods = prodsQuery.data?.data ?? [];
+  const { viewMode, setViewMode } = useListViewMode("skus");
 
   const skugrMeta = skugrMetaQuery.data?.data;
   const konk = useMemo(() => {
@@ -91,6 +93,7 @@ export function SkusBySkugrFetcher({ skugrId }: SkusBySkugrFetcherProps) {
               limit={grLimit}
               setLimit={setGrLimit}
             />
+            <ListViewModeToggle value={viewMode} onChange={setViewMode} />
           </div>
         }
       />

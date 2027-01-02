@@ -28,7 +28,7 @@ export function SkugrContainer({ skugr }: SkugrContainerProps) {
   }, [prodsQuery.data, skugr.prodName]);
 
   const showAirFill =
-    skugr.konkName.toLowerCase() === "air" && hasRole(RoleType.ADMIN);
+    skugr.konkName.toLowerCase() === "air" && hasRole(RoleType.PRIME);
 
   return (
     <div className="grid gap-4">

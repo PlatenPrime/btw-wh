@@ -5,25 +5,21 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { IncludeImagesControl } from "@/modules/excel-jobs";
+  IncludeImagesControl,
+  SKU_SKUGR_SALES_EXCEL_SORT_OPTIONS,
+  SkuExcelSortControl,
+  type SkuExcelSortByValue,
+  type SkuExcelSortOrder,
+} from "@/modules/excel-jobs";
 import { typography } from "@/lib/typography";
-
-export type SkuStatisticsSkugrShareExcelExportSort =
-  | "default"
-  | "sales"
-  | "revenue";
 
 interface SkuStatisticsSkugrShareExcelDialogViewProps {
   dateFrom: string;
   dateTo: string;
-  exportSort: SkuStatisticsSkugrShareExcelExportSort;
-  onExportSortChange: (value: SkuStatisticsSkugrShareExcelExportSort) => void;
+  sortBy: SkuExcelSortByValue;
+  onSortByChange: (value: SkuExcelSortByValue) => void;
+  sortOrder: SkuExcelSortOrder;
+  onSortOrderChange: (value: SkuExcelSortOrder) => void;
   includeImages: boolean;
   onIncludeImagesChange: (value: boolean) => void;
   isExporting: boolean;
@@ -35,8 +31,10 @@ interface SkuStatisticsSkugrShareExcelDialogViewProps {
 export function SkuStatisticsSkugrShareExcelDialogView({
   dateFrom,
   dateTo,
-  exportSort,
-  onExportSortChange,
+  sortBy,
+  onSortByChange,
+  sortOrder,
+  onSortOrderChange,
   includeImages,
   onIncludeImagesChange,
   isExporting,
@@ -62,24 +60,15 @@ export function SkuStatisticsSkugrShareExcelDialogView({
             {dateFrom} — {dateTo}
           </p>
         </div>
-        <div className="grid gap-2">
-          <p className={typography.formLabel}>Сортування товарів у файлі</p>
-          <Select
-            value={exportSort}
-            onValueChange={(v) =>
-              onExportSortChange(v as SkuStatisticsSkugrShareExcelExportSort)
-            }
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="default">За замовчуванням</SelectItem>
-              <SelectItem value="sales">За кількістю продажів (шт)</SelectItem>
-              <SelectItem value="revenue">За виручкою</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <SkuExcelSortControl
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          options={SKU_SKUGR_SALES_EXCEL_SORT_OPTIONS}
+          onSortByChange={onSortByChange}
+          onSortOrderChange={onSortOrderChange}
+          disabled={isExporting}
+          idPrefix="sku-statistics-skugr-share"
+        />
         <IncludeImagesControl
           checked={includeImages}
           onCheckedChange={onIncludeImagesChange}

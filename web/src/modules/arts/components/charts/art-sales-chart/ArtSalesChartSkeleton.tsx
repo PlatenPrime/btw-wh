@@ -5,15 +5,9 @@ import { cn } from "@/lib/utils";
 
 function ArtSalesChartLegendSkeleton() {
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <div className="flex items-center gap-2">
-        <Skeleton className="h-5 w-9 rounded-full" />
-        <Skeleton className="h-4 w-24" />
-      </div>
-      <div className="flex items-center gap-2">
-        <Skeleton className="h-5 w-9 rounded-full" />
-        <Skeleton className="h-4 w-28" />
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <Skeleton className="h-8 w-28" />
+      <Skeleton className="h-8 w-32" />
     </div>
   );
 }

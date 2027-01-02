@@ -21,12 +21,25 @@ import {
 import { IncludeImagesControl } from "@/modules/excel-jobs/components/controls/include-images-control";
 import { SkuSalesExcelMetricsControl } from "@/modules/excel-jobs/components/controls/sku-sales-excel-metrics-control";
 import { SkuStockExcelMetricsControl } from "@/modules/excel-jobs/components/controls/sku-stock-excel-metrics-control";
+import {
+  SKU_EXCEL_SORT_BY_LABELS,
+  SKU_EXCEL_SORT_ORDER_LABELS,
+  type SkuExcelSortOrder,
+} from "@/modules/excel-jobs/types/sku-excel-sort";
+import {
+  SKU_KONK_SALES_EXCEL_SORT_OPTIONS,
+  SKU_SKUGR_SALES_EXCEL_SORT_OPTIONS,
+  SKU_SKUGR_STOCK_EXCEL_SORT_OPTIONS,
+} from "@/modules/excel-jobs/constants/sku-excel-sort-options";
 import type { ExcelJourneyStep } from "@/modules/excel-jobs/constants/excel-report-journey";
 import { SKU_SALES_EXCEL_METRIC_LABELS } from "@/modules/excel-jobs/constants/sku-sales-excel-metrics";
 import { SKU_STOCK_EXCEL_METRIC_LABELS } from "@/modules/excel-jobs/constants/sku-stock-excel-metrics";
 import type { SkuSalesExcelMetric } from "@/modules/excel-jobs/types/sku-sales-excel-metrics";
 import type { SkuStockExcelMetric } from "@/modules/excel-jobs/types/sku-stock-excel-metrics";
-import type { ExcelSalesSort } from "@/modules/excel-jobs/utils/build-excel-job-request";
+import type {
+  ExcelSalesSort,
+  ExcelStockSort,
+} from "@/modules/excel-jobs/utils/build-excel-job-request";
 import type { KonkDto } from "@/modules/konks/api/types";
 import type { ProdDto } from "@/modules/prods/api/types";
 import { SKU_KONK_PROD_QUERY_ALL } from "@/modules/sku-analytics/constants";
@@ -60,8 +73,15 @@ function ignoreSkugrIdsChange(_ids: string[]): void {
 
 const SALES_SORT_LABELS: Record<ExcelSalesSort, string> = {
   default: "За замовчуванням",
-  sales: "За кількістю продажів (шт)",
-  revenue: "За виручкою",
+  sales: SKU_EXCEL_SORT_BY_LABELS.sales,
+  revenue: SKU_EXCEL_SORT_BY_LABELS.revenue,
+  title: SKU_EXCEL_SORT_BY_LABELS.title,
+};
+
+const STOCK_SORT_LABELS: Record<ExcelStockSort, string> = {
+  default: "За замовчуванням",
+  stock: SKU_EXCEL_SORT_BY_LABELS.stock,
+  title: SKU_EXCEL_SORT_BY_LABELS.title,
 };
 
 export interface ExcelReportOrderContainerViewProps {
@@ -79,6 +99,10 @@ export interface ExcelReportOrderContainerViewProps {
   onSalesMetricsChange: (metrics: SkuSalesExcelMetric[]) => void;
   salesSort: ExcelSalesSort;
   onSalesSortChange: (value: ExcelSalesSort) => void;
+  stockSort: ExcelStockSort;
+  onStockSortChange: (value: ExcelStockSort) => void;
+  sortOrder: SkuExcelSortOrder;
+  onSortOrderChange: (value: SkuExcelSortOrder) => void;
   skugrIds: string[];
   skugrPicks: readonly {
     id: string;
@@ -311,6 +335,10 @@ function stepValueLabel(
         .join(", ");
     case "sales-sort":
       return SALES_SORT_LABELS[props.salesSort];
+    case "stock-sort":
+      return STOCK_SORT_LABELS[props.stockSort];
+    case "sort-order":
+      return SKU_EXCEL_SORT_ORDER_LABELS[props.sortOrder];
     case "skugr-ids":
       return "Без обмеження";
     case "sku-multi":
@@ -465,9 +493,58 @@ function ActiveStep(
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="default">За замовчуванням</SelectItem>
-            <SelectItem value="sales">За кількістю продажів (шт)</SelectItem>
-            <SelectItem value="revenue">За виручкою</SelectItem>
+            {(step.allowTitleSort
+              ? SKU_SKUGR_SALES_EXCEL_SORT_OPTIONS
+              : SKU_KONK_SALES_EXCEL_SORT_OPTIONS
+            ).map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : null}
+      {step.type === "stock-sort" ? (
+        <Select
+          value={props.stockSort}
+          onValueChange={(value) =>
+            props.onStockSortChange(value as ExcelStockSort)
+          }
+          disabled={isStarting}
+        >
+          <SelectTrigger className="w-full" aria-label="Сортування">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SKU_SKUGR_STOCK_EXCEL_SORT_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : null}
+      {step.type === "sort-order" ? (
+        <Select
+          value={props.sortOrder}
+          onValueChange={(value) =>
+            props.onSortOrderChange(value as SkuExcelSortOrder)
+          }
+          disabled={
+            isStarting ||
+            (props.stockSort === "default" && props.salesSort === "default")
+          }
+        >
+          <SelectTrigger className="w-full" aria-label="Порядок сортування">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="desc">
+              {SKU_EXCEL_SORT_ORDER_LABELS.desc}
+            </SelectItem>
+            <SelectItem value="asc">
+              {SKU_EXCEL_SORT_ORDER_LABELS.asc}
+            </SelectItem>
           </SelectContent>
         </Select>
       ) : null}

@@ -3,6 +3,10 @@ import type { ReportEntityOption } from "@/modules/excel-jobs/components/control
 import { DEFAULT_SKU_SALES_EXCEL_METRICS } from "@/modules/excel-jobs/constants/sku-sales-excel-metrics";
 import { DEFAULT_SKU_STOCK_EXCEL_METRICS } from "@/modules/excel-jobs/constants/sku-stock-excel-metrics";
 import {
+  DEFAULT_SKU_EXCEL_SORT_ORDER,
+  type SkuExcelSortOrder,
+} from "@/modules/excel-jobs/types/sku-excel-sort";
+import {
   acknowledgeJourneyStep,
   answerJourneyChoice,
   clearJourneyTail,
@@ -23,6 +27,7 @@ import {
   buildExcelJobRequest,
   type ExcelReportOrderDraft,
   type ExcelSalesSort,
+  type ExcelStockSort,
 } from "@/modules/excel-jobs/utils/build-excel-job-request";
 import type { ExcelReportOrderSearchState } from "@/modules/excel-jobs/utils/excel-report-order-search";
 import { useKonksQuery } from "@/modules/konks/api/hooks/queries/useKonksQuery";
@@ -102,10 +107,23 @@ function clearOrderFilters(
   }
   if (
     ids.some((id) =>
-      ["world", "konk", "scope", "measure", "sales-sort"].includes(id),
+      [
+        "world",
+        "konk",
+        "scope",
+        "measure",
+        "sales-sort",
+        "stock-sort",
+        "sort-order",
+      ].includes(id),
     )
   ) {
-    next = { ...next, salesSort: "default" };
+    next = {
+      ...next,
+      salesSort: "default",
+      stockSort: "default",
+      sortOrder: DEFAULT_SKU_EXCEL_SORT_ORDER,
+    };
   }
   if (
     ids.some((id) => ["world", "konk", "scope", "measure", "abc"].includes(id))
@@ -141,6 +159,8 @@ export function ExcelReportOrderContainer() {
     stockMetrics,
     salesMetrics,
     salesSort,
+    stockSort,
+    sortOrder,
     skugrPicks,
     abc,
     sortByAbc,
@@ -193,7 +213,12 @@ export function ExcelReportOrderContainer() {
       since: state.since,
       stockMetrics,
       salesMetrics,
-      salesSort,
+      salesSort:
+        journey.scope === "konk-sku" && salesSort === "title"
+          ? "default"
+          : salesSort,
+      stockSort,
+      sortOrder,
       skugrIds,
       abc,
       sortByAbc,
@@ -206,6 +231,8 @@ export function ExcelReportOrderContainer() {
     journey,
     salesMetrics,
     salesSort,
+    stockSort,
+    sortOrder,
     skugrIds,
     sklad,
     sortByAbc,
@@ -450,6 +477,20 @@ export function ExcelReportOrderContainer() {
     [setState],
   );
 
+  const handleStockSort = useCallback(
+    (value: ExcelStockSort) => {
+      setState((prev) => ({ ...prev, stockSort: value }));
+    },
+    [setState],
+  );
+
+  const handleSortOrder = useCallback(
+    (value: SkuExcelSortOrder) => {
+      setState((prev) => ({ ...prev, sortOrder: value }));
+    },
+    [setState],
+  );
+
   const handleAbc = useCallback(
     (value: string) => {
       setState((prev) => ({ ...prev, abc: value }));
@@ -532,6 +573,10 @@ export function ExcelReportOrderContainer() {
       onSalesMetricsChange={handleSalesMetrics}
       salesSort={salesSort}
       onSalesSortChange={handleSalesSort}
+      stockSort={stockSort}
+      onStockSortChange={handleStockSort}
+      sortOrder={sortOrder}
+      onSortOrderChange={handleSortOrder}
       skugrIds={skugrIds}
       skugrPicks={skugrPicks}
       onSkugrToggle={handleSkugrToggle}

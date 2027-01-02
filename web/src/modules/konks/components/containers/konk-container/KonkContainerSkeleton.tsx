@@ -16,6 +16,7 @@ export function KonkContainerSkeleton() {
             <div className="flex flex-wrap gap-2">
               <Skeleton className="h-9 w-40" />
               <Skeleton className="h-9 w-28" />
+              <Skeleton className="h-9 w-[4.5rem]" />
             </div>
           }
         />
